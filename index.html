@@ -308,6 +308,17 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
 
 .ex-log{margin-top:10px}
 .ex-code{background:#05070c;border:1px solid rgba(0,230,118,.3);border-radius:10px;padding:10px 12px;font-size:9px;line-height:1.7;color:#b9f6ca;overflow-x:auto;white-space:pre;margin-top:4px}
+
+.wd-card:nth-child(8){animation-delay:.46s}
+.wd-gauge{height:12px;background:#05070c;border:1px solid var(--border);border-radius:20px;position:relative;overflow:hidden;margin:12px 0 6px}
+.wd-gauge-fill{height:100%;width:0;border-radius:20px;background:linear-gradient(90deg,#00e676,#00bcd4);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.wd-gauge-fill.warn{background:linear-gradient(90deg,#f7931a,#f0b90b)}
+.wd-gauge-fill.low{background:linear-gradient(90deg,#ff3d00,#ff7a50)}
+.wd-gauge-tick{position:absolute;top:-1px;bottom:-1px;width:2px;background:rgba(255,255,255,.55)}
+.l1-alert{display:none;align-items:center;gap:10px;padding:10px 16px;font-size:10px;line-height:1.6;background:rgba(247,147,26,.12);color:#ffd9a8;border-bottom:1px solid rgba(247,147,26,.45);position:relative;z-index:2;animation:wdUp .4s both}
+.l1-alert.emerg{background:rgba(255,61,0,.18);color:#ffd0c2;border-bottom-color:rgba(255,61,0,.65)}
+.l1-alert .dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex-shrink:0;animation:wdPulse 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){ .l1-alert,.l1-alert .dot{animation:none!important} .wd-gauge-fill{transition:none!important} }
 </style>
 </head>
 <body>
@@ -351,6 +362,8 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
   <button class="tab" onclick="showTab('vault',this)">⚡ Vault</button>
   <button class="tab" onclick="showTab('chart',this)">📈 Chart</button>
 </div>
+
+<div id="l1-alert" class="l1-alert" style="display:none"><span class="dot"></span><span id="l1-alert-t"></span></div>
 
 <div id="loading" class="loading"><div class="spin"></div><div>Reading trades.json & Live Feed…</div></div>
 <div id="app" style="display:none">
@@ -538,7 +551,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="ex-tile"><div class="ex-tl">② Harvest H</div><div class="ex-tv" id="ex-h">—</div><div class="ex-ts" id="ex-hpct">—</div></div>
     </div>
     <div class="ex-cap"><div class="ex-cap-fill" id="ex-cap-fill"></div></div>
-    <div class="ex-cap-txt"><span>H vs 15% cap</span><span>cap = 15% × portfolio</span></div>
+    <div class="ex-cap-txt"><span id="ex-cap-l">H vs 15% cap</span><span id="ex-cap-r">cap = 15% × portfolio</span></div>
     <div class="ex-flag" id="ex-flag">—</div>
     <div class="ex-row2">
       <div class="ex-tile bnb"><div class="ex-tl">③ Sell BNB</div><div class="ex-tv" id="ex-bnb">—</div><div class="ex-ts" id="ex-bnb-s">—</div></div>
@@ -553,16 +566,16 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="ex-code" id="ex-log">—</div>
       <div class="ex-ts" id="ex-log-note" style="margin-top:6px">—</div>
     </div>
-    <div class="ex-note">Live preview using today's prices and your USDT buffer. The numbers that count are the ones on 1 Nov. No swaps — only the coin amounts above are sold.</div>
+    <div class="ex-note">Live preview using today's prices and your USDT buffer. The numbers that count are the ones on 1 Nov. No swaps — only the coin amounts above are sold. Harvests are 1:1 spot → USDT: Gross = Net, no tax deduction.</div>
   </div>
   <div class="card">
     <div class="sec-lbl">Master Plan · Tier Ladder (Law #6)</div>
     <div style="font-size:10px;color:var(--muted);line-height:1.9">
-      <strong style="color:#fff">Level 1 (₹64.35L – ₹1.19Cr):</strong> ₹25–30K/mo · vault ₹9.0–10.5L · 0% sold, use the buffer<br>
-      <strong style="color:#fff">Level 2 (₹1.20Cr – ₹1.99Cr):</strong> ₹50K/mo · vault ₹18L · keep 40/60<br>
-      <strong style="color:#fff">Level 3 (₹2.00Cr – ₹4.99Cr):</strong> ₹1L/mo · vault ₹36L · drain BNB until 70/30<br>
-      <strong style="color:#fff">Level 4 (₹5.00Cr – ₹11.99Cr):</strong> ₹2L/mo · vault ₹72L · hold 70/30<br>
-      <strong style="color:#fff">Level 5 · God Mode (₹12.00Cr+):</strong> ₹5L/mo · vault ₹1.80Cr · hold 70/30<br>
+      <strong style="color:#fff">Level 1 (₹64.35L – ₹1.34Cr):</strong> ₹25K/mo (4.66%) · vault ₹9.0–10.5L · 0% sold, runway protection<br>
+      <strong style="color:#fff">Level 2 (₹1.35Cr – ₹2.49Cr):</strong> ₹50K/mo (4.44%) · vault ₹18L · keep 40/60<br>
+      <strong style="color:#fff">Level 3 (₹2.50Cr – ₹5.49Cr):</strong> ₹1L/mo (4.80%) · vault ₹36L · drain BNB until 70/30<br>
+      <strong style="color:#fff">Level 4 (₹5.50Cr – ₹13.49Cr):</strong> ₹2L/mo (4.36%) · vault ₹72L · hold 70/30<br>
+      <strong style="color:#fff">Level 5 · God Mode (₹13.50Cr+):</strong> ₹5L/mo (4.44%) · vault ₹1.80Cr · hold 70/30<br>
       <strong style="color:var(--orange)">Downgrade:</strong> vault target follows the snapshot tier · H = 0 · the USDT buffer keeps paying<br>
     </div>
   </div>
@@ -647,12 +660,12 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="law6-arrow">➔</div>
       <div class="law6-pill"><b style="color:var(--orange)">70% BTC</b><b style="color:var(--bnb)">30% BNB</b><span>Fortress</span></div>
     </div>
-    <div class="law6-core"><b>Withdrawals &amp; harvests NEVER stop.</b> Tier upgrades and harvests begin at <b>Level 2 (₹1.20Cr / $120K)</b>. Only <b>Spot BTC selling is paused</b> from Level 3 (₹2.00Cr) until the portfolio naturally flips from 40% BTC / 60% BNB to 70% BTC / 30% BNB — without ever swapping BNB for BTC.</div>
-    <div class="law6-step"><div class="law6-lv">L1</div><div class="law6-st"><b>Base Floor · ₹64.35L – ₹1.19Cr.</b> SWP ₹25,000–₹30,000 · 3Y USDT vault ₹9.0–10.5L. 0% sold — live off the initial buffer. Target 40/60.</div></div>
-    <div class="law6-step"><div class="law6-lv">L2</div><div class="law6-st"><b>Comfort · ₹1.20Cr – ₹1.99Cr.</b> SWP ₹50,000 · vault ₹18.0L ($18,000). Harvest the Delta and maintain the 40/60 growth ratio.</div></div>
-    <div class="law6-step"><div class="law6-lv">L3</div><div class="law6-st"><b>Flip Trigger · ₹2.00Cr – ₹4.99Cr.</b> SWP ₹1,00,000 · vault ₹36.0L ($36,000). Target 70/30: BNB is drained first, so <b>zero BTC is sold</b> until 70/30 is reached.</div></div>
-    <div class="law6-step"><div class="law6-lv">L4</div><div class="law6-st"><b>Executive · ₹5.00Cr – ₹11.99Cr.</b> SWP ₹2,00,000 · vault ₹72.0L ($72,000). Maintain the 70/30 fortress.</div></div>
-    <div class="law6-step"><div class="law6-lv">L5</div><div class="law6-st"><b>God Mode · ₹12.00Cr+.</b> SWP ₹5,00,000 · vault ₹1.80Cr ($180,000). Maintain 70/30.</div></div>
+    <div class="law6-core"><b>Withdrawals &amp; harvests NEVER stop.</b> Tier upgrades and harvests begin at <b>Level 2 (₹1.35Cr / $135K)</b>. Only <b>Spot BTC selling is paused</b> from Level 3 (₹2.50Cr — the post-₹2.5 Crore flip) until the portfolio naturally flips from 40% BTC / 60% BNB to 70% BTC / 30% BNB — without ever swapping BNB for BTC. Every tier now starts at a 4.36–4.80% annual withdrawal rate.</div>
+    <div class="law6-step"><div class="law6-lv">L1</div><div class="law6-st"><b>Base Floor · ₹64.35L – ₹1.34Cr.</b> SWP ₹25,000 ($250/mo = 4.66% of base) · 3Y USDT vault ₹9.0–10.5L (a $10,500 buffer = 42 months). 0% sold — live off the initial buffer, protected by the runway rules below. Target 40/60.</div></div>
+    <div class="law6-step"><div class="law6-lv">L2</div><div class="law6-st"><b>Comfort · ₹1.35Cr – ₹2.49Cr.</b> SWP ₹50,000 (4.44% at entry) · vault ₹18.0L ($18,000). Harvest the Delta and maintain the 40/60 growth ratio.</div></div>
+    <div class="law6-step"><div class="law6-lv">L3</div><div class="law6-st"><b>Post-₹2.5Cr Flip Trigger · ₹2.50Cr – ₹5.49Cr.</b> SWP ₹1,00,000 (4.80% at entry) · vault ₹36.0L ($36,000). Target 70/30: BNB is drained first, so <b>zero BTC is sold</b> until 70/30 is reached.</div></div>
+    <div class="law6-step"><div class="law6-lv">L4</div><div class="law6-st"><b>Executive · ₹5.50Cr – ₹13.49Cr.</b> SWP ₹2,00,000 (4.36% at entry) · vault ₹72.0L ($72,000). Maintain the 70/30 fortress.</div></div>
+    <div class="law6-step"><div class="law6-lv">L5</div><div class="law6-st"><b>God Mode · ₹13.50Cr+.</b> SWP ₹5,00,000 (4.44% at entry) · vault ₹1.80Cr ($180,000). Maintain 70/30.</div></div>
     <div class="law6-formula"><b>Every 1 Nov</b> (B = BTC, N = BNB, P = B + N, U = USDT buffer left)<br>
       Δ = max(0, V_target − U) &nbsp;·&nbsp; <b>H = min(Δ, 15% × P)</b> &nbsp;·&nbsp; P_after = P − H<br>
       Sell_BNB = min(H, max(0, N − <b>0.60</b>·P_after)) at Level 2 &nbsp;|&nbsp; <b>0.30</b> at Levels 3–5<br>
@@ -664,6 +677,10 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <b>Rule A</b> · V_target always matches the current snapshot tier — never a higher, older tier.<br>
       <b>Rule B</b> · snapshot lands in a lower tier than the previously active one (even above Level 2) → H = 0: 0.00 BTC and 0.00 BNB sold.<br>
       <b>Rule C</b> · in a downgrade year live off the USDT buffer; drop the monthly SWP to the lower tier only if the buffer has under 24 months of runway at the higher tier's rate.</div>
+    <div class="law6-formula"><b>Level 1 runway protection</b> (every 1 Nov while P &lt; $135K / ₹1.35Cr)<br>
+      • <b>Case 1A · sideways:</b> P &gt; $75,000 and buffer U &lt; $4,500 (18 months) → Maintenance Harvest <b>H = min(9,000 − U, P − 64,350, 10%·P)</b>. The $64,350 principal is never touched.<br>
+      • <b>Case 1B · deep bear:</b> P ≤ $75,000 and U &lt; $4,500 → H = 0, <b>LEVEL 1 RUNWAY WARNING</b>, SWP throttled −20% (₹25,000 → ₹20,000). U &lt; $1,200 (6 months) → <b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b>.<br>
+      • Harvests are 1:1 spot → USDT: Gross Harvest = Net USDT added (no tax deduction).</div>
     <div class="law6-guard"><b>Solo BTC rally exception:</b> if BTC rises above 70% on its own, so N is already below 0.30·P_after, Sell_BNB clamps to 0 and 100% of H comes from BTC.</div>
   </div>
   <div class="vault-rule">
@@ -697,6 +714,15 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="stat"><div class="stat-l">Still to fill</div><div class="stat-v c-o" id="wd-short">—</div></div>
       <div class="stat"><div class="stat-l">Months of cover</div><div class="stat-v c-g" id="wd-cover">—</div></div>
     </div>
+  </div>
+
+  <!-- 1b) Level 1 runway protection -->
+  <div class="wd-card" id="wd-l1-card">
+    <div class="wd-head"><div class="wd-lbl" style="color:var(--orange)">Level 1 Runway Protection</div><div class="wd-chip" id="wd-l1-chip"><i></i><span id="wd-l1-chip-t">—</span></div></div>
+    <div class="wd-gauge"><div class="wd-gauge-fill" id="wd-l1-fill"></div><div class="wd-gauge-tick" id="wd-l1-t1"></div><div class="wd-gauge-tick" id="wd-l1-t2"></div></div>
+    <div class="wd-row"><span>$0</span><span id="wd-l1-run">—</span><span id="wd-l1-top">$9,000</span></div>
+    <div class="wd-sub" id="wd-l1-msg" style="margin-top:10px;line-height:1.7">—</div>
+    <div class="wd-sub" style="margin-top:6px;line-height:1.7">Lines: <b>$4,500</b> = 18 months at ₹25,000 (warning) · <b>$1,200</b> = 6 months at ₹20,000 (emergency) · <b>$9,000</b> = top-up target. Harvests are 1:1 spot → USDT: gross = net.</div>
   </div>
 
   <!-- 2) Spending pace -->
@@ -842,14 +868,15 @@ const fI=n=>{if(n>=10000000)return"₹"+(n/10000000).toFixed(2)+" Cr";if(n>=1000
 const col=v=>v>0?"var(--green)":v<0?"var(--red)":"var(--muted)";
 let aC=null,bC=null,sC=null;
 
-// Master Plan tiers (Law #6). Thresholds are fixed at ₹100/USDT, so they are held in USD (₹1.20Cr = $120K).
+// Master Plan tiers (Law #6). Thresholds are fixed at ₹100/USDT, so they are held in USD (₹1.35Cr = $135K).
+// Entry withdrawal rate = payout × 12 ÷ portfolio at tier entry (Level 1 uses the $64,350 starting base): 4.66 / 4.44 / 4.80 / 4.36 / 4.44 %.
 const TIER_FX=100;
 const MASTER_TIERS=[
- {level:1,short:'L1',name:'Base Floor',  minUsd:0,       payMin:25000, payMax:30000, vaultUsd:null,   bnbShare:0.60,ratio:'40 : 60',range:'₹64.35L – ₹1.19Cr',  vaultText:'₹9.0L – ₹10.5L',pay:'₹25,000–₹30,000',payShort:'₹25K–₹30K'},
- {level:2,short:'L2',name:'Comfort',     minUsd:120000,  payMin:50000, payMax:50000, vaultUsd:18000,  bnbShare:0.60,ratio:'40 : 60',range:'₹1.20Cr – ₹1.99Cr',  vaultText:'₹18.0L',        pay:'₹50,000',        payShort:'₹50,000'},
- {level:3,short:'L3',name:'Flip Trigger',minUsd:200000,  payMin:100000,payMax:100000,vaultUsd:36000,  bnbShare:0.30,ratio:'70 : 30',range:'₹2.00Cr – ₹4.99Cr',  vaultText:'₹36.0L',        pay:'₹1,00,000',      payShort:'₹1,00,000'},
- {level:4,short:'L4',name:'Executive',   minUsd:500000,  payMin:200000,payMax:200000,vaultUsd:72000,  bnbShare:0.30,ratio:'70 : 30',range:'₹5.00Cr – ₹11.99Cr', vaultText:'₹72.0L',        pay:'₹2,00,000',      payShort:'₹2,00,000'},
- {level:5,short:'L5',name:'God Mode',    minUsd:1200000, payMin:500000,payMax:500000,vaultUsd:180000, bnbShare:0.30,ratio:'70 : 30',range:'₹12.00Cr+',          vaultText:'₹1.80Cr',       pay:'₹5,00,000',      payShort:'₹5,00,000'}
+ {level:1,short:'L1',name:'Base Floor',        minUsd:0,       payMin:25000, payMax:25000, vaultUsd:null,   bnbShare:0.60,ratio:'40 : 60',range:'₹64.35L – ₹1.34Cr',  vaultText:'₹9.0L – ₹10.5L',pay:'₹25,000',   payShort:'₹25,000'},
+ {level:2,short:'L2',name:'Comfort',           minUsd:135000,  payMin:50000, payMax:50000, vaultUsd:18000,  bnbShare:0.60,ratio:'40 : 60',range:'₹1.35Cr – ₹2.49Cr',  vaultText:'₹18.0L',        pay:'₹50,000',   payShort:'₹50,000'},
+ {level:3,short:'L3',name:'Flip Trigger',      minUsd:250000,  payMin:100000,payMax:100000,vaultUsd:36000,  bnbShare:0.30,ratio:'70 : 30',range:'₹2.50Cr – ₹5.49Cr',  vaultText:'₹36.0L',        pay:'₹1,00,000', payShort:'₹1,00,000'},
+ {level:4,short:'L4',name:'Executive',         minUsd:550000,  payMin:200000,payMax:200000,vaultUsd:72000,  bnbShare:0.30,ratio:'70 : 30',range:'₹5.50Cr – ₹13.49Cr', vaultText:'₹72.0L',        pay:'₹2,00,000', payShort:'₹2,00,000'},
+ {level:5,short:'L5',name:'God Mode',          minUsd:1350000, payMin:500000,payMax:500000,vaultUsd:180000, bnbShare:0.30,ratio:'70 : 30',range:'₹13.50Cr+',          vaultText:'₹1.80Cr',       pay:'₹5,00,000', payShort:'₹5,00,000'}
 ];
 
 // pfUsd = total crypto portfolio in USD
@@ -931,6 +958,7 @@ function updateUI(){
 
     // Nov 1 Refill (Master Plan · Law #6)
     updateRefill(totalI, btcV, bnbV, P2P, coreFunded);
+    updateL1Alert(btcV+bnbV);
 
     // P&L
     const absolutePnlInr=pnl*P2P;
@@ -1551,7 +1579,11 @@ function wdCompute(){
   if(done.length){ avgMonthly=done.reduce((a,s)=>a+s.inr,0)/done.length; avgNote=done.length+' completed month'+(done.length>1?'s':''); }
   else if(series.length){ avgMonthly=series[series.length-1].inr; avgNote='this month so far'; }
   if(!(avgMonthly>0)) avgMonthly=null;
-  const budget=tier.payMax;
+  const Pnow=(bP&&nP&&CFG.btc&&CFG.bnb)?CFG.btc.qty*bP+CFG.bnb.qty*nP:null;
+  const l1=(level===1&&Pnow!==null)?level1State(Pnow,balance):null;
+  const throttled=!!(l1&&(l1.state==='BEAR'||l1.state==='EMERGENCY'));          // Case 1B: payout −20%
+  const budgetBase=tier.payMax;
+  const budget=throttled?l1.R.throttled:budgetBase;
   const cover=(balance*p2p)/budget;
   const runway=avgMonthly ? (balance*p2p)/avgMonthly : null;
   const curM=series.find(s=>s.cur); const thisMonthInr=curM?curM.inr:0;
@@ -1566,47 +1598,102 @@ function wdCompute(){
   const sd= WD.withdrawals_start ? new Date(WD.withdrawals_start+'T00:00:00') : null;
   const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const daysToStart= (sd && !isNaN(sd.getTime())) ? Math.round((sd-today0)/86400000) : null;
-  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso:WD.withdrawals_start||null,out,outInr,fills,open,snapLevel,snapTier,watermark};
+  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso:WD.withdrawals_start||null,out,outInr,fills,open,snapLevel,snapTier,watermark,throttled,budgetBase,l1,Pnow};
 }
 function wdBalance(){ const d=wdCompute(); return d ? d.balance : null; }
 
-// ── Law #6 · 1 Nov harvest maths (all USD) ──
+// ── Level 1 buffer-runway protection (applies while P < $135K) ──
+// USD lines at ₹100/USDT: 18 months × ₹25,000 = $4,500 · 6 months × ₹20,000 = $1,200 · top-up target 36 months = $9,000.
+const L1_DEFAULT={payout:25000,throttled:20000,warnUsd:4500,emergUsd:1200,topupUsd:9000,floorUsd:75000,principalUsd:64350,maxPct:0.10,activeFrom:null};
+function l1Rules(){ return Object.assign({},L1_DEFAULT,(WD&&WD.level1_rules)||{}); }
+//   OK        buffer ≥ $4,500
+//   MAINT     Case 1A  P > $75,000 and buffer < $4,500  -> Level 1 Maintenance Harvest allowed
+//   BEAR      Case 1B  P ≤ $75,000 and buffer < $4,500  -> H = 0, warning, SWP −20%
+//   EMERGENCY Case 1B  P ≤ $75,000 and buffer < $1,200  -> external top-up required, pause SWP
+function level1State(P,U){
+  const R=l1Rules();
+  if(P>=MASTER_TIERS[1].minUsd) return null;
+  if(!l1Live()) return {state:'FUNDING',R};
+  if(U>=R.warnUsd) return {state:'OK',R};
+  if(P<=R.floorUsd) return {state:(U<R.emergUsd?'EMERGENCY':'BEAR'),R};
+  return {state:'MAINT',R};
+}
+function entryRate(t){ return t.payMax*12/((t.level===1?L1_DEFAULT.principalUsd:t.minUsd)*TIER_FX)*100; }
+function fmtR(n){ return '₹'+Number(n).toLocaleString('en-IN'); }
+// The runway rules switch on when withdrawals start (level1_rules.activeFrom, default = withdrawals_start).
+// Before that the buffer is still being FILLED, so a low balance is not a warning.
+function l1Live(){
+  const s=l1Rules().activeFrom||(WD&&WD.withdrawals_start);
+  if(!s) return true;
+  const d=new Date(s+'T00:00:00'); if(isNaN(d.getTime())) return true;
+  const n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate())>=d;
+}
+
+// ── Law #6 · 1 Nov harvest maths (all USD). Harvests are 1:1 spot → USDT: Gross = Net, no tax deduction. ──
 //   Rule A  V_target always = vault target of the CURRENT snapshot tier (never a higher, older tier)
 //   Δ = max(0, V_target − U)     H = min(Δ, 15% × P)     P_after = P − H
 //   Sell_BNB = min(H, max(0, N − bnbShare × P_after))     Sell_BTC = H − Sell_BNB
 //   bnbShare = 0.60 at Levels 1–2 (40/60), 0.30 at Levels 3–5 (70/30)
-//   H = 0 when: P is below Level 2  ·  Rule B: snapshot tier is LOWER than the previously active tier  ·  P < high watermark
+//   H = 0 when: P is below Level 2 (except Case 1A) · Rule B: snapshot tier LOWER than the previously active tier · P < high watermark
+//   Case 1A (Level 1 Maintenance Harvest):  H = min(9,000 − U, P − 64,350, 10%·P)
 //   High watermark = max(prior_cycle_high_usd, P_after of every logged harvest)
 function harvestPlan(T,liveLevel,activeLevel,vTarget,B,N,U,cycleHigh){
-  const P=B+N;
-  const delta=Math.max(0,vTarget-U);
-  const capAmt=0.15*P;
-  let H=Math.min(delta,capAmt);
-  const capRaw=delta>capAmt+1e-9;
-  let blocked=null,blockedKey=null;
-  if(liveLevel<2){ blocked='P is below Level 2 ($120K / ₹1.20Cr) — no crypto is sold, the buffer carries you'; blockedKey='L2'; }
-  else if(liveLevel<activeLevel){ blocked=`Tier downgrade (Level ${activeLevel} → Level ${liveLevel}) confirms a market drawdown`; blockedKey='DOWN'; }
-  else if(cycleHigh>0 && P<cycleHigh){ blocked='P is below the high watermark'; blockedKey='WM'; }
+  const P=B+N, R=l1Rules();
+  const wmBlock=(cycleHigh>0 && P<cycleHigh);
+  let delta=Math.max(0,vTarget-U), capPct=0.15, caseKey=null, binding=null, H=0;
+  let blocked=null, blockedKey=null, l1state=null;
+  if(liveLevel===1){
+    const st=level1State(P,U); l1state=st?st.state:null;
+    if(activeLevel>1){ blockedKey='DOWN'; blocked=`Tier downgrade (Level ${activeLevel} → Level 1) confirms a market drawdown`; }
+    else if(l1state==='FUNDING'){ blockedKey='FUND'; blocked=`The USDT buffer is still being filled (withdrawals begin ${WD&&WD.withdrawals_start?wdDate(WD.withdrawals_start):'on the start date'}) — no crypto is sold; top it up from outside funds`; }
+    else if(l1state==='MAINT' && !wmBlock){
+      caseKey='1A'; capPct=R.maxPct; delta=Math.max(0,R.topupUsd-U);
+      const lim=[['top-up gap',delta],['profit above '+fU(R.principalUsd),Math.max(0,P-R.principalUsd)],[Math.round(R.maxPct*100)+'% of P',R.maxPct*P]];
+      let m=lim[0]; lim.forEach(x=>{ if(x[1]<m[1]) m=x; });
+      H=m[1]; binding=m[0];
+    }
+    else if(l1state==='MAINT'){ blockedKey='WM'; blocked='P is below the high watermark'; }
+    else if(l1state==='EMERGENCY'){ blockedKey='1B'; blocked='Level 1 runway emergency: P ≤ $75,000 and the buffer is under 6 months'; }
+    else if(l1state==='BEAR'){ blockedKey='1B'; blocked='Level 1 runway warning: P ≤ $75,000 and the buffer is under 18 months'; }
+    else { blockedKey='L2'; blocked='P is below Level 2 ($135K / ₹1.35Cr) — no crypto is sold, the buffer carries you'; }
+  } else {
+    H=Math.min(delta,0.15*P);
+    if(liveLevel<activeLevel){ blockedKey='DOWN'; blocked=`Tier downgrade (Level ${activeLevel} → Level ${liveLevel}) confirms a market drawdown`; }
+    else if(wmBlock){ blockedKey='WM'; blocked='P is below the high watermark'; }
+  }
+  const capAmt=capPct*P;
   if(blocked) H=0;
-  const capHit=capRaw && !blocked;
+  const capHit=(caseKey===null) && !blocked && delta>capAmt+1e-9;
   const carry=capHit ? delta-capAmt : 0;
   const Pa=P-H;
   const sellBnb=Math.min(H,Math.max(0,N-T.bnbShare*Pa));
   const sellBtc=H-sellBnb;
-  return {P,B,N,U,vTarget,delta,capAmt,H,capHit,carry,blocked,blockedKey,Pa,bnbShare:T.bnbShare,sellBnb,sellBtc,
+  return {P,B,N,U,vTarget,delta,capAmt,capPct,H,capHit,carry,blocked,blockedKey,caseKey,binding,l1state,Pa,bnbShare:T.bnbShare,sellBnb,sellBtc,
     hPct:P>0?H/P*100:0,
     btcNow:P>0?B/P*100:0, bnbNow:P>0?N/P*100:0,
     btcAfter:Pa>0?(B-sellBtc)/Pa*100:0, bnbAfter:Pa>0?(N-sellBnb)/Pa*100:0};
 }
 
+function rwFmt(x){ return (Math.floor(x*10+1e-9)/10).toFixed(1); }   // round DOWN so 23.99 never shows as "24.0"
 // Rule C: in a downgrade year keep paying the higher tier's SWP from the USDT buffer,
 // and only drop to the lower tier if the buffer has less than 24 months of runway at the higher rate.
-function rwFmt(x){ return (Math.floor(x*10+1e-9)/10).toFixed(1); }   // round DOWN so 23.99 never shows as "24.0"
 function payoutDecision(liveT,actT,U,P2P){
   if(liveT.level>=actT.level) return {tier:liveT,kept:false,dropped:false,runway:null};
   const runway=(Math.max(U,0)*P2P)/actT.payMax;
   if(runway>=24-1e-9) return {tier:actT,kept:true,dropped:false,runway};
   return {tier:liveT,kept:false,dropped:true,runway};
+}
+
+// Dashboard-wide alert for Case 1B (shown on every tab)
+function updateL1Alert(P){
+  const el=$('l1-alert'); if(!el) return;
+  const U=wdBalance(); const st=(U===null)?null:level1State(P,U);
+  if(!st || (st.state!=='BEAR' && st.state!=='EMERGENCY')){ el.style.display='none'; return; }
+  const R=st.R;
+  el.style.display='flex'; el.className='l1-alert'+(st.state==='EMERGENCY'?' emerg':'');
+  setTxt('l1-alert-t', st.state==='EMERGENCY'
+    ? `<b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b> · buffer ${fU(U)} is under 6 months (&lt; ${fU(R.emergUsd)}) and P ≤ ${fU(R.floorUsd)}. No crypto is sold at bear bottoms.`
+    : `<b>LEVEL 1 RUNWAY WARNING</b> · buffer ${fU(U)} is under 18 months (&lt; ${fU(R.warnUsd)}) and P ≤ ${fU(R.floorUsd)}. No crypto sold · SWP throttled ${fmtR(R.payout)} → ${fmtR(R.throttled)}/mo.`);
 }
 
 function exLocked(){
@@ -1618,11 +1705,12 @@ function exLocked(){
 }
 
 function exRender(T,pay,plan,P2P,wm,actT,ry){
-  const inr=usd=>fI(usd*P2P);
+  const inr=usd=>fI(usd*P2P), R=l1Rules();
   const rw=pay.runway!==null?rwFmt(pay.runway):'—';
   setTxt('ex-tier',`Level ${T.level} · ${T.name}`);
-  setTxt('ex-swp', pay.kept ? `SWP ${pay.tier.pay}/mo kept from Level ${pay.tier.level} · buffer runway ${rw} mo (≥ 24)`
-                 : pay.dropped ? `SWP drops to ${pay.tier.pay}/mo · runway ${rw} mo (< 24) at ${actT.pay}`
+  setTxt('ex-swp', pay.text ? `SWP ${pay.text}`
+                 : pay.kept ? `SWP ${pay.tier.pay}/mo kept from Level ${pay.tier.level} · buffer runway ${rw} mo (≥ 24)`
+                 : pay.dropped ? `SWP drops to ${pay.tier.pay}/mo · runway ${rw} mo (&lt; 24) at ${actT.pay}`
                  : `SWP ${pay.tier.pay}/mo`);
   const logWrap=$('ex-log-wrap');
   if(!plan){
@@ -1633,19 +1721,25 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
     logWrap.style.display='none'; return;
   }
   let cls='ok',txt;
-  if(plan.blocked) txt='NO SALE · '+({L2:'BELOW L2',DOWN:'TIER DOWNGRADE',WM:'BELOW HIGH WATERMARK'}[plan.blockedKey]);
+  if(plan.caseKey==='1A'){ cls='go'; txt='L1 MAINTENANCE HARVEST'; }
+  else if(plan.blockedKey==='1B'){ cls='cap'; txt= plan.l1state==='EMERGENCY' ? 'EXTERNAL TOP-UP REQUIRED' : 'LEVEL 1 RUNWAY WARNING'; }
+  else if(plan.blocked) txt='NO SALE · '+({L2:'BELOW L2',FUND:'FUNDING PHASE',DOWN:'TIER DOWNGRADE',WM:'BELOW HIGH WATERMARK'}[plan.blockedKey]);
   else if(plan.capHit){ cls='cap'; txt='15% CAP HIT'; }
   else if(plan.H>0){ cls='go'; txt='HARVEST DAY'; }
   else txt='VAULT FULL · NO SALE';
   $('ex-mode').className='ex-chip '+cls; setTxt('ex-mode',txt);
 
+  const capLbl=Math.round(plan.capPct*100);
+  setTxt('ex-cap-l',`H vs ${capLbl}% cap`); setTxt('ex-cap-r',`cap = ${capLbl}% × portfolio`);
   setTxt('ex-h',inr(plan.H));
-  setTxt('ex-hpct',`${fU(plan.H)} · ${plan.hPct.toFixed(1)}% of portfolio (cap 15%)`);
+  setTxt('ex-hpct',`${fU(plan.H)} · ${plan.hPct.toFixed(1)}% of portfolio (cap ${capLbl}%)`);
   const cf=$('ex-cap-fill'); cf.className='ex-cap-fill'+(plan.capHit?' hit':'');
   cf.style.width=(plan.capAmt>0?Math.min(plan.H/plan.capAmt,1)*100:0)+'%';
 
   let flag;
-  if(plan.blocked) flag=`⛔ ${plan.blocked} → H = 0 (0.00 BTC and 0.00 BNB sold).`+(plan.delta>0?` Vault shortfall today: ${inr(plan.delta)} (${fU(plan.delta)}).`:'');
+  if(plan.caseKey==='1A') flag=`✓ Level 1 Maintenance Harvest (Case 1A): buffer ${fU(plan.U)} is under 18 months (&lt; ${fU(R.warnUsd)}) while P is above the ${fU(R.floorUsd)} floor. Top up toward ${fU(R.topupUsd)}, limited by the ${plan.binding}. Starting principal ${fU(R.principalUsd)} is never touched.`;
+  else if(plan.blockedKey==='1B') flag=`⛔ ${plan.blocked} → H = 0 (0.00 BTC and 0.00 BNB sold below ${fU(R.floorUsd)}). SWP throttled −20% (${fmtR(R.payout)} → ${fmtR(R.throttled)}/mo).`+(plan.l1state==='EMERGENCY'?'<br>🚨 <b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b> — principal is never sold at bear bottoms.':'');
+  else if(plan.blocked) flag=`⛔ ${plan.blocked} → H = 0 (0.00 BTC and 0.00 BNB sold).`+(plan.delta>0?` Vault shortfall today: ${inr(plan.delta)} (${fU(plan.delta)}).`:'');
   else if(plan.capHit) flag=`⚠️ 15% cap triggered — harvest limited to ${fU(plan.capAmt)}. Carry the remaining shortfall of <b>${inr(plan.carry)}</b> (${fU(plan.carry)}) to next year's 1 Nov review.`;
   else if(plan.delta<=0) flag='✓ USDT vault is already at target — nothing to sell.';
   else flag='✓ Harvest is within the 15% cap.';
@@ -1665,19 +1759,20 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
   setTxt('ex-ratio-t',`Now ${plan.btcNow.toFixed(1)} / ${plan.bnbNow.toFixed(1)} → after harvest <b>${plan.btcAfter.toFixed(1)} / ${plan.bnbAfter.toFixed(1)}</b> · target ${T.ratio}`);
 
   const sh=Math.round(plan.bnbShare*100);
+  const head= plan.caseKey==='1A'
+    ? `H = min(${fU(R.topupUsd)} − U, P − ${fU(R.principalUsd)}, ${Math.round(R.maxPct*100)}%·P) = min(${fU(plan.delta)}, ${fU(Math.max(0,plan.P-R.principalUsd))}, ${fU(plan.capAmt)}) = ${fU(plan.H)}`
+    : `Δ = max(0, V_target − U) = max(0, ${fU(plan.vTarget)} − ${fU(plan.U)}) = ${fU(plan.delta)}<br>H = min(Δ, 15%·P) = min(${fU(plan.delta)}, ${fU(plan.capAmt)}) = ${fU(plan.H)}${plan.blocked?' → forced to 0':''}`;
   setTxt('ex-trail',
-    `P = B + N = ${fU(plan.P)}<br>`+
-    `Δ = max(0, V_target − U) = max(0, ${fU(plan.vTarget)} − ${fU(plan.U)}) = ${fU(plan.delta)}<br>`+
-    `H = min(Δ, 15%·P) = min(${fU(plan.delta)}, ${fU(plan.capAmt)}) = ${fU(plan.H)}${plan.blocked?' → forced to 0':''}<br>`+
+    `P = B + N = ${fU(plan.P)}<br>`+head+`<br>`+
     `P_after = P − H = ${fU(plan.Pa)}<br>`+
     `Sell_BNB = min(H, max(0, N − 0.${sh}·P_after)) = ${fU(plan.sellBnb)}<br>`+
     `Sell_BTC = H − Sell_BNB = ${fU(plan.sellBtc)}`+
     (wm>0?`<br>High watermark = ${fU(wm)} · P ${plan.P>=wm?'≥':'<'} watermark`:''));
 
-  // pre-filled ledger line: logging it raises the high watermark to P_after automatically
+  // pre-filled ledger line (gross = net: the USDT added equals H). Logging it raises the high watermark to P_after.
   if(plan.H>0.005){
     logWrap.style.display='block';
-    setTxt('ex-log',`{ "date": "${ry}-11-01", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)} }`);
+    setTxt('ex-log',`{ "date": "${ry}-11-01", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)}${plan.caseKey==='1A'?', "note": "Level 1 maintenance harvest"':''} }`);
     setTxt('ex-log-note',`High watermark becomes max(${fU(wm||0)}, ${fU(plan.Pa)}) = ${fU(Math.max(wm||0,plan.Pa))}`);
   } else logWrap.style.display='none';
 }
@@ -1702,6 +1797,11 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
   const wm=(d&&d.watermark>0)?d.watermark:null;
   const U=d?d.balance:null;
   const pay= U===null ? {tier:(liveT.level>=actT.level?liveT:actT),kept:liveT.level<actT.level,dropped:false,runway:null} : payoutDecision(liveT,actT,U,P2P);
+  // Level 1 runway protection (Case 1B): throttle −20%, or pause when the buffer is under 6 months
+  const l1=(liveT.level===1&&U!==null)?level1State(P,U):null, R=l1Rules();
+  let paySh=`${pay.tier.pay}/mo`;
+  if(l1&&l1.state==='BEAR'){ pay.text=`${fmtR(R.throttled)}/mo · throttled −20% from ${fmtR(R.payout)}`; paySh=`${fmtR(R.throttled)}/mo (−20%)`; }
+  if(l1&&l1.state==='EMERGENCY'){ pay.text='PAUSE SWP · external cashflow top-up required'; paySh='PAUSE SWP'; }
   let title,sub,color;
   if(liveT.level>actT.level){ title=`🚀 Upgrade due → Level ${liveT.level}`; sub=`Today's snapshot (${fI(totalI)}) is in Level ${liveT.level} range. Payout becomes ${liveT.pay}/month on 1 Nov.`; color='var(--green)'; }
   else if(liveT.level<actT.level){
@@ -1709,11 +1809,15 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
     sub=`Snapshot ${fI(totalI)} is below Level ${actT.level}. Rule B: H = 0. `+(pay.kept?`Rule C: keep paying ${actT.pay}/month from the USDT buffer (${rwFmt(pay.runway)} months of runway, 24+ needed).`
         : pay.dropped?`Rule C: only ${rwFmt(pay.runway)} months of buffer runway at ${actT.pay}/month → payout drops to ${liveT.pay}/month.`:'Rule C: live off the existing USDT buffer.');
   }
+  else if(l1&&l1.state==='FUNDING'){ title='🛡️ Level 1 · funding the buffer'; color='var(--orange)'; sub=`Buffer ${fU(U)} of ${fU(vTarget)}. Withdrawals begin ${WD&&WD.withdrawals_start?wdDate(WD.withdrawals_start):'soon'} — fill the rest from outside funds; no crypto is sold.`; }
+  else if(l1&&l1.state==='EMERGENCY'){ title='🚨 EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP'; color='var(--red)'; sub=`Level 1 · buffer ${fU(U)} is under 6 months and P ≤ ${fU(R.floorUsd)}.`; }
+  else if(l1&&l1.state==='BEAR'){ title='⚠️ LEVEL 1 RUNWAY WARNING'; color='var(--red)'; sub=`Buffer ${fU(U)} is under 18 months and P ≤ ${fU(R.floorUsd)}: no crypto sold, SWP throttled to ${fmtR(R.throttled)}/mo.`; }
+  else if(l1&&l1.state==='MAINT'){ title='🛡️ Level 1 · maintenance refill eligible'; color='var(--orange)'; sub=`Buffer ${fU(U)} is under 18 months while P is above ${fU(R.floorUsd)} — a Level 1 Maintenance Harvest can top it up on 1 Nov.`; }
   else { title=`🛡️ Level ${liveT.level} · ${liveT.name}`; sub=`Snapshot today ${fI(totalI)} · same level as active.`; color=liveT.level>1?'var(--green)':'var(--orange)'; }
   card.style.borderLeftColor=color;
   setTxt('refill-level',title); setCol('refill-level',color);
   setTxt('refill-sub',sub);
-  setTxt('refill-swp',`${pay.tier.pay}/mo`); setTxt('refill-shield',fI(vTarget*P2P));
+  setTxt('refill-swp',paySh); setTxt('refill-shield',fI(vTarget*P2P));
   const plan= d ? harvestPlan(liveT,liveT.level,activeLvl,vTarget,B,N,d.balance,wm) : null;
   exRender(liveT,pay,plan,P2P,wm,actT,ry);
 }
@@ -1752,11 +1856,30 @@ function renderWithdrawals(){
   }
   const over=d.thisMonthInr>d.budget;
   setTxt('wd-t-month',wdInr(d.thisMonthInr)); setCol('wd-t-month',over?'var(--red)':(d.thisMonthInr>0?'var(--orange)':'var(--muted)'));
-  setTxt('wd-t-month-s',`${d.budget>0?Math.round(d.thisMonthInr/d.budget*100):0}% of ${wdInr(d.budget)} budget`);
+  setTxt('wd-t-month-s',`${d.budget>0?Math.round(d.thisMonthInr/d.budget*100):0}% of ${wdInr(d.budget)} budget${d.throttled?' (throttled −20%)':''}`);
   setTxt('wd-t-avg',d.avgMonthly===null?'—':wdInr(d.avgMonthly)); setCol('wd-t-avg',(d.avgMonthly!==null&&d.avgMonthly>d.budget)?'var(--red)':'#fff');
   setTxt('wd-t-avg-s',d.avgNote);
   setTxt('wd-t-run',d.runway===null?'—':d.runway.toFixed(1)+' mo'); setTxt('wd-t-run-s',`${Math.max(d.cover,0).toFixed(1)} mo at plan pace`);
   setTxt('wd-t-rate',d.effRate===null?'—':'₹'+d.effRate.toFixed(2)); setTxt('wd-t-rate-s',`plan rate ₹${d.p2p}`);
+
+  // 2b) Level 1 runway protection
+  {
+    const R=l1Rules(), U=d.balance, P=d.Pnow, st=(P!==null)?level1State(P,U):undefined;
+    const rm=rwFmt(Math.max(U,0)*d.p2p/R.payout);
+    $('wd-l1-t1').style.left=(R.emergUsd/R.topupUsd*100)+'%'; $('wd-l1-t2').style.left=(R.warnUsd/R.topupUsd*100)+'%';
+    setTxt('wd-l1-top',wdUsd(R.topupUsd,0)); setTxt('wd-l1-run',`${rm} months at ${fmtR(R.payout)}`);
+    let cls='',fc='',t,msg;
+    if(P===null){ t='WAITING FOR PRICES'; msg='Live prices are needed to check the portfolio against the $75,000 and $135,000 lines.'; }
+    else if(st===null){ cls='ok'; t='NOT IN LEVEL 1'; msg=`Portfolio is above ${wdUsd(MASTER_TIERS[1].minUsd,0)} (₹1.35Cr), so Level 1 runway protection does not apply. Rules A, B and C take over.`; }
+    else if(st.state==='FUNDING'){ cls='mid'; t='FUNDING PHASE'; msg=`Withdrawals begin ${d.startIso?wdDate(d.startIso):'on the start date'}. Buffer ${wdUsd(U)} of ${wdUsd(d.targetUsdt,0)} (${d.targetUsdt>0?(U/d.targetUsdt*100).toFixed(1):'0.0'}%) — fill it from outside funds. The Level 1 runway rules (warning, throttle, maintenance harvest) switch on at the start date.`; }
+    else if(st.state==='OK'){ cls='ok'; t='BUFFER HEALTHY'; msg=`Buffer ${wdUsd(U)} ≈ ${rm} months — above the 18-month line (${wdUsd(R.warnUsd,0)}).`; }
+    else if(st.state==='MAINT'){ cls='mid'; fc='warn'; t='MAINTENANCE REFILL ELIGIBLE'; msg=`Buffer is under 18 months while P is above ${wdUsd(R.floorUsd,0)}. On 1 Nov a Level 1 Maintenance Harvest can top it toward ${wdUsd(R.topupUsd,0)}: H = min(gap, profit above ${wdUsd(R.principalUsd,0)}, ${Math.round(R.maxPct*100)}% of P).`+(U<R.emergUsd?' Buffer is under 6 months — the harvest is due at the next snapshot.':''); }
+    else if(st.state==='BEAR'){ cls='low'; fc='low'; t='LEVEL 1 RUNWAY WARNING'; msg=`P ≤ ${wdUsd(R.floorUsd,0)} and buffer under 18 months: zero crypto sold, SWP throttled ${fmtR(R.payout)} → ${fmtR(R.throttled)}/mo.`; }
+    else { cls='low'; fc='low'; t='EXTERNAL TOP-UP REQUIRED'; msg='P ≤ '+wdUsd(R.floorUsd,0)+' and buffer under 6 months — EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP. Principal is never sold at bear bottoms.'; }
+    $('wd-l1-chip').className='wd-chip '+cls; setTxt('wd-l1-chip-t',t); setTxt('wd-l1-msg',msg);
+    const gf=$('wd-l1-fill'); gf.className='wd-gauge-fill'+(fc?' '+fc:'');
+    wdAnimBar(gf,Math.min(Math.max(U/R.topupUsd,0),1)*100);
+  }
 
   // 3) month by month
   const mb=$('wd-months-body');
@@ -1787,7 +1910,7 @@ function renderWithdrawals(){
   const liveLvl=(bP&&nP&&CFG)?getTierInfo(CFG.btc.qty*bP+CFG.bnb.qty*nP).level:null;
   $('wd-ladder-body').innerHTML=MASTER_TIERS.map(t=>{
     const act=t.level===d.level, prev=(liveLvl!==null&&liveLvl===t.level&&liveLvl!==d.level);
-    return `<div class="wd-lad${act?' active':''}${prev?' preview':''}"><div class="wd-lvl">${t.short}</div><div><div class="wd-lad-t">${t.name}${act?'<span class="wd-tag act">ACTIVE</span>':''}${prev?'<span class="wd-tag prev">SNAPSHOT TODAY</span>':''}</div><div class="wd-lad-s">${t.range} · vault ${t.vaultText}</div></div><div class="wd-lad-r">${t.pay}<small>/mo</small></div></div>`;
+    return `<div class="wd-lad${act?' active':''}${prev?' preview':''}"><div class="wd-lvl">${t.short}</div><div><div class="wd-lad-t">${t.name}${act?'<span class="wd-tag act">ACTIVE</span>':''}${prev?'<span class="wd-tag prev">SNAPSHOT TODAY</span>':''}</div><div class="wd-lad-s">${t.range} · vault ${t.vaultText} · ${entryRate(t).toFixed(2)}% entry rate</div></div><div class="wd-lad-r">${t.pay}<small>/mo</small></div></div>`;
   }).join('');
 }
 

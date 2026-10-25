@@ -1,9 +1,20 @@
 {
-  "_help": "events: fill = USDT added to the buffer. withdraw = USDT sold for INR (inr optional; if left out it is estimated at p2p_rate and shown as est). harvest = coins sold into the vault on 1 Nov: usdt received, sell_btc_usd, sell_bnb_usd and p_after_usd (post-harvest portfolio value); it adds to the buffer and raises the high watermark automatically. Dates are YYYY-MM-DD. active_level = tier you are PAYING at (set on 1 Nov; on a downgrade it stays high until buffer runway < 24 months). snapshot_level = tier of the last 1 Nov snapshot, which sets the vault target (defaults to active_level). prior_cycle_high_usd = starting high watermark; the dashboard raises it to the largest p_after_usd of any harvest you log.",
+  "_help": "events: fill = USDT added to the buffer. withdraw = USDT sold for INR (inr optional; if left out it is estimated at p2p_rate and shown as est). harvest = coins sold into the vault on 1 Nov: usdt received, sell_btc_usd, sell_bnb_usd and p_after_usd (post-harvest portfolio value); it adds to the buffer and raises the high watermark automatically. Dates are YYYY-MM-DD. active_level = tier you are PAYING at (set on 1 Nov; on a downgrade it stays high until buffer runway < 24 months). snapshot_level = tier of the last 1 Nov snapshot, which sets the vault target (defaults to active_level). prior_cycle_high_usd = starting high watermark; the dashboard raises it to the largest p_after_usd of any harvest you log. level1_rules (optional overrides, USD at ₹100/USDT): payout ₹25,000 (18 months = warnUsd 4500), throttled payout ₹20,000 (6 months = emergUsd 1200), topupUsd 9000, floorUsd 75000, principalUsd 64350, maxPct 0.10. Harvests are 1:1 spot to USDT (gross = net, no tax deduction). activeFrom (optional YYYY-MM-DD) = date the Level 1 runway rules switch on; defaults to withdrawals_start, because before that the buffer is still being filled.",
   "withdrawals_start": "2027-01-01",
   "active_level": 1,
   "snapshot_level": 1,
   "prior_cycle_high_usd": 64350,
+  "level1_rules": {
+    "payout": 25000,
+    "throttled": 20000,
+    "warnUsd": 4500,
+    "emergUsd": 1200,
+    "topupUsd": 9000,
+    "floorUsd": 75000,
+    "principalUsd": 64350,
+    "maxPct": 0.1,
+    "activeFrom": null
+  },
   "buffer": {
     "target_usdt": 9650,
     "opening_balance_usdt": 2000
