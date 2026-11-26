@@ -1,3 +1,4 @@
+
 {
   "btc": {
     "qty": 0.37106,
@@ -15,7 +16,8 @@
   "deploy_targets": {
     "btc_usd": 25740,
     "bnb_usd": 38610,
-    "shield_usd": 9650
+    "shield_usd": 6650,
+    "year3_usd": 3000
   },
   "transactions": [
     {
