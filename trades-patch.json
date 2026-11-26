@@ -1,0 +1,7 @@
+{
+  "_note": "Edit your live trades.json: change deploy_targets.shield_usd to 6650 and add year3_usd. Nothing else changes (target_cap stays 74000). The dashboard also works unchanged if you skip this: it treats the old 9650 as 6650 USDT + 3000 Year-3.",
+  "deploy_targets": {
+    "shield_usd": 6650,
+    "year3_usd": 3000
+  }
+}
