@@ -1,6 +1,5 @@
-
 {
-  "_help": "events: fill = USDT added to the buffer. withdraw = USDT sold for INR (inr optional; if left out it is estimated at p2p_rate and shown as est). harvest = coins sold into the vault on 1 Nov: usdt received, sell_btc_usd, sell_bnb_usd and p_after_usd (post-harvest portfolio value); it adds to the buffer and raises the high watermark automatically. Dates are YYYY-MM-DD. active_level = tier you are PAYING at (set on 1 Nov; on a downgrade it stays high until buffer runway < 24 months). snapshot_level = tier of the last 1 Nov snapshot, which sets the vault target (defaults to active_level). prior_cycle_high_usd = starting high watermark; the dashboard raises it to the largest p_after_usd of any harvest you log. level1_rules (optional overrides, USD at ₹100/USDT): payout ₹25,000 (18 months = warnUsd 4500), throttled payout ₹20,000 (6 months = emergUsd 1200), topupUsd 9000, floorUsd 75000, principalUsd 64350, maxPct 0.10. Harvests are 1:1 spot to USDT (gross = net, no tax deduction). activeFrom (optional YYYY-MM-DD) = date the Level 1 runway rules switch on; defaults to withdrawals_start, because before that the buffer is still being filled. year3Buffer = Year-3 reserve (Gold + AI ETF) (USD ledger, separate from core crypto). Events: gold_buy {date,usd,xaut_units,fee_usd,source:'usdt'|'external'}, gold_skim {date,xaut_units,price_usd,fee_usd} (net cash → USDT), gold_withdraw {same} (gold pays a salary). With the shield on, the USDT target = liquidTargetMonths × full SWP ÷ fx (24 mo on Level 1; 30 on Level 2+ in mode fixed_gold). Year-3 events: y3_buy {date,asset,usd,units,fee_usd,source:'usdt'|'external'}, y3_sell {date,asset,units,price_usd,fee_usd,dest:'usdt'|'gold'|'salary'}. AI units start at 0 until you log a y3_buy fill. buffer.target_usdt is now the USDT-only shield ($6,650); the Year-3 sleeve ($3,000) is tracked in year3Buffer. Events carry an id so a push to GitHub is never counted twice.",
+  "_help": "events: fill = USDT added to the buffer. withdraw = USDT sold for INR (inr optional; if left out it is estimated at p2p_rate and shown as est). harvest = coins sold into the vault on 1 Nov: usdt received, sell_btc_usd, sell_bnb_usd and p_after_usd (post-harvest portfolio value); it adds to the buffer and raises the high watermark automatically. Dates are YYYY-MM-DD. active_level = tier you are PAYING at (set on 1 Nov; on a downgrade it stays high until buffer runway < 24 months). snapshot_level = tier of the last 1 Nov snapshot, which sets the vault target (defaults to active_level). prior_cycle_high_usd = starting high watermark; the dashboard raises it to the largest p_after_usd of any harvest you log. level1_rules (optional overrides, USD at ₹100/USDT): payout ₹25,000 (18 months = warnUsd 4500), throttled payout ₹20,000 (6 months = emergUsd 1200), topupUsd 9000, floorUsd 75000, principalUsd 64350, maxPct 0.10. Harvests are 1:1 spot to USDT (gross = net, no tax deduction). activeFrom (optional YYYY-MM-DD) = date the Level 1 runway rules switch on; defaults to withdrawals_start, because before that the buffer is still being filled. year3Buffer = Year-3 reserve (Gold + AI ETF) (USD ledger, separate from core crypto). Events: gold_buy {date,usd,xaut_units,fee_usd,source:'usdt'|'external'}, gold_skim {date,xaut_units,price_usd,fee_usd} (net cash → USDT), gold_withdraw {same} (gold pays a salary). With the shield on, the USDT target = liquidTargetMonths × full SWP ÷ fx (24 mo on Level 1; 30 on Level 2+ in mode fixed_gold). Year-3 events: y3_buy {date,asset,usd,units,fee_usd,source:'usdt'|'external'}, y3_sell {date,asset,units,price_usd,fee_usd,dest:'usdt'|'gold'|'salary'}. AI units start at 0 until you log a y3_buy fill. buffer.target_usdt is now the USDT-only shield ($6,650); the Year-3 sleeve ($3,000) is tracked in year3Buffer. Events carry an id so a push to GitHub is never counted twice. Salary events may carry rate (₹/USDT) and from_y3_usd (the part paid by selling Year-3 assets). y3_set {date,asset,units,cost} fixes an exact position.",
   "withdrawals_start": "2027-01-01",
   "active_level": 1,
   "snapshot_level": 1,
@@ -35,8 +34,8 @@
       "ticker": "XAUT",
       "chain": "ethereum",
       "contract": "0x68749665ff8d2d112fa859aa293f07a622782f38",
-      "units": 0.4152,
-      "costBasisUsd": 1500.0,
+      "units": 0.4234,
+      "costBasisUsd": 1508.0,
       "initialPrincipalUsd": 1500.0,
       "realizedPnlUsd": 0,
       "skimTargetPct": 50
@@ -48,60 +47,60 @@
       "assets": [
         {
           "id": "SOXXon",
-          "name": "iShares Semi ETF",
+          "name": "Semi ETF",
           "chain": "bsc",
-          "contract": "",
+          "contract": "0x2A3cbF64C8181DB4a25D41D4d7a7Db9984C59DAC",
           "units": 0,
-          "costBasisUsd": 450,
-          "initialPrincipalUsd": 450,
+          "costBasisUsd": 450.0,
+          "initialPrincipalUsd": 450.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
           "manualPriceUsd": 0
         },
         {
           "id": "NVDAon",
-          "name": "Nvidia (Ondo)",
+          "name": "Nvidia",
           "chain": "bsc",
-          "contract": "",
-          "units": 0,
-          "costBasisUsd": 300,
-          "initialPrincipalUsd": 300,
+          "contract": "0xa9ee28c80f960b889dfbd1902055218cba016f75",
+          "units": 1.98408729,
+          "costBasisUsd": 300.64,
+          "initialPrincipalUsd": 300.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
           "manualPriceUsd": 0
         },
         {
           "id": "TQQQon",
-          "name": "ProShares 3x QQQ",
+          "name": "3x QQQ",
           "chain": "bsc",
-          "contract": "",
-          "units": 0,
-          "costBasisUsd": 300,
-          "initialPrincipalUsd": 300,
+          "contract": "0xe42cfb20e00912409b77a602b5bdcff3c7acc5f4",
+          "units": 6.5072479,
+          "costBasisUsd": 300.51,
+          "initialPrincipalUsd": 300.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": true,
           "manualPriceUsd": 0
         },
         {
           "id": "AIQon",
-          "name": "Global X AI & Tech",
+          "name": "AI & Tech ETF",
           "chain": "bsc",
-          "contract": "",
+          "contract": "0x333932F15E6E14f4a630163D3224548a721DdfA4",
           "units": 0,
-          "costBasisUsd": 225,
-          "initialPrincipalUsd": 225,
+          "costBasisUsd": 225.0,
+          "initialPrincipalUsd": 225.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
           "manualPriceUsd": 0
         },
         {
           "id": "ANTon",
-          "name": "Anthropic (Solana)",
-          "chain": "solana",
-          "contract": "",
-          "units": 0,
-          "costBasisUsd": 225,
-          "initialPrincipalUsd": 225,
+          "name": "Anthropic",
+          "chain": "bsc",
+          "contract": "0x343ccbc9f8409f862008b7abebFFf20ECf935C75",
+          "units": 2.67807002,
+          "costBasisUsd": 226.0,
+          "initialPrincipalUsd": 225.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
           "manualPriceUsd": 0
@@ -110,8 +109,8 @@
     }
   },
   "buffer": {
-    "target_usdt": 6650,
-    "opening_balance_usdt": 2000
+    "target_usdt": 6650.0,
+    "opening_balance_usdt": 3000.0
   },
   "events": []
 }

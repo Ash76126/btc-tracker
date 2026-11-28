@@ -348,6 +348,24 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
   .y3-sheet{padding:16px 14px}.y3-in,.gs-btn{min-height:44px}
   .y3-card .y3-stack{height:12px}
 }
+.w6{padding:4px 0 96px}.w6-top{display:flex;flex-wrap:wrap;margin-top:16px}
+.w6-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:20px;margin-top:16px}
+.w6-h{font-size:14px;font-weight:800;letter-spacing:1px;color:#f0b90b;text-transform:uppercase;margin-bottom:10px}
+.w6-lbl{font-size:14px;font-weight:700;color:var(--muted)}.w6-sub{font-size:14px;color:var(--muted);line-height:1.5}
+.w6-big{font-size:42px;font-weight:800;letter-spacing:-1px;line-height:1.1;margin-top:4px}
+.w6-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:18px;font-weight:700;margin-top:8px}
+.w6-bar{height:18px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:14px 0}.w6-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#10b981,#00bcd4);transition:width .8s}
+.w6-pill{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:999px;font-size:18px;font-weight:800;background:#171c2b;border:1px solid var(--border);color:#fff;margin:0 8px 8px 0;cursor:pointer}
+.w6-pill.big{font-size:20px}.w6-pill.hl{border-color:#3b82f6;color:#93c5fd}.w6-pill.warn{color:#f59e0b;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1)}.w6-pill.sel{background:rgba(59,130,246,.22);border-color:#3b82f6}
+.w6-pl{display:inline-block;padding:10px 18px;border-radius:999px;font-size:22px;font-weight:800;margin-top:10px}.w6-pl.up{background:rgba(16,185,129,.16);color:#10b981}.w6-pl.dn{background:rgba(239,68,68,.16);color:#ef4444}.w6-pl.flat{background:rgba(148,163,184,.14);color:#94a3b8}
+.w6-btn{display:flex;width:100%;min-height:52px;align-items:center;justify-content:center;border:0;border-radius:999px;font-size:18px;font-weight:800;margin-top:12px;cursor:pointer;color:#fff;background:#3b82f6;font-family:inherit}
+.w6-btn.green{background:#10b981;color:#04170f}.w6-btn.gold{background:#f59e0b;color:#1f1300}.w6-btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--border)}
+.w6-in{width:100%;min-height:52px;background:#05070c;border:1px solid var(--border);color:#fff;border-radius:16px;padding:10px 14px;font-size:20px;font-weight:700;margin-top:6px;font-family:inherit}
+.w6-title{font-size:24px;font-weight:800;line-height:1.25}.w6-sum{margin:16px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);font-size:20px;font-weight:800;line-height:1.4}
+.w6-asset{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:24px;padding:18px;margin-top:12px;color:#fff;cursor:pointer;font-family:inherit}
+.w6-m{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px;font-weight:700;padding:10px 0}
+.w6-lad{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid rgba(255,255,255,.06)}.w6-badge{min-width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;background:rgba(59,130,246,.18);color:#93c5fd}
+#panel-withdrawals,#panel-year3{overflow-x:clip}
 </style>
 </head>
 <body>
@@ -386,6 +404,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
   <button class="tab" onclick="showTab('positions',this)">Positions</button>
   <button class="tab" onclick="showTab('refill',this)">🗓️ 1st Nov Refill</button>
   <button class="tab" onclick="showTab('withdrawals',this)">💸 Withdrawals</button>
+<button class="tab" onclick="showTab('year3',this)">🛡️ Year 3</button>
   <button class="tab" onclick="showTab('simulator',this)">Simulator</button>
   <button class="tab" onclick="showTab('strategy',this)">Strategy</button>
   <button class="tab" onclick="showTab('vault',this)">⚡ Vault</button>
@@ -580,7 +599,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="ex-tile"><div class="ex-tl">② Harvest H</div><div class="ex-tv" id="ex-h">—</div><div class="ex-ts" id="ex-hpct">—</div></div>
     </div>
     <div class="ex-cap"><div class="ex-cap-fill" id="ex-cap-fill"></div></div>
-    <div class="ex-cap-txt"><span id="ex-cap-l">H vs 15% cap</span><span id="ex-cap-r">cap = 15% × portfolio</span></div>
+    <div class="ex-cap-txt" style="display:none"><span id="ex-cap-l">H vs 15% cap</span><span id="ex-cap-r">cap = 15% × portfolio</span></div>
     <div class="ex-flag" id="ex-flag">—</div>
     <div class="ex-row2">
       <div class="ex-tile bnb"><div class="ex-tl">③ Sell BNB</div><div class="ex-tv" id="ex-bnb">—</div><div class="ex-ts" id="ex-bnb-s">—</div></div>
@@ -589,24 +608,8 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
     <div class="ex-tl" style="margin-top:4px">⑤ Post-harvest ratio (BTC / BNB)</div>
     <div class="ex-ratio"><div class="ex-seg btc" id="ex-seg-btc"></div><div class="ex-seg bnb" id="ex-seg-bnb"></div><div class="ex-tick" id="ex-tick"></div></div>
     <div class="ex-ts" id="ex-ratio-t">—</div>
-    <div class="ex-trail" id="ex-trail">—</div>
-    <div class="ex-log" id="ex-log-wrap" style="display:none">
-      <div class="ex-tl">After you execute: log this in withdrawals.json</div>
-      <div class="ex-code" id="ex-log">—</div>
-      <div class="ex-ts" id="ex-log-note" style="margin-top:6px">—</div>
-    </div>
-    <div class="ex-note">Live preview using today's prices and your USDT buffer. The numbers that count are the ones on 1 Nov. No swaps — only the coin amounts above are sold. Harvests are 1:1 spot → USDT: Gross = Net, no tax deduction.</div>
-  </div>
-  <div class="card">
-    <div class="sec-lbl">Master Plan · Tier Ladder (Law #6)</div>
-    <div style="font-size:10px;color:var(--muted);line-height:1.9">
-      <strong style="color:#fff">Level 1 (₹64.35L – ₹1.34Cr):</strong> ₹25K/mo (4.66%) · vault ₹9.0–10.5L · 0% sold, runway protection<br>
-      <strong style="color:#fff">Level 2 (₹1.35Cr – ₹2.49Cr):</strong> ₹50K/mo (4.44%) · vault ₹18L · keep 40/60<br>
-      <strong style="color:#fff">Level 3 (₹2.50Cr – ₹5.49Cr):</strong> ₹1L/mo (4.80%) · vault ₹36L · drain BNB until 70/30<br>
-      <strong style="color:#fff">Level 4 (₹5.50Cr – ₹13.49Cr):</strong> ₹2L/mo (4.36%) · vault ₹72L · hold 70/30<br>
-      <strong style="color:#fff">Level 5 · God Mode (₹13.50Cr+):</strong> ₹5L/mo (4.44%) · vault ₹1.80Cr · hold 70/30<br>
-      <strong style="color:var(--orange)">Downgrade:</strong> vault target follows the snapshot tier · H = 0 · the USDT buffer keeps paying<br>
-    </div>
+    <div id="ex-trail" style="display:none"></div>
+    <div class="ex-log" id="ex-log-wrap" style="display:none"><button class="w6-btn green" onclick="exLogHarvest()">✅ Log this harvest</button><div id="ex-log" style="display:none"></div><div id="ex-log-note" style="display:none"></div></div>
   </div>
 </div>
 
@@ -690,7 +693,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <div class="law6-pill"><b style="color:var(--orange)">70% BTC</b><b style="color:var(--bnb)">30% BNB</b><span>Fortress</span></div>
     </div>
     <div class="law6-core"><b>Withdrawals &amp; harvests NEVER stop.</b> Tier upgrades and harvests begin at <b>Level 2 (₹1.35Cr / $135K)</b>. Only <b>Spot BTC selling is paused</b> from Level 3 (₹2.50Cr — the post-₹2.5 Crore flip) until the portfolio naturally flips from 40% BTC / 60% BNB to 70% BTC / 30% BNB — without ever swapping BNB for BTC. Every tier now starts at a 4.36–4.80% annual withdrawal rate.</div>
-    <div class="law6-step"><div class="law6-lv">L1</div><div class="law6-st"><b>Base Floor · ₹64.35L – ₹1.34Cr.</b> SWP ₹25,000 ($250/mo = 4.66% of base) · 3Y USDT vault ₹9.0–10.5L (a $10,500 buffer = 42 months). 0% sold — live off the initial buffer, protected by the runway rules below. Target 40/60.</div></div>
+    <div class="law6-step"><div class="law6-lv">L1</div><div class="law6-st"><b>Base Floor · ₹64.35L – ₹1.34Cr.</b> SWP ₹25,000 ($250/mo = 4.66% of base) · USDT shield $6,650 (26.6 months of salary). 0% sold — live off the initial buffer, protected by the runway rules below. Target 40/60.</div></div>
     <div class="law6-step"><div class="law6-lv">L2</div><div class="law6-st"><b>Comfort · ₹1.35Cr – ₹2.49Cr.</b> SWP ₹50,000 (4.44% at entry) · vault ₹18.0L ($18,000). Harvest the Delta and maintain the 40/60 growth ratio.</div></div>
     <div class="law6-step"><div class="law6-lv">L3</div><div class="law6-st"><b>Post-₹2.5Cr Flip Trigger · ₹2.50Cr – ₹5.49Cr.</b> SWP ₹1,00,000 (4.80% at entry) · vault ₹36.0L ($36,000). Target 70/30: BNB is drained first, so <b>zero BTC is sold</b> until 70/30 is reached.</div></div>
     <div class="law6-step"><div class="law6-lv">L4</div><div class="law6-st"><b>Executive · ₹5.50Cr – ₹13.49Cr.</b> SWP ₹2,00,000 (4.36% at entry) · vault ₹72.0L ($72,000). Maintain the 70/30 fortress.</div></div>
@@ -707,7 +710,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
       <b>Rule B</b> · snapshot lands in a lower tier than the previously active one (even above Level 2) → H = 0: 0.00 BTC and 0.00 BNB sold.<br>
       <b>Rule C</b> · in a downgrade year live off the USDT buffer; drop the monthly SWP to the lower tier only if the buffer has under 24 months of runway at the higher tier's rate.</div>
     <div class="law6-formula"><b>Level 1 runway protection</b> (every 1 Nov while P &lt; $135K / ₹1.35Cr)<br>
-      • <b>Case 1A · sideways:</b> P &gt; $75,000 and buffer U &lt; $4,500 (18 months) → Maintenance Harvest <b>H = min(9,000 − U, P − 64,350, 10%·P)</b>. The $64,350 principal is never touched.<br>
+      • <b>Case 1A · sideways:</b> P &gt; $75,000 and buffer U &lt; $4,500 (18 months) → Maintenance Harvest <b>H = min(6,650 − U, P − 64,350, 10%·P)</b>. The $64,350 principal is never touched.<br>
       • <b>Case 1B · deep bear:</b> P ≤ $75,000 and U &lt; $4,500 → H = 0, <b>LEVEL 1 RUNWAY WARNING</b>, SWP throttled −20% (₹25,000 → ₹20,000). U &lt; $1,200 (6 months) → <b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b>.<br>
       • Harvests are 1:1 spot → USDT: Gross Harvest = Net USDT added (no tax deduction).</div>
     <div class="law6-guard"><b>Solo BTC rally exception:</b> if BTC rises above 70% on its own, so N is already below 0.30·P_after, Sell_BNB clamps to 0 and 100% of H comes from BTC.</div>
@@ -720,93 +723,23 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
     <div class="vr-top"><div class="vr-num" style="border-color:var(--bnb);color:var(--bnb);background:rgba(240,185,11,.08)">2</div><div class="vr-title">BNB Beta Drift Absorption</div></div>
     <div class="vr-body">BNB is high-beta and will experience extreme swings during corrections. Do not engage or attempt to swing trade active inventory bags during mid-cycle dips.</div>
   </div>
-    </div>
+      <div class="card" id="y3-settings"><div class="sec-lbl">Year 3 · Settings, Gold Gate, Contracts &amp; GitHub</div><div id="y3-drbody"></div></div>
+</div>
 
 
 <!-- 💸 WITHDRAWALS PANEL -->
-<div class="panel" id="panel-withdrawals">
+<div class="panel" id="panel-withdrawals"><div class="w6">
+  <div class="w6-top" id="w6-top"></div>
+  <div class="w6-card" id="w6-usdt"></div>
+  <div class="w6-card" id="w6-run"></div>
+  <div class="w6-card" id="w6-pace"></div>
+  <div class="w6-card"><div class="w6-h">📅 Month by month</div><div id="w6-months"></div></div>
+  <div class="w6-card"><div class="w6-h">🪜 Tier ladder</div><div id="w6-ladder"></div></div>
+</div></div>
 
-  <div class="wd-card" id="wd-missing" style="display:none"></div>
+<!-- 🛡️ YEAR 3 PANEL -->
+<div class="panel" id="panel-year3"><div class="w6"><div class="w6-card y3-card g-ok" id="y3h"></div><div id="y3a"></div></div></div>
 
-  <!-- 1) Buffer vault -->
-  <div class="wd-card wd-hero">
-    <div class="wd-head">
-      <div class="wd-lbl">USDT Buffer Vault</div>
-      <div class="wd-chip" id="wd-chip"><i></i><span id="wd-chip-t">—</span></div>
-    </div>
-    <div class="wd-bal"><span id="wd-bal-n">$0</span> <small>USDT</small></div>
-    <div class="wd-sub" id="wd-of">—</div>
-    <div class="wd-bar"><div class="wd-bar-fill" id="wd-bar-fill"></div></div>
-    <div class="wd-row"><span id="wd-pct">—</span><span id="wd-def">—</span></div>
-    <div class="g3" style="margin-top:14px">
-      <div class="stat"><div class="stat-l">Value in INR</div><div class="stat-v" id="wd-inr">—</div></div>
-      <div class="stat"><div class="stat-l">Still to fill</div><div class="stat-v c-o" id="wd-short">—</div></div>
-      <div class="stat"><div class="stat-l">Months of cover</div><div class="stat-v c-g" id="wd-cover">—</div></div>
-    </div>
-  </div>
-
-  <!-- 1b) Level 1 runway protection -->
-  <div class="wd-card" id="wd-l1-card">
-    <div class="wd-head"><div class="wd-lbl" style="color:var(--orange)">Level 1 Runway Protection</div><div class="wd-chip" id="wd-l1-chip"><i></i><span id="wd-l1-chip-t">—</span></div></div>
-    <div class="wd-gauge"><div class="wd-gauge-fill" id="wd-l1-fill"></div><div class="wd-gauge-tick" id="wd-l1-t1"></div><div class="wd-gauge-tick" id="wd-l1-t2"></div></div>
-    <div class="wd-row"><span>$0</span><span id="wd-l1-run">—</span><span id="wd-l1-top">$9,000</span></div>
-    <div class="wd-sub" id="wd-l1-msg" style="margin-top:10px;line-height:1.7">—</div>
-    <div class="wd-sub" style="margin-top:6px;line-height:1.7">Lines: <b>$4,500</b> = 18 months at ₹25,000 (warning) · <b>$1,200</b> = 6 months at ₹20,000 (emergency) · <b>$9,000</b> = top-up target. Harvests are 1:1 spot → USDT: gross = net.</div>
-  </div>
-
-  <!-- 1c) Year-3 Buffer: Gold + AI ETF (separate from core crypto totals) -->
-  <div class="wd-card y3-card g-ok" id="y3-card" style="display:none">
-    <div class="y3-hd" onclick="y3Toggle('l2')"><div style="flex:1"><div class="wd-lbl" style="color:#f0b90b">🛡️ YEAR-3 SHIELD · GOLD + AI GROWTH</div><div id="y3-pills" style="margin-top:8px"></div></div><div id="y3-chev" class="y3-chev">▾</div></div>
-    <div id="y3-sum"></div><div id="y3-bar"></div>
-    <div id="y3-l2" style="display:none"></div><div id="y3-l3" style="display:none"></div>
-    <div id="y3-wf" style="margin-top:12px"></div>
-    <details class="y3-dr"><summary>✏️ Edit fills, contracts, gate settings &amp; top-up</summary><div id="y3-drbody"></div></details>
-    <div class="wd-sub" style="margin-top:10px">Never counted in core crypto value, tiers, 60/40 ratios or the Nov-1 harvest. Only booked profit routed to USDT changes the buffer.</div>
-  </div>
-
-  <!-- 2) Spending pace -->
-  <div class="wd-card">
-    <div class="wd-lbl" style="color:var(--orange)">Spending Pace</div>
-    <div class="wd-banner" id="wd-banner" style="display:none"></div>
-    <div class="m2" style="margin-bottom:0;margin-top:10px">
-      <div class="mcard" style="--mc:var(--orange)"><div class="ml">This month</div><div class="mv" id="wd-t-month">—</div><div class="ms" id="wd-t-month-s">—</div></div>
-      <div class="mcard" style="--mc:var(--bnb)"><div class="ml">Avg / month</div><div class="mv" id="wd-t-avg">—</div><div class="ms" id="wd-t-avg-s">—</div></div>
-      <div class="mcard" style="--mc:var(--green)"><div class="ml">Runway @ your pace</div><div class="mv c-g" id="wd-t-run">—</div><div class="ms" id="wd-t-run-s">—</div></div>
-      <div class="mcard" style="--mc:#7a8899"><div class="ml">Actual P2P rate</div><div class="mv" id="wd-t-rate">—</div><div class="ms" id="wd-t-rate-s">—</div></div>
-    </div>
-  </div>
-
-  <!-- 3) Month by month -->
-  <div class="wd-card">
-    <div class="wd-lbl" style="color:var(--bnb);margin-bottom:12px">Month by Month</div>
-    <div id="wd-months-body"></div>
-  </div>
-
-  <!-- 4) Ledger -->
-  <div class="wd-card">
-    <div class="wd-lbl" style="color:var(--green);margin-bottom:6px">Ledger</div>
-    <div id="wd-ledger-body"></div>
-  </div>
-
-  <!-- 5) Tier ladder -->
-  <div class="wd-card">
-    <div class="wd-lbl" style="color:var(--orange);margin-bottom:12px">Tier Ladder · Law #6</div>
-    <div id="wd-ladder-body"></div>
-    <div class="wd-sub" style="margin-top:8px">Active level changes only on the 1 Nov snapshot. "Snapshot today" shows where your portfolio would land if the snapshot were taken now.</div>
-  </div>
-
-  <!-- 6) How to log -->
-  <div class="wd-card">
-    <div class="wd-lbl" style="color:var(--muted);margin-bottom:10px">How to log</div>
-    <div class="wd-code">{ "date": "2027-01-05", "type": "withdraw", "usdt": 300, "inr": 29700, "note": "Jan living" }
-{ "date": "2026-11-10", "type": "fill", "usdt": 1000, "source": "savings" }
-{ "date": "2026-11-01", "type": "harvest", "usdt": 24000, "sell_btc_usd": 0, "sell_bnb_usd": 24000, "p_after_usd": 176000 }</div>
-    <div class="wd-sub" style="margin-top:8px"><b>fill</b> = USDT added to the buffer · <b>withdraw</b> = USDT sold for INR (leave out inr and it is estimated at your plan rate, marked "est") · <b>harvest</b> = coins sold into the vault on 1 Nov: it adds to the buffer and raises the high watermark to <b>p_after_usd</b> automatically.</div>
-  </div>
-
-</div>
-
-<!-- PORTFOLIO CHART PANEL -->
 <div class="panel" id="panel-chart">
 
   <!-- Stats Bar -->
@@ -911,7 +844,7 @@ let aC=null,bC=null,sC=null;
 // Entry withdrawal rate = payout × 12 ÷ portfolio at tier entry (Level 1 uses the $64,350 starting base): 4.66 / 4.44 / 4.80 / 4.36 / 4.44 %.
 const TIER_FX=100;
 const MASTER_TIERS=[
- {level:1,short:'L1',name:'Base Floor',        minUsd:0,       payMin:25000, payMax:25000, vaultUsd:null,   bnbShare:0.60,ratio:'40 : 60',range:'₹64.35L – ₹1.34Cr',  vaultText:'₹9.0L – ₹10.5L',pay:'₹25,000',   payShort:'₹25,000'},
+ {level:1,short:'L1',name:'Base Floor',        minUsd:0,       payMin:25000, payMax:25000, vaultUsd:null,   bnbShare:0.60,ratio:'40 : 60',range:'₹64.35L – ₹1.34Cr',  vaultText:'₹6.65L',pay:'₹25,000',   payShort:'₹25,000'},
  {level:2,short:'L2',name:'Comfort',           minUsd:135000,  payMin:50000, payMax:50000, vaultUsd:18000,  bnbShare:0.60,ratio:'40 : 60',range:'₹1.35Cr – ₹2.49Cr',  vaultText:'₹18.0L',        pay:'₹50,000',   payShort:'₹50,000'},
  {level:3,short:'L3',name:'Flip Trigger',      minUsd:250000,  payMin:100000,payMax:100000,vaultUsd:36000,  bnbShare:0.30,ratio:'70 : 30',range:'₹2.50Cr – ₹5.49Cr',  vaultText:'₹36.0L',        pay:'₹1,00,000', payShort:'₹1,00,000'},
  {level:4,short:'L4',name:'Executive',         minUsd:550000,  payMin:200000,payMax:200000,vaultUsd:72000,  bnbShare:0.30,ratio:'70 : 30',range:'₹5.50Cr – ₹13.49Cr', vaultText:'₹72.0L',        pay:'₹2,00,000', payShort:'₹2,00,000'},
@@ -957,7 +890,7 @@ function updateDeployCard() {
 function updateUI(){
   if(!CFG || !bP || !nP) return;
   try {
-    const P2P=CFG.p2p_rate, TARGET_CAP=CFG.target_cap, COST=CFG.total_invested;
+    const P2P=p2pRate(), TARGET_CAP=CFG.target_cap, COST=CFG.total_invested;
     const BTC_QTY=CFG.btc.qty, BTC_AVG=CFG.btc.avg, BNB_QTY=CFG.bnb.qty, BNB_AVG=CFG.bnb.avg;
     const btcV=BTC_QTY*bP, bnbV=BNB_QTY*nP, total=btcV+bnbV, totalI=total*P2P;
     const pnl=total-COST, pct=(pnl/COST)*100, pos=pnl>=0;
@@ -1119,10 +1052,10 @@ function updateSim(price){
   const bnbProjPrice = bnbLivePrice * (1 + (btcLiveMult - 1) * 1.5);
   const bnbMult = (bnbProjPrice / bnbLivePrice);
   const bnbEst = CFG.bnb.qty * bnbProjPrice;
-  const total=btcV+bnbEst, totalI=total*CFG.p2p_rate, pnl=total-CFG.total_invested, pct=(pnl/CFG.total_invested)*100;
+  const total=btcV+bnbEst, totalI=total*p2pRate(), pnl=total-CFG.total_invested, pct=(pnl/CFG.total_invested)*100;
   const simTier=getTierInfo(total);
-  setTxt("s-btc",fU(Math.round(btcV))); setTxt("s-btc-i",fI(btcV*CFG.p2p_rate));
-  setTxt("s-bnb",fU(Math.round(bnbEst))); setTxt("s-bnb-i",fI(bnbEst*CFG.p2p_rate));
+  setTxt("s-btc",fU(Math.round(btcV))); setTxt("s-btc-i",fI(btcV*p2pRate()));
+  setTxt("s-bnb",fU(Math.round(bnbEst))); setTxt("s-bnb-i",fI(bnbEst*p2pRate()));
   setTxt("s-total",fU(Math.round(total))); setCol("s-total",col(pnl)); setTxt("s-total-i",fI(totalI));
   setTxt("s-swp",simTier.swpShort+" / mo"); setCol("s-swp",simTier.level>1?"var(--green)":"var(--orange)");
   setTxt("s-swp-sub",simTier.name);
@@ -1138,7 +1071,8 @@ function showTab(name,btn){
   const tp=$("panel-"+name); if(tp){ tp.classList.add("active"); tp.style.display="block"; }
   if(btn) btn.classList.add("active");
   if(name==='chart'){ buildChartData(); }
-  if(name==='withdrawals'){ renderWithdrawals(); }
+  if(name==='withdrawals'||name==='year3'){ renderWithdrawals(); }
+  if(name==='vault'){ try{ y3BuildDrawer(); }catch(e){} }
 }
 document.querySelectorAll(".panel").forEach((p,i)=>{p.style.display=i===0?"block":"none";});
 
@@ -1578,7 +1512,7 @@ async function loadWithdrawals(){
 
 function wdCompute(){
   if(!WD || !CFG) return null;
-  const p2p=Number(CFG.p2p_rate)||95;
+  const p2p=p2pRate()||95;
   const b=WD.buffer||{};
   const level=Math.min(Math.max(parseInt(WD.active_level,10)||1,1),MASTER_TIERS.length);
   const tier=MASTER_TIERS[level-1];
@@ -1598,7 +1532,7 @@ function wdCompute(){
     if(e.type==='fill'){ fills+=e.usdt; return; }
     if(e.type==='harvest'){ fills+=e.usdt; const pa=Number(e.p_after_usd); if(pa>0) hv.push(pa); return; }   // harvest proceeds land in the buffer
     const est=(e.inrRaw===null||!isFinite(e.inrRaw)); const inr= est ? e.usdt*p2p : e.inrRaw;
-    e._inr=inr; e._est=est; out+=e.usdt; outInr+=inr;
+    e._inr=inr; e._est=est; out+=e.usdt-(Number(e.from_y3_usd)||0); outInr+=inr;       // a salary paid partly from Year 3 only drains USDT for its USDT part
     if(!est){ rU+=e.usdt; rI+=inr; }
     const k=String(e.date).slice(0,7); const mo=months[k]||(months[k]={inr:0,usdt:0});
     mo.inr+=inr; mo.usdt+=e.usdt;
@@ -1646,16 +1580,20 @@ function wdCompute(){
 function wdBalance(){ const d=wdCompute(); return d ? d.balance : null; }
 
 // ── Level 1 buffer-runway protection (applies while P < $135K) ──
-// USD lines at ₹100/USDT: 18 months × ₹25,000 = $4,500 · 6 months × ₹20,000 = $1,200 · top-up target 36 months = $9,000.
-const L1_DEFAULT={payout:25000,throttled:20000,warnUsd:4500,emergUsd:1200,topupUsd:9000,floorUsd:75000,principalUsd:64350,maxPct:0.10,activeFrom:null};
-function l1Rules(){ const r=Object.assign({},L1_DEFAULT,(WD&&WD.level1_rules)||{}); const u=gsUTarget(1,(CFG&&Number(CFG.p2p_rate))||100); if(u!==null) r.topupUsd=Math.min(r.topupUsd,u); return r; }
+// USD lines at ₹100/USDT: 18 months × ₹25,000 = $4,500 · 6 months × ₹20,000 = $1,200 · top-up target = the USDT shield ($6,650).
+const L1_DEFAULT={payout:25000,throttled:20000,warnUsd:4500,emergUsd:1200,topupUsd:6650,floorUsd:75000,principalUsd:64350,maxPct:0.10,activeFrom:null};
+function l1Rules(){ const r=Object.assign({},L1_DEFAULT,(WD&&WD.level1_rules)||{}); const u=gsUTarget(1,(CFG&&Number(p2pRate()))||100); if(u!==null) r.topupUsd=Math.min(r.topupUsd,u); return r; }
 
 // ═══ YEAR-3 SHIELD (Gold + AI growth side-bet). USD ledger. NEVER part of P, tiers, 60/40 ratios or the Nov-1 Δ/H. ═══
 function setHTML(id,h){ const e=$(id); if(e) e.innerHTML=h; }
 const Y3D={gate:{maxInvestablePriceUsd:4500,maxSma200PremiumPct:15,maxRsi14:70},
- gold:{ticker:'XAUT',chain:'ethereum',contract:'0x68749665ff8d2d112fa859aa293f07a622782f38',units:0.4152,costBasisUsd:1500,initialPrincipalUsd:1500,realizedPnlUsd:0,skimTargetPct:50},
+ gold:{ticker:'XAUT',chain:'ethereum',contract:'0x68749665ff8d2d112fa859aa293f07a622782f38',units:0.4234,costBasisUsd:1508,initialPrincipalUsd:1500,realizedPnlUsd:0,skimTargetPct:50},
  ai:{skimTargetPct:50,doubleTargetPct:100,singleAssetTriggerPct:75},
- assets:[{id:'SOXXon',name:'iShares Semi ETF',chain:'bsc',cost:450},{id:'NVDAon',name:'Nvidia (Ondo)',chain:'bsc',cost:300},{id:'TQQQon',name:'ProShares 3x QQQ',chain:'bsc',cost:300,lev:true},{id:'AIQon',name:'Global X AI & Tech',chain:'bsc',cost:225},{id:'ANTon',name:'Anthropic (Solana)',chain:'solana',cost:225}]};
+ assets:[{id:'SOXXon',name:'Semi ETF',chain:'bsc',cost:450,plan:450,contract:'0x2A3cbF64C8181DB4a25D41D4d7a7Db9984C59DAC'},
+  {id:'NVDAon',name:'Nvidia',chain:'bsc',cost:300.64,plan:300,units:1.98408729,contract:'0xa9ee28c80f960b889dfbd1902055218cba016f75'},
+  {id:'TQQQon',name:'3x QQQ',chain:'bsc',cost:300.51,plan:300,units:6.5072479,lev:true,contract:'0xe42cfb20e00912409b77a602b5bdcff3c7acc5f4'},
+  {id:'AIQon',name:'AI & Tech ETF',chain:'bsc',cost:225,plan:225,contract:'0x333932F15E6E14f4a630163D3224548a721DdfA4'},
+  {id:'ANTon',name:'Anthropic',chain:'bsc',cost:226,plan:225,units:2.67807002,contract:'0x343ccbc9f8409f862008b7abebFFf20ECf935C75'}]};
 const Y3KEY='rwa_y3_ov',LEV='rwa_local_ev';
 let PX={xaut:null,ai:{},closes:null,ts:null},MD=null;const SHOWN={};          // live prices & modal: ephemeral, never persisted, never read by gsUTarget / harvestPlan
 const num=(v,d)=>{v=Number(v);return isFinite(v)?v:d};
@@ -1674,13 +1612,14 @@ function y3Config(){                              // withdrawals.json ← defaul
   c.gold={};for(const k in Y3D.gold)c.gold[k]=typeof Y3D.gold[k]==='number'?num(sg[k],Y3D.gold[k]):(sg[k]||Y3D.gold[k]);
   c.ai={};for(const k in Y3D.ai)c.ai[k]=num(sa[k],Y3D.ai[k]);
   const sas=Array.isArray(sa.assets)?sa.assets:[];
-  c.assets=Y3D.assets.map(d=>{const o=sas.find(x=>x&&x.id===d.id)||{};return{id:d.id,name:o.name||d.name,chain:o.chain||d.chain,contract:(ov.contract&&ov.contract[d.id]!==undefined?ov.contract[d.id]:o.contract)||'',
-    units:num(o.units,0),costBasisUsd:num(o.costBasisUsd,d.cost),initialPrincipalUsd:num(o.initialPrincipalUsd,d.cost),realizedPnlUsd:num(o.realizedPnlUsd,0),isLeveraged3x:o.isLeveraged3x!==undefined?!!o.isLeveraged3x:!!d.lev,
+  c.assets=Y3D.assets.map(d=>{const o=sas.find(x=>x&&x.id===d.id)||{};return{id:d.id,name:o.name||d.name,chain:o.chain||d.chain,contract:(ov.contract&&ov.contract[d.id]!==undefined?ov.contract[d.id]:o.contract)||d.contract||'',
+    units:num(o.units,d.units||0),costBasisUsd:num(o.costBasisUsd,d.cost),initialPrincipalUsd:num(o.initialPrincipalUsd,d.plan||d.cost),realizedPnlUsd:num(o.realizedPnlUsd,0),isLeveraged3x:o.isLeveraged3x!==undefined?!!o.isLeveraged3x:!!d.lev,
     manualPriceUsd:num(ov.px&&ov.px[d.id]!==undefined?ov.px[d.id]:o.manualPriceUsd,0)}});
   return c.enabled?c:null;
 }
 // U_target (USDT): months × the tier's FULL untrimmed SWP ÷ fx. No Gold/AI price and no crisis trim ever enter here.
-function gsUTarget(level,fx){ const g=y3Config(); if(!g||!fx) return null; return (g.liquidTargetMonths+((level>=2&&g.tierScalingMode==='fixed_y3')?6:0))*MASTER_TIERS[level-1].payMax/fx; }
+function gsUTarget(level,fx){ const g=y3Config(); if(!g||!fx) return null; const dt=CFG&&CFG.deploy_targets; if(level===1&&dt&&Number(dt.shield_usd)>0) return deployInfo(dt).usdt;   // Level 1: the locked USDT shield
+  return (g.liquidTargetMonths+((level>=2&&g.tierScalingMode==='fixed_y3')?6:0))*MASTER_TIERS[level-1].payMax/fx; }
 function y3State(){
   const cfg=y3Config(); if(!cfg) return null;
   const A={},mk=o=>{const u=num(o.units,0);return{units:u,cost:u>0?num(o.costBasisUsd,0):0,real:num(o.realizedPnlUsd,0)}};   // planned cost only counts once units exist
@@ -1690,6 +1629,7 @@ function y3State(){
   wdEvents().filter(e=>e&&e.date&&/^y3_/.test(e.type)).map((e,i)=>({e,i})).sort((a,b)=>a.e.date<b.e.date?-1:a.e.date>b.e.date?1:a.i-b.i).forEach(({e})=>{
     const a=A[e.asset]; if(!a) return; const fee=num(e.fee_usd,0); fees+=fee;
     if(e.type==='y3_buy'){ const usd=num(e.usd,0); a.units+=num(e.units,0); a.cost+=usd+fee; if(e.source==='usdt') usdtDelta-=usd+fee; if(e.source==='reserved'&&RES[e.asset]) RES[e.asset].used+=usd+fee; }       // 'reserved' = already inside the planned $3,000: no USDT deduction       // top-up (USDT → asset) or external fill
+    else if(e.type==='y3_set'){ a.units=num(e.units,0); a.cost=a.units>0?num(e.cost,0):0; if(RES[e.asset]) RES[e.asset].used=a.units>0?a.cost:0; }      // exact position correction
     else if(e.type==='y3_sell'){ const uu=Math.min(num(e.units,0),a.units),frac=a.units>0?uu/a.units:0,out=a.cost*frac,net=uu*num(e.price_usd,0)-fee;   // proportional cost basis
       a.units-=uu; a.cost-=out; a.real+=net-out; if(e.dest==='usdt'){ usdtDelta+=net; skim+=net; } } });
   return {cfg,A,usdtDelta,skim,fees,res:RES,aiReserveRem:cfg.assets.reduce((s,a)=>s+Math.max(RES[a.id].planned-RES[a.id].used,0),0)};
@@ -1806,18 +1746,19 @@ let SHOWL3=false,SHOWL2=false,SORTP=true;
 function y3Toggle(w){ if(w==='l2')SHOWL2=!SHOWL2; if(w==='l3'){SHOWL3=!SHOWL3;if(SHOWL3)SHOWL2=true} $('y3-l2').style.display=SHOWL2?'':'none'; $('y3-l3').style.display=SHOWL3?'':'none'; $('y3-chev').className='y3-chev'+(SHOWL2?' open':''); }
 function y3Sort(){ SORTP=!SORTP; LASTSIG['y3-l3']=null; renderWithdrawals(); }
 function y3BuildDrawer(){ if($('y3-drbody').children.length) return; const st=y3State(); if(!st) return; const c=st.cfg,gh=lsGet('rwa_gh',{}),inp=(l,v,f)=>'<div><div class="wd-lbl">'+l+'</div><input class="y3-in" type="number" step="any" value="'+v+'" onchange="'+f+'"/></div>',gi=(k,l,t)=>'<div><div class="wd-lbl">'+l+'</div><input class="y3-in" id="y3g-'+k+'" type="'+(t||'text')+'" autocomplete="off" value="'+String(gh[k]||(k==='branch'?'main':k==='path'?'withdrawals.json':'')).replace(/"/g,'&quot;')+'" onchange="y3GhSave()"/></div>';
-  setHTML('y3-drbody','<div class="y3-grid">'+inp('Max gold price ($)',c.gate.maxInvestablePriceUsd,"y3SetGate('maxInvestablePriceUsd',this.value)")+inp('Max % above 200-DMA',c.gate.maxSma200PremiumPct,"y3SetGate('maxSma200PremiumPct',this.value)")+inp('Max RSI14',c.gate.maxRsi14,"y3SetGate('maxRsi14',this.value)")
+  setHTML('y3-drbody','<div class="y3-grid">'+inp('P2P rate (₹ / USDT)',p2pRate(),"y3SetP2P(this.value)")+inp('Max gold price ($)',c.gate.maxInvestablePriceUsd,"y3SetGate('maxInvestablePriceUsd',this.value)")+inp('Max % above 200-DMA',c.gate.maxSma200PremiumPct,"y3SetGate('maxSma200PremiumPct',this.value)")+inp('Max RSI14',c.gate.maxRsi14,"y3SetGate('maxRsi14',this.value)")
    +'<div><div class="wd-lbl">Tier scaling</div><select class="y3-in" onchange="y3SetMode(this.value)"><option value="fixed_y3"'+(c.tierScalingMode==='fixed_y3'?' selected':'')+'>A · fixed (24→30 mo USDT on L2+)</option><option value="scale_y3"'+(c.tierScalingMode==='scale_y3'?' selected':'')+'>B · scale (24 mo)</option></select></div></div>'
    +'<div class="wd-lbl" style="margin-top:14px">AI prices &amp; contracts (blank contract = manual price)</div>'+c.assets.map(a=>'<div class="y3-row y3-asset"><b>'+a.id+'</b><div class="y3-ctl"><input class="y3-in" type="number" step="any" placeholder="price $" style="max-width:96px" value="'+(a.manualPriceUsd||'')+'" onchange="y3SetPx(\''+a.id+'\',this.value)"/><input class="y3-in" id="y3c-'+a.id+'" placeholder="'+a.chain+' contract" value="'+a.contract+'" onchange="y3SetContract(\''+a.id+'\',this.value)"/><button class="gs-btn" onclick="y3Test(\''+a.id+'\')">Test</button></div><div class="wd-sub" id="y3t-'+a.id+'" style="width:100%"></div></div>').join('')
    +'<div class="wd-lbl" style="margin-top:14px">Add a fill / top-up</div><div class="y3-grid"><div><select class="y3-in" id="y3f-asset">'+['XAUT'].concat(c.assets.map(a=>a.id)).map(i=>'<option>'+i+'</option>').join('')+'</select></div><div><select class="y3-in" id="y3f-src">'+y3SrcOptions(st)+'</select></div><div><input class="y3-in" id="y3f-usd" type="number" step="any" placeholder="USD paid"/></div><div><input class="y3-in" id="y3f-units" type="number" step="any" placeholder="units received"/></div></div><button class="gs-btn" onclick="y3Fill()">➕ Add fill</button><div class="wd-sub">Your first $1,500 of AI is already set aside in the Year-3 budget: log it as “From reserved Year-3 budget” (no double deduction). Use “From my USDT buffer” or “New outside money” only for top-ups beyond that.</div>'
    +'<div style="margin-top:6px"><button class="gs-btn" onclick="y3Undo()">↩️ Undo last</button><button class="gs-btn" onclick="y3Copy()">📋 Copy local events</button><button class="gs-btn" onclick="y3ClearLocal()">🧹 Clear local</button></div><div class="wd-sub">Local actions live in this browser until you push or paste them into withdrawals.json.</div>'
    +'<details class="y3-dr"><summary>☁️ GitHub sync (optional)</summary><div class="y3-grid">'+gi('owner','Owner')+gi('repo','Repo')+gi('branch','Branch')+gi('path','File path')+'</div><div style="margin-top:8px">'+gi('pat','Fine-grained token (this device only)','password')+'</div><button class="gs-btn" style="margin-top:10px" onclick="ghPush()">☁️ Push to GitHub</button><div class="wd-sub">Token is stored only in this browser, never in the JSON or the copied events. Use a fine-grained token limited to this one repo with Contents: Read and write.</div></details>'); }
 function y3SrcOptions(st){ const rem=st?st.aiReserveRem:0,r='<option value="reserved">From reserved Year-3 budget ('+wdUsd(rem,0)+' AI left)</option>',u='<option value="usdt">From my USDT buffer</option>',x='<option value="external">New outside money</option>'; return rem>0.005?r+u+x:u+x; }
-function y3Fill(){ const a=$('y3f-asset').value,usd=num($('y3f-usd').value,0),u=num($('y3f-units').value,0),src=$('y3f-src').value; if(usd<=0||u<=0) return y3Toast('Enter USD paid and units');
-  const st=y3State(); if(!st) return; const isAI=a!=='XAUT';
-  if(src==='reserved'){ if(!isAI) return y3Toast('Gold is already funded from the reserve. Use USDT buffer or New money for more.'); const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(usd>rem+0.005) return y3Toast('Only '+wdUsd(rem)+' of reserved budget is left for '+a+'. Use USDT buffer or New money for the rest.'); }
-  if(src==='usdt'&&isAI){ const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(rem>0.005) return y3Toast(a+' still has '+wdUsd(rem)+' of reserved Year-3 budget. Log that part as "From reserved Year-3 budget" so USDT is not deducted twice.'); }
-  pushLocal([{date:isoToday(),type:'y3_buy',asset:a,usd,units:u,fee_usd:0,source:src}]); y3Toast('Fill added'); }
+function y3FillCore(a,usd,u,src){ if(!(usd>0)||!(u>0)){ y3Toast('Enter USD paid and units'); return false; }
+  const st=y3State(); if(!st) return false; const isAI=a!=='XAUT';
+  if(src==='reserved'){ if(!isAI){ y3Toast('Gold is already funded from the reserve. Use USDT buffer or New money for more.'); return false; } const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(usd>rem+0.005){ y3Toast('Only '+usd2(rem)+' of reserved budget is left for '+a+'. Use USDT buffer or New money for the rest.'); return false; } }
+  if(src==='usdt'&&isAI){ const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(rem>0.005){ y3Toast(a+' still has '+usd2(rem)+' of reserved Year-3 budget. Log that part as "From reserved Year-3 budget" so USDT is not deducted twice.'); return false; } }
+  pushLocal([{date:isoToday(),type:'y3_buy',asset:a,usd,units:u,fee_usd:0,source:src}]); return true; }
+function y3Fill(){ if(y3FillCore($('y3f-asset').value,Number($('y3f-usd').value),Number($('y3f-units').value),$('y3f-src').value)){ y3ToastUndo('✅ Fill saved'); y3SchedulePush(); } }
 // ── profit-booking / salary-draw modal ──
 function y3Ctx(){ const d=LASTD,st=d.gs,vals=y3Vals(st),fx=d.p2p,usdt=Math.max(d.balance,0),uT=gsUTarget(d.snapLevel,fx)||0,gate=y3Gate(st),baseInr=d.budgetBase,actInr=baseInr*(st.cfg.crisisTrimActive?0.8:1); return {d,st,vals,fx,usdt,uT,gate,baseInr,actInr,need:actInr/fx}; }
 function y3OpenModal(mode,asset,trig){ if(!LASTD||!LASTD.gs) return; const c=y3Ctx(),ai=aiAgg(c.vals); let rows=[],title='',solo=null;
@@ -1834,8 +1775,8 @@ function y3MdForce(b){ MD.force=!!b; y3ModalRender(); }
 function y3MdX(v){ MD.xautPx=num(v,0); y3ModalSum(); }
 function y3Calc(){ const c=y3Ctx(),m=MD,gross=m.rows.reduce((s,r)=>s+r.sell,0),gas=m.gas||0; let cost=0,real=0; m.rows.forEach(r=>{ const a=c.st.A[r.id],px=r.px||c.vals[r.id].px||0,u=px>0&&a.units>0?Math.min(r.sell/px,a.units):0,fee=gross>0?gas*r.sell/gross:0,co=a.units>0?a.cost*u/a.units:0; cost+=co; real+=u*px-fee-co; });
   const route=y3Route(c.usdt,c.uT,c.gate,m.force),dest=m.mode==='draw'?'salary':(m.solo?'usdt':route.dest); return {c,gross,gas,net:gross-gas,cost,real,route,dest}; }
-function y3ModalSum(){ if(!MD||MD.mode==='crisis') return; const k=y3Calc(); setHTML('y3m-sum','Gross '+wdUsd(k.gross)+' − costs '+wdUsd(k.gas)+' = <b>net '+wdUsd(k.net)+'</b><br>Cost basis sold '+wdUsd(k.cost)+' · realized <b style="color:'+(k.real>=0?'var(--green)':'var(--red)')+'">'+(k.real>=0?'+':'−')+wdUsd(Math.abs(k.real))+'</b>'+(MD.mode==='draw'?'<br>Salary needed '+wdUsd(k.c.need-Math.min(k.c.usdt,k.c.need))+' from Year-3':'')); }
-function y3ModalRender(){ const m=MD,sh=$('y3-sheet');
+function y3ModalSumLEGACY(){ if(!MD||MD.mode==='crisis') return; const k=y3Calc(); setHTML('y3m-sum','Gross '+wdUsd(k.gross)+' − costs '+wdUsd(k.gas)+' = <b>net '+wdUsd(k.net)+'</b><br>Cost basis sold '+wdUsd(k.cost)+' · realized <b style="color:'+(k.real>=0?'var(--green)':'var(--red)')+'">'+(k.real>=0?'+':'−')+wdUsd(Math.abs(k.real))+'</b>'+(MD.mode==='draw'?'<br>Salary needed '+wdUsd(k.c.need-Math.min(k.c.usdt,k.c.need))+' from Year-3':'')); }
+function y3ModalRenderLEGACY(){ const m=MD,sh=$('y3-sheet');
   if(m.mode==='crisis'){ sh.innerHTML='<h2 style="font-size:17px">'+m.title+'</h2><p class="wd-sub" style="margin:8px 0">USDT is empty and Year-3 cannot cover the salary (short '+wdUsd(m.uncovered)+').</p><button class="gs-btn" style="width:100%" onclick="y3SetTrim(true);y3Close()">❄️ Activate 20% Crisis Trim (SWP −20%, U_target unchanged)</button><div class="wd-sub" style="margin:10px 0">Or run a manual emergency crypto harvest strictly within the 15% cap and tier split on the 1 Nov card.</div><button class="gs-btn" style="width:100%" onclick="y3Close()">Cancel</button>'; return; }
   const c=y3Ctx(),k=y3Calc(),route=k.route,g=c.gate;
   const rows=m.rows.length?m.rows.map(r=>{const v=c.vals[r.id];return '<div class="y3-row"><div><b>'+r.id+(v.pnl>0?' 🟢':' 🔴')+'</b><div class="wd-sub">'+wdUsd(v.val)+' · '+(v.pnl>=0?'+':'−')+wdUsd(Math.abs(v.pnl))+' ('+v.pct.toFixed(0)+'%)</div></div><div style="display:flex;gap:6px"><div><div class="wd-lbl">Sell $</div><input class="y3-in" style="width:84px" type="number" step="any" value="'+r.sell+'" oninput="y3Md(\''+r.id+'\',\'sell\',this.value)"/></div><div><div class="wd-lbl">Exec px</div><input class="y3-in" style="width:96px" type="number" step="any" value="'+(r.px||'')+'" oninput="y3Md(\''+r.id+'\',\'px\',this.value)"/></div></div></div>'}).join(''):'<div class="wd-sub" style="margin:10px 0">No green assets to sell. Never sell in loss.</div>';
@@ -1847,6 +1788,13 @@ function y3ModalRender(){ const m=MD,sh=$('y3-sheet');
   sh.innerHTML='<h2 style="font-size:17px;line-height:1.3">'+m.title+'</h2>'+rows+box+'<div class="wd-lbl" style="margin-top:12px">Gas &amp; slippage ($)</div><input class="y3-in" type="number" step="any" value="'+(m.gas||0)+'" oninput="y3MdGas(this.value)"/><div class="wd-sub" id="y3m-sum" style="margin-top:10px;line-height:1.7"></div>'
    +'<div class="y3-foot"><button class="gs-btn" style="width:100%;background:var(--green);color:#041f14;border:0;padding:13px" onclick="y3Confirm()">'+(m.mode==='draw'?'💵 Confirm salary draw':'⚡ Confirm &amp; Book Profit')+'</button>'
    +(m.mode==='book'?'<div style="margin-top:8px"><button class="gs-btn" onclick="y3Snooze()">⏳ Snooze 24h</button><button class="gs-btn" onclick="y3DismissHigher()">Dismiss until +10% higher</button><button class="gs-btn" onclick="y3Close()">Close</button></div>':'<button class="gs-btn" onclick="y3Close()">Cancel</button>')+'</div>'; y3ModalSum(); }
+function y3ModalSum(){ if(!MD||MD.mode==='crisis') return; const k=y3Calc(); setHTML('y3m-sum','You receive <span style="font-size:26px">'+usd2(k.net)+'</span><br>Profit locked <span style="color:'+(k.real>=0?'var(--green)':'var(--red)')+'">'+sgn(k.real,usd2)+'</span>'); }
+function y3ModalRender(){ const m=MD,sh=$('y3-sheet');
+  if(m.mode==='crisis'){ sh.innerHTML='<h2 class="w6-title">'+m.title+'</h2><button class="w6-btn ghost" onclick="y3SetTrim(true);y3Close()">Apply the 20% trim</button><button class="w6-btn ghost" onclick="y3Close()">Cancel</button>'; return; }
+  const c=y3Ctx(),k=y3Calc(),route=k.route;
+  const rows=m.rows.length?m.rows.map(r=>{ const v=c.vals[r.id]; return '<div class="y3-row"><div><b style="font-size:20px">'+r.id+(v.pnl>0?' 🟢':' 🔴')+'</b><div class="w6-sub">'+usd2(v.val)+' · '+sgn(v.pnl,usd2)+' ('+pct1(v.pct)+')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div><div class="w6-lbl">Sell ($)</div><input class="w6-in" type="number" step="any" inputmode="decimal" value="'+r.sell+'" oninput="y3Md(\''+r.id+'\',\'sell\',this.value)"/></div><div><div class="w6-lbl">Price</div><input class="w6-in" type="number" step="any" inputmode="decimal" value="'+(r.px||'')+'" oninput="y3Md(\''+r.id+'\',\'px\',this.value)"/></div></div></div>'; }).join(''):'<div class="w6-sub" style="margin:10px 0">Nothing in profit to sell.</div>';
+  let box=''; if(m.mode==='book'&&!m.solo){ box='<div class="y3-box" style="margin-top:12px"><div class="w6-lbl">Money goes to</div><div style="font-size:24px;font-weight:800;margin-top:4px">→ '+(k.dest==='gold'?'Gold (XAUT)':'Liquid USDT')+'</div><div class="w6-sub">'+(route.blocked?'Gold looks overheated right now':route.why)+'</div>'+(route.blocked||route.forced?'<label class="w6-sub" style="display:block;margin-top:10px"><input type="checkbox" '+(m.force?'checked':'')+' onchange="y3MdForce(this.checked)"/> Send to Gold anyway</label>':'')+(k.dest==='gold'?'<div class="w6-lbl" style="margin-top:10px">Gold price</div><input class="w6-in" type="number" step="any" inputmode="decimal" value="'+(m.xautPx||'')+'" oninput="y3MdX(this.value)"/>':'')+'</div>'; }
+  sh.innerHTML='<h2 class="w6-title">'+m.title+'</h2>'+rows+box+'<div class="w6-lbl" style="margin-top:12px">Costs ($)</div><input class="w6-in" type="number" step="any" inputmode="decimal" value="'+(m.gas||0)+'" oninput="y3MdGas(this.value)"/><div class="w6-sum" id="y3m-sum"></div><div class="y3-foot"><button class="w6-btn green" onclick="y3Confirm()">⚡ Confirm &amp; Book Profit</button><button class="w6-btn ghost" onclick="y3Snooze()">⏳ Snooze 24h</button><button class="w6-btn ghost" onclick="y3DismissHigher()">Dismiss until +10% higher</button><button class="w6-btn ghost" onclick="y3Close()">Close</button></div>'; y3ModalSum(); }
 function y3Close(){ MD=null; $('y3-modal').classList.remove('on'); }
 function y3Snooze(){ ovSet(o=>{o.popupControl=o.popupControl||{};o.popupControl.snoozedUntil=Date.now()+86400000}); y3Close(); y3Toast('⏳ Quiet for 24 hours'); }
 function y3DismissHigher(){ const t=MD&&MD.trig; if(!t) return y3Close(); ovSet(o=>{o.popupControl=o.popupControl||{};o.popupControl.dismissedAtPct=o.popupControl.dismissedAtPct||{};o.popupControl.dismissedAtPct[t.key]=t.pct}); y3Close(); y3Toast('Hidden until it climbs another +10%'); }
@@ -1854,21 +1802,22 @@ function y3Confirm(){ if(!MD) return; const k=y3Calc(),m=MD,c=k.c,date=isoToday(
   if(m.mode==='draw'&&k.net<c.need-Math.min(c.usdt,c.need)-0.01) return y3Toast('Net proceeds do not cover the salary yet');
   if(m.mode==='draw'&&c.usdt>0.005) ev.push({date,type:'withdraw',usdt:Math.round(Math.min(c.usdt,c.need)*100)/100,inr:Math.round(c.actInr),note:'Salary (waterfall)'});
   m.rows.forEach(r=>{ const a=c.st.A[r.id],px=r.px||c.vals[r.id].px; if(!(r.sell>0)||!(px>0)||a.units<=0) return; const u=Math.min(r.sell/px,a.units);
-    ev.push({date,type:'y3_sell',asset:r.id,units:+u.toFixed(6),price_usd:px,fee_usd:+(k.gross>0?k.gas*r.sell/k.gross:0).toFixed(2),dest:k.dest==='salary'?'salary':k.dest==='gold'?'gold':'usdt'}); });
+    ev.push({date,type:'y3_sell',asset:r.id,units:+u.toFixed(8),price_usd:px,fee_usd:+(k.gross>0?k.gas*r.sell/k.gross:0).toFixed(8),dest:k.dest==='salary'?'salary':k.dest==='gold'?'gold':'usdt'}); });
   if(!ev.some(e=>e.type==='y3_sell')) return y3Toast('Nothing to sell: check prices');
-  if(m.mode==='book'&&k.dest==='gold'){ if(!(m.xautPx>0)) return y3Toast('Enter the XAUT execution price'); ev.push({date,type:'y3_buy',asset:'XAUT',usd:+k.net.toFixed(2),units:+(k.net/m.xautPx).toFixed(6),fee_usd:0,source:'external'}); }
-  pushLocal(ev); y3Close(); y3Toast(m.mode==='draw'?'💵 Salary paid':'✅ Profit booked → '+(k.dest==='gold'?'Gold':'Liquid USDT')); }
+  if(m.mode==='book'&&k.dest==='gold'){ if(!(m.xautPx>0)) return y3Toast('Enter the XAUT execution price'); ev.push({date,type:'y3_buy',asset:'XAUT',usd:+k.net.toFixed(8),units:+(k.net/m.xautPx).toFixed(8),fee_usd:0,source:'external'}); }
+  pushLocal(ev); y3Close(); y3ToastUndo('✅ Profit booked → '+(k.dest==='gold'?'Gold':'Liquid USDT')); y3SchedulePush(); }
 function y3Auto(){ if(MD||!LASTD||!LASTD.gs||!PX.ts) return; const c=y3Ctx(); if(c.st.cfg.popup.snoozedUntil>Date.now()) return; const T=y3Active(y3Triggers(c.vals,c.st.cfg),c.st.cfg); if(!T.length||SHOWN[T[0].key]) return; SHOWN[T[0].key]=1; y3OpenModal('book',null,T[0]); }
 async function fetchY3(){ const cfg=y3Config(); if(!cfg) return; let p=null;
-  try{ const r=await (await fetch(y3Urls('ethereum',cfg.gold.contract).llama)).json(),k=llamaPick(r.coins,'ethereum',cfg.gold.contract); if(k&&k.price>0) p=k.price; }catch(e){}
+  const ks=[y3Urls('ethereum',cfg.gold.contract).key].concat(cfg.assets.filter(a=>a.contract).map(a=>y3Urls(a.chain,a.contract).key)); let coins=null;
+  try{ coins=(await (await fetch('https://coins.llama.fi/prices/current/'+ks.join(','))).json()).coins; }catch(e){}
+  if(coins){ const k=llamaPick(coins,'ethereum',cfg.gold.contract); if(k&&k.price>0) p=k.price; cfg.assets.forEach(a=>{ if(!a.contract) return; const q=llamaPick(coins,a.chain,a.contract); if(q&&q.price>0) PX.ai[a.id]=q.price; }); }
+  const miss=cfg.assets.filter(a=>a.contract&&!(PX.ai[a.id]>0)); if(miss.length){ const j=await fetchFirst(['https://api.dexscreener.com/latest/dex/tokens/'+miss.map(a=>normAddr(a.chain,a.contract)).join(',')]); Object.assign(PX.ai,dexPrices(j,miss)); }
   if(!p){ const q=await fetchFirst(BIN.map(h=>h+'/api/v3/ticker/price?symbol=PAXGUSDT')); if(q&&+q.price>0) p=+q.price; }
   const kl=await fetchFirst(BIN.map(h=>h+'/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=200')); if(Array.isArray(kl)&&kl.length>15) PX.closes=kl.map(x=>Number(x[4])).filter(isFinite);
-  const ks=cfg.assets.filter(a=>a.contract).map(a=>y3Urls(a.chain,a.contract).key);
-  if(ks.length){ try{ const d=(await (await fetch('https://coins.llama.fi/prices/current/'+ks.join(','))).json()).coins; cfg.assets.forEach(a=>{ if(!a.contract) return; const q=llamaPick(d,a.chain,a.contract); if(q&&q.price>0) PX.ai[a.id]=q.price; }); }catch(e){} }
   if(p) PX.xaut=p; PX.ts=Date.now(); try{ renderWithdrawals(); y3Auto(); }catch(e){} }
 // ── card ──
 let LASTD=null,LASTREM=null,CLRARM=0; const LASTSIG={}; function y3Set(id,h){ if(LASTSIG[id]!==h){ LASTSIG[id]=h; setHTML(id,h); } }
-function renderY3(d){ y3Prune(); LASTD=d; const st=d.gs,box=$('y3-card'); if(!st){ box.style.display='none'; return; } box.style.display='';
+function renderY3LEGACY(d){ y3Prune(); LASTD=d; const st=d.gs,box=$('y3-card'); if(!st){ box.style.display='none'; return; } box.style.display='';
   const cfg=st.cfg,fx=d.p2p,vals=y3Vals(st),G=vals.XAUT,ai=aiAgg(vals),gate=y3Gate(st),actInr=d.budgetBase*(cfg.crisisTrimActive?0.8:1),usdt=Math.max(d.balance,0);
   const mo=u=>actInr>0?u*fx/actInr:0,cost=G.cost+ai.cost,val=G.val+ai.val,pnl=val-cost,pct=cost>0?pnl/cost*100:0,T=y3Active(y3Triggers(vals,cfg),cfg),inr=u=>'₹'+Math.round(u*fx).toLocaleString('en-IN'),sg=n=>(n>=0?'+':'−')+wdUsd(Math.abs(n));
   let glow='g-ok',status='🟢 HOLD · SHIELD GROWING'; if(T.length){glow='g-ready';status='🎯 AI PROFIT POPUP READY'} else if(usdt<=0.005){glow='g-warn';status='⚠️ YEAR-3 ACTIVE DRAW'} else if(pnl<0){glow='g-loss';status='🔒 HOLD · NEVER SELL IN LOSS'}
@@ -1920,7 +1869,7 @@ function l1Live(){
 //   Sell_BNB = min(H, max(0, N − bnbShare × P_after))     Sell_BTC = H − Sell_BNB
 //   bnbShare = 0.60 at Levels 1–2 (40/60), 0.30 at Levels 3–5 (70/30)
 //   H = 0 when: P is below Level 2 (except Case 1A) · Rule B: snapshot tier LOWER than the previously active tier · P < high watermark
-//   Case 1A (Level 1 Maintenance Harvest):  H = min(9,000 − U, P − 64,350, 10%·P)
+//   Case 1A (Level 1 Maintenance Harvest):  H = min(6,650 − U, P − 64,350, 10%·P)
 //   High watermark = max(prior_cycle_high_usd, P_after of every logged harvest)
 function harvestPlan(T,liveLevel,activeLevel,vTarget,B,N,U,cycleHigh){
   const P=B+N, R=l1Rules();
@@ -1976,9 +1925,7 @@ function updateL1Alert(P){
   if(!st || (st.state!=='BEAR' && st.state!=='EMERGENCY')){ el.style.display='none'; return; }
   const R=st.R;
   el.style.display='flex'; el.className='l1-alert'+(st.state==='EMERGENCY'?' emerg':'');
-  setTxt('l1-alert-t', st.state==='EMERGENCY'
-    ? `<b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b> · buffer ${fU(U)} is under 6 months (&lt; ${fU(R.emergUsd)}) and P ≤ ${fU(R.floorUsd)}. No crypto is sold at bear bottoms.`
-    : `<b>LEVEL 1 RUNWAY WARNING</b> · buffer ${fU(U)} is under 18 months (&lt; ${fU(R.warnUsd)}) and P ≤ ${fU(R.floorUsd)}. No crypto sold · SWP throttled ${fmtR(R.payout)} → ${fmtR(R.throttled)}/mo.`);
+  setTxt('l1-alert-t', st.state==='EMERGENCY' ? '<b>EXTERNAL CASHFLOW TOP-UP REQUIRED — PAUSE SWP</b> · your USDT buffer is almost empty.' : '<b>LEVEL 1 RUNWAY WARNING</b> · your USDT buffer is running low. No crypto is sold.');
 }
 
 function exLocked(){
@@ -2056,10 +2003,10 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
 
   // pre-filled ledger line (gross = net: the USDT added equals H). Logging it raises the high watermark to P_after.
   if(plan.H>0.005){
-    logWrap.style.display='block';
+    logWrap.style.display='block'; LASTH={date:ry+'-11-01',type:'harvest',usdt:q8(plan.H),sell_btc_usd:q8(plan.sellBtc),sell_bnb_usd:q8(plan.sellBnb),p_after_usd:q8(plan.Pa)};
     setTxt('ex-log',`{ "date": "${ry}-11-01", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)}${plan.caseKey==='1A'?', "note": "Level 1 maintenance harvest"':''} }`);
     setTxt('ex-log-note',`High watermark becomes max(${fU(wm||0)}, ${fU(plan.Pa)}) = ${fU(Math.max(wm||0,plan.Pa))}`);
-  } else logWrap.style.display='none';
+  } else { logWrap.style.display='none'; LASTH=null; }
 }
 
 function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
@@ -2108,7 +2055,7 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
   exRender(liveT,pay,plan,P2P,wm,actT,ry);
 }
 
-function renderWithdrawals(){
+function renderWithdrawalsLEGACY(){
   const miss=$('wd-missing'); if(!miss) return;
   const d=wdCompute();
   if(!d){
@@ -2202,6 +2149,77 @@ function renderWithdrawals(){
   }).join('');
 }
 
+// ═══ v7 · exact-decimal formatters, Withdrawals (6 blocks), YEAR 3 tab, withdraw + asset modals ═══
+const usd2=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const inr2=n=>{ n=Number(n); const f=Math.abs(n-Math.round(n))>0.004; return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:f?2:0,maximumFractionDigits:f?2:0}); };
+const sgn=(n,f)=>(n>=0?'+':'−')+f(Math.abs(n)),pct1=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(1)+'%',q8=x=>+Number(x).toFixed(8);
+const px4=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:4,maximumFractionDigits:4});
+function p2pRate(){ const o=Number(localStorage.getItem('rwa_p2p')); return o>0?o:(Number(CFG&&CFG.p2p_rate)||100); }
+function y3SetP2P(v){ v=Number(v); if(v>0) localStorage.setItem('rwa_p2p',String(v)); else localStorage.removeItem('rwa_p2p'); try{ if(CFG&&bP&&nP) updateUI(); }catch(e){} renderWithdrawals(); }
+let LASTH=null,PUSHT=null,W6={};
+function y3ToastUndo(m){ let t=$('y3-toast'); if(!t){ t=document.createElement('div'); t.id='y3-toast'; t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2030;border:1px solid var(--border);padding:12px 16px;border-radius:999px;font-weight:700;z-index:300;max-width:92%;text-align:center;font-size:16px'; document.body.appendChild(t); }
+  t.innerHTML=m+' <button class="w6-pill" style="min-height:40px;margin:0 0 0 8px;font-size:16px" onclick="y3Undo()">Undo</button>'; t.style.display='block'; clearTimeout(y3Toast.h); y3Toast.h=setTimeout(()=>{t.style.display='none'},6500); }
+function y3SchedulePush(){ clearTimeout(PUSHT); PUSHT=setTimeout(()=>{ const g=lsGet('rwa_gh',{}); if(g.owner&&g.repo&&g.pat) ghPush(); },7000); }   // after the Undo window
+function exLogHarvest(){ if(!LASTH) return y3Toast('Nothing to log'); const e=Object.assign({},LASTH); if(localEv().some(x=>x.type==='harvest'&&x.date===e.date)||wdEvents().some(x=>x.type==='harvest'&&x.date===e.date)) return y3Toast('Already logged'); pushLocal([e]); y3ToastUndo('✅ Harvest logged'); y3SchedulePush(); }
+// ── Withdrawals tab: exactly 6 blocks ──
+function renderWithdrawals(){
+  if(!$('w6-top')) return;
+  const d=(WD&&CFG)?wdCompute():null;
+  if(!d){ y3Set('w6-top',''); y3Set('w6-usdt','<div class="w6-h">💵 USDT Shield</div><div class="w6-sub">'+(WD_STATE==='err'?'Could not load withdrawals.json':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder'].forEach(i=>y3Set(i,'')); return; }
+  LASTD=d; const fx=d.p2p,cfg=d.gs&&d.gs.cfg,act=d.budgetBase*((cfg&&cfg.crisisTrimActive)?0.8:1),mo=u=>act>0?u*fx/act:0;
+  y3Set('w6-top','<span class="w6-pill big">Withdrawals Start: '+(d.startIso?wdDate(d.startIso):'—')+'</span><span class="w6-pill big hl">⏳ '+(d.daysToStart===null?'—':d.daysToStart>0?d.daysToStart+' days to go':'Active now')+'</span>');
+  const bal=d.balance,tgt=d.targetUsdt,rem=Math.max(tgt-bal,0),pc=tgt>0?Math.max(0,Math.min(100,bal/tgt*100)):0;
+  y3Set('w6-usdt','<div class="w6-h">💵 USDT Shield</div><div class="w6-big">'+usd2(bal)+'</div><div class="w6-sub">of '+usd2(tgt)+' target</div><div class="w6-row"><span>'+inr2(bal*fx)+' of '+inr2(tgt*fx)+'</span><span>'+mo(bal).toFixed(2)+' of '+mo(tgt).toFixed(2)+' mo</span></div><div class="w6-bar"><i style="width:'+pc+'%"></i></div><span class="w6-pill warn">'+usd2(rem)+' · '+inr2(rem*fx)+' left to fill</span>');
+  const st=d.gs,vals=st?y3Vals(st):{},y3v=Object.values(vals).reduce((s,v)=>s+v.val,0),mu=mo(Math.max(bal,0)),my=mo(y3v),tot=mu+my||1;
+  y3Set('w6-run','<div class="w6-h">🛡️ Real Safe Runway</div><div class="w6-big">'+rwFmt(mu+my)+' mo</div><div class="w6-bar" style="display:flex"><i style="width:'+mu/tot*100+'%;background:#10b981;border-radius:0"></i><i style="width:'+my/tot*100+'%;background:#f0b90b;border-radius:0"></i></div><span class="w6-pill" style="border-color:#10b981">2Y USDT: '+rwFmt(mu)+' mo</span><span class="w6-pill" style="border-color:#f0b90b">Year-3 (Gold + AI): '+rwFmt(my)+' mo</span>');
+  const sp=d.thisMonthInr,bu=d.budget,sp100=bu>0?Math.min(100,sp/bu*100):0;
+  y3Set('w6-pace','<div class="w6-h">💸 Spending Pace</div><div class="w6-big">'+inr2(sp)+'</div><div class="w6-sub">spent this month · budget '+inr2(bu)+'/mo ('+usd2(bu/fx)+')</div><div class="w6-bar"><i style="width:'+sp100+'%"></i></div><button class="w6-btn green" onclick="w6Open()">💸 Withdraw Salary</button>');
+  const ser=d.series.slice(-12);
+  y3Set('w6-months',ser.length?ser.map(s=>'<div class="w6-m"><span>'+s.label+(s.cur?' · now':'')+'</span><b>'+inr2(s.inr)+'</b></div><div class="w6-bar" style="height:10px;margin:0 0 6px"><i style="width:'+(bu>0?Math.min(100,s.inr/bu*100):0)+'%"></i></div>').join(''):'<div class="w6-sub">No withdrawals yet. Your salary months will show here.</div>');
+  y3Set('w6-ladder',MASTER_TIERS.map(t=>'<div class="w6-lad"><span class="w6-badge">L'+t.level+'</span><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">'+t.name+(t.level===d.level?' <span class="w6-pill" style="min-height:32px;padding:2px 12px;font-size:14px;margin:0 0 0 6px;border-color:#10b981;color:#10b981">ACTIVE</span>':'')+'</div><div class="w6-sub">'+t.range+'</div></div><div style="font-size:22px;font-weight:800;text-align:right">'+inr2(t.payMax)+'<span class="w6-sub">/mo</span></div></div>').join(''));
+  renderY3(d);
+}
+// ── withdraw modal: two inputs only ──
+function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:String(LASTD.budgetBase),rate:String(LASTD.p2p)}; w6Render(); $('w6-modal').classList.add('on'); }
+function w6Close(){ $('w6-modal').classList.remove('on'); }
+function w6Vals(){ const a=Number(($('w6-amt')||{}).value),r=Number(($('w6-rate')||{}).value); if(!(r>0)||!(a>0)) return {usd:0,inr:0,rate:r>0?r:0}; return W6.unit==='INR'?{usd:a/r,inr:a,rate:r}:{usd:a,inr:a*r,rate:r}; }
+function w6Calc(){ const k=w6Vals(); W6.amt=($('w6-amt')||{}).value; W6.rate=($('w6-rate')||{}).value; setHTML('w6-sum',k.usd>0?'You receive '+inr2(k.inr)+'<br><span style="font-size:28px">= '+usd2(k.usd)+' USDT</span>':'Enter an amount'); }
+function w6Unit(u){ const k=w6Vals(); if(u===W6.unit) return; W6.unit=u; W6.amt=k.usd>0?String(u==='INR'?q8(k.inr):q8(k.usd)):W6.amt; w6Render(); }
+function w6Render(){ $('w6-sheet').innerHTML='<h2 class="w6-title">💸 Withdraw Salary</h2><div style="margin:14px 0 4px"><button class="w6-pill '+(W6.unit==='INR'?'sel':'')+'" onclick="w6Unit(\'INR\')">₹ INR</button><button class="w6-pill '+(W6.unit==='USDT'?'sel':'')+'" onclick="w6Unit(\'USDT\')">$ USDT</button></div><div class="w6-lbl">Amount ('+(W6.unit==='INR'?'₹':'$')+')</div><input class="w6-in" id="w6-amt" type="number" step="any" inputmode="decimal" value="'+W6.amt+'" oninput="w6Calc()"/><div class="w6-lbl" style="margin-top:14px">P2P Rate (₹ / USDT)</div><input class="w6-in" id="w6-rate" type="number" step="any" inputmode="decimal" value="'+(Number(W6.rate)===Math.round(Number(W6.rate))?Number(W6.rate).toFixed(2):W6.rate)+'" oninput="w6Calc()"/><div class="w6-sum" id="w6-sum"></div><div class="y3-foot"><button class="w6-btn green" onclick="w6Confirm()">Confirm Withdrawal</button><button class="w6-btn ghost" onclick="w6Close()">Cancel</button></div>'; w6Calc(); }
+function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return y3Toast('Enter an amount and a rate'); const c=y3Ctx(),usdt=Math.max(c.d.balance,0),date=isoToday(),ev=[];
+  if(k.usd<=usdt+1e-9) ev.push({date,type:'withdraw',usdt:q8(k.usd),inr:q8(k.inr),rate:q8(k.rate),note:'Salary'});
+  else { const plan=y3Plan(usdt,k.usd,c.vals); if(plan.branch4) return y3Toast('USDT and Year 3 together cannot cover this. Lower the amount, or turn on the 20% trim in Vault.');
+    const sells=[]; let got=0; plan.rows.forEach(r=>{ const a=c.st.A[r.id]; if(!(r.px>0)||a.units<=0) return; const u=Math.min(r.sell/r.px,a.units); got+=u*r.px; sells.push({date,type:'y3_sell',asset:r.id,units:q8(u),price_usd:r.px,fee_usd:0,dest:'salary'}); });
+    if(got<k.usd-usdt-0.01) return y3Toast('Year-3 prices are still loading. Try again in a moment.');
+    ev.push({date,type:'withdraw',usdt:q8(k.usd),inr:q8(k.inr),rate:q8(k.rate),from_y3_usd:q8(k.usd-usdt),note:'Salary'}); sells.forEach(s=>ev.push(s)); }
+  pushLocal(ev); w6Close(); y3ToastUndo('✅ Withdrawal saved'); y3SchedulePush(); }
+// ── YEAR 3 tab ──
+const Y3ORDER=['XAUT','NVDAon','TQQQon','ANTon','SOXXon','AIQon'],Y3NAME={XAUT:'Gold',NVDAon:'Nvidia',TQQQon:'3x QQQ',ANTon:'Anthropic',SOXXon:'Semi ETF',AIQon:'AI & Tech ETF'};
+function y3Hero(st,vals){ let funded=0,val=0,pend=0; Object.keys(vals).forEach(id=>{ const v=vals[id]; if(v.funded){ funded+=v.cost; val+=v.val; } else pend+=st.res[id]?st.res[id].planned:0; }); return {funded,val,pend,full:funded+pend,pnl:val-funded,pct:funded>0?(val-funded)/funded*100:0}; }
+function renderY3(d){
+  y3Prune(); LASTD=d; try{ y3BuildDrawer(); }catch(e){} if(!$('y3h')) return; const st=d.gs;
+  if(!st){ y3Set('y3h','<div class="w6-sub">Year 3 is switched off.</div>'); y3Set('y3a',''); return; }
+  { const sel=$('y3f-src'); if(sel&&$('y3-drbody').children.length&&LASTREM!==st.aiReserveRem){ LASTREM=st.aiReserveRem; sel.innerHTML=y3SrcOptions(st); } }
+  const cfg=st.cfg,fx=d.p2p,vals=y3Vals(st),h=y3Hero(st,vals),T=y3Active(y3Triggers(vals,cfg),cfg);
+  $('y3h').className='w6-card y3-card '+(T.length?'g-ready':h.pnl<0?'g-loss':'g-ok');
+  y3Set('y3h','<div class="w6-h">🛡️ YEAR 3</div><div class="w6-lbl">Invested</div><div class="w6-big">'+usd2(h.funded)+'</div><div class="w6-sub">funded · '+usd2(h.full)+' full target · '+usd2(h.pend)+' pending</div><div class="w6-lbl" style="margin-top:18px">Current value</div><div class="w6-big" style="font-size:34px">'+usd2(h.val)+'</div><div class="w6-sub">'+inr2(h.val*fx)+'</div><span class="w6-pl '+(h.pnl>=0?'up':'dn')+'">'+sgn(h.pnl,usd2)+' ('+pct1(h.pct)+')</span>'+(T.length?'<button class="w6-btn gold" onclick="y3OpenModal(\'book\',null)">🎯 AI profit booking ready · tap</button>':''));
+  y3Set('y3a',Y3ORDER.map(id=>{ const v=vals[id],a=id==='XAUT'?{chain:'ethereum'}:cfg.assets.find(x=>x.id===id),ch=a.chain==='ethereum'?'ETH':a.chain==='solana'?'SOL':'BSC',lev=a.isLeveraged3x;
+    const head='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><span style="font-size:24px;font-weight:800">'+id+'</span> <span class="w6-pill" style="min-height:30px;padding:2px 12px;font-size:13px;margin:0">'+ch+'</span>'+(lev?' <span class="w6-pill warn" style="min-height:30px;padding:2px 12px;font-size:13px;margin:0">3x</span>':'')+'<div class="w6-sub">'+Y3NAME[id]+'</div></div>';
+    if(!v.funded){ const pl=st.res[id]?st.res[id].planned:0; return '<button class="w6-asset" onclick="y3AssetModal(\''+id+'\')">'+head+'<div style="text-align:right"><span class="w6-pill warn" style="margin:0">Pending · '+usd2(pl)+'</span><br><span class="w6-pl flat" style="margin-top:8px">0.0%</span></div></div></button>'; }
+    const avg=v.cost/v.units; return '<button class="w6-asset" onclick="y3AssetModal(\''+id+'\')">'+head+'<div style="text-align:right"><span class="w6-pl '+(v.pnl>=0?'up':'dn')+'" style="margin:0">'+sgn(v.pnl,usd2)+' / '+pct1(v.pct)+'</span></div></div><div class="w6-row" style="margin-top:12px"><span>Invested '+usd2(v.cost)+'</span><span>Value '+usd2(v.val)+'</span></div><div class="w6-sub">Avg buy '+px4(avg)+(v.priced?'':' · price loading')+'</div></button>'; }).join(''));
+}
+// ── asset modal: log an exact fill, fix the exact position, or book profit ──
+function y3AssetModal(id){ if(!LASTD||!LASTD.gs) return; const st=LASTD.gs,v=y3Vals(st)[id],rem=st.res[id]?Math.max(st.res[id].planned-st.res[id].used,0):0,isAI=id!=='XAUT';
+  const opts=(isAI&&rem>0.005?'<option value="reserved">From reserved Year-3 budget</option>':'')+'<option value="usdt">From my USDT buffer</option><option value="external">New outside money</option>';
+  $('w6-sheet').innerHTML='<h2 class="w6-title">'+id+' <span class="w6-sub">'+Y3NAME[id]+'</span></h2>'+(v.funded?'<div class="w6-row"><span>'+usd2(v.val)+'</span><span class="w6-pl '+(v.pnl>=0?'up':'dn')+'" style="margin:0">'+sgn(v.pnl,usd2)+' / '+pct1(v.pct)+'</span></div><div class="w6-sub">'+v.units+' units · invested '+usd2(v.cost)+'</div>'+(v.pnl>0?'<button class="w6-btn gold" onclick="w6Close();y3OpenModal(\'book\',\''+id+'\')">⚡ Book profit</button>':'<div class="w6-sub" style="margin-top:8px">In loss: holding.</div>'):'<div class="w6-pill warn">Pending · '+usd2(rem)+'</div>')
+   +'<div class="w6-h" style="margin-top:20px">Log a fill</div><div class="w6-lbl">USD paid</div><input class="w6-in" id="w6a-usd" type="number" step="any" inputmode="decimal"/><div class="w6-lbl" style="margin-top:10px">Units received</div><input class="w6-in" id="w6a-units" type="number" step="any" inputmode="decimal"/><div class="w6-lbl" style="margin-top:10px">Paid from</div><select class="w6-in" id="w6a-src">'+opts+'</select><button class="w6-btn green" onclick="y3AssetFill(\''+id+'\')">Save fill</button>'
+   +'<div class="w6-h" style="margin-top:20px">Fix exact position</div><div class="w6-lbl">Units held</div><input class="w6-in" id="w6a-su" type="number" step="any" inputmode="decimal" value="'+(v.funded?v.units:'')+'"/><div class="w6-lbl" style="margin-top:10px">Total invested ($)</div><input class="w6-in" id="w6a-sc" type="number" step="any" inputmode="decimal" value="'+(v.funded?v.cost:'')+'"/><button class="w6-btn ghost" onclick="y3AssetSet(\''+id+'\')">Save exact position</button><div class="y3-foot"><button class="w6-btn ghost" onclick="w6Close()">Close</button></div>';
+  $('w6-modal').classList.add('on'); }
+function y3AssetFill(id){ const ok=y3FillCore(id,Number($('w6a-usd').value),Number($('w6a-units').value),$('w6a-src').value); if(ok){ w6Close(); y3ToastUndo('✅ Fill saved'); y3SchedulePush(); } }
+function y3AssetSet(id){ const u=Number($('w6a-su').value),c=Number($('w6a-sc').value); if(!(u>=0)||!(c>=0)||($('w6a-su').value==='')) return y3Toast('Enter units and total invested'); pushLocal([{date:isoToday(),type:'y3_set',asset:id,units:u,cost:c}]); w6Close(); y3ToastUndo('✅ Position saved'); y3SchedulePush(); }
+// ── prices: one batched DefiLlama call, DexScreener (highest-liquidity pool) as fallback ──
+function dexPrices(j,assets){ const out={}; (assets||[]).forEach(a=>{ const n=normAddr(a.chain,a.contract); const p=(j&&Array.isArray(j.pairs)?j.pairs:[]).filter(x=>x&&x.chainId===a.chain&&x.baseToken&&(a.chain==='solana'?x.baseToken.address===n:String(x.baseToken.address||'').toLowerCase()===n)&&x.liquidity&&x.liquidity.usd>0).sort((x,y)=>y.liquidity.usd-x.liquidity.usd)[0]; if(p&&+p.priceUsd>0) out[a.id]=+p.priceUsd; }); return out; }
+
 async function init(){
   try{
     const res=await fetch('trades.json?t='+Date.now(),{cache:'no-store'});
@@ -2222,5 +2240,6 @@ init();
 fetchY3();setInterval(fetchY3,300000);
 </script>
 <div class="y3-modal" id="y3-modal"><div class="y3-sheet" id="y3-sheet"></div></div>
+<div class="y3-modal" id="w6-modal"><div class="y3-sheet" id="w6-sheet"></div></div>
 </body>
 </html>
