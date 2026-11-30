@@ -723,7 +723,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
     <div class="vr-top"><div class="vr-num" style="border-color:var(--bnb);color:var(--bnb);background:rgba(240,185,11,.08)">2</div><div class="vr-title">BNB Beta Drift Absorption</div></div>
     <div class="vr-body">BNB is high-beta and will experience extreme swings during corrections. Do not engage or attempt to swing trade active inventory bags during mid-cycle dips.</div>
   </div>
-      <div class="card" id="y3-settings"><div class="sec-lbl">Year 3 · Settings, Gold Gate, Contracts &amp; GitHub</div><div id="y3-drbody"></div></div>
+      <div class="card" id="y3-settings"><div class="sec-lbl">Year 3 · Settings, Gold Gate, Contracts &amp; GitHub</div><div id="y3-diag"></div><div id="y3-drbody"></div></div>
 </div>
 
 
@@ -868,7 +868,7 @@ function updateDeployCard() {
   const known = bufBal !== null;
   const shieldRem = known ? Math.max(di.usdt - bufBal, 0) : di.usdt;
   const shieldPct = known && di.usdt > 0 ? Math.min(Math.max(bufBal / di.usdt * 100, 0), 100) : 0;
-  setTxt("dep-total-rem", "$" + Math.round((btcRem + bnbRem + shieldRem + y3Rem) / 1000) + "K");
+  setTxt("dep-total-rem", fk(btcRem + bnbRem + shieldRem + y3Rem));
   const btcPct = Math.min((CFG.btc.cost / dt.btc_usd) * 100, 100);
   const bnbPct = Math.min((CFG.bnb.cost / dt.bnb_usd) * 100, 100);
   const btcQty = btcRem > 0 ? (btcRem / bP).toFixed(4) : "0";
@@ -911,17 +911,17 @@ function updateUI(){
     // Hard cap progress
     const bufBal=wdBalance();
     const deployed=COST+(bufBal===null?0:Math.max(bufBal,0))+y3Funded();   // core + liquid USDT + Year-3 funded principal (all from real balances)
-    const costK=Math.round(deployed/1000), targetK=Math.round(TARGET_CAP/1000), progPct=(deployed/TARGET_CAP)*100;
+    const progPct=(deployed/TARGET_CAP)*100;
     const isFunded=deployed>=(TARGET_CAP-100);
     const shieldTarget=CFG.deploy_targets?deployInfo(CFG.deploy_targets).total:0;
     const coreFunded=COST>=(TARGET_CAP-shieldTarget-100);               // BTC + BNB engine complete
-    setTxt("prog-invested", `$${costK}K <span style='color:var(--muted);font-size:32px'>/ $${targetK}K</span>`);
+    setTxt("prog-invested", `${fk(deployed)} <span style='color:var(--muted);font-size:32px'>/ ${fk(TARGET_CAP)}</span>`);
     setTxt("prog-pct-txt", progPct.toFixed(1) + "%");
     const pb = $("prog-bar"); if(pb) pb.style.width = Math.min(progPct,100) + "%";
-    setTxt("prog-goal-txt", `Goal: $${TARGET_CAP.toLocaleString("en-US")}`);
+    setTxt("prog-goal-txt", `$${deployed.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} of $${TARGET_CAP.toLocaleString("en-US")} goal`);
     const overCap=deployed-TARGET_CAP;
     if(overCap>100){ setTxt("prog-rem", "⚠️ OVER CAP by $" + Math.round(overCap).toLocaleString("en-US") + " · a Year-3 fill may be logged as New money"); setCol("prog-rem", "var(--red)"); }
-    else { setTxt("prog-rem", isFunded ? "✓ HARD CAP REACHED" : "$" + Math.round((TARGET_CAP-deployed)/1000) + "K Remaining"); setCol("prog-rem", "var(--green)"); }
+    else { setTxt("prog-rem", isFunded ? "✓ HARD CAP REACHED" : fk(TARGET_CAP-deployed) + " Remaining"); setCol("prog-rem", "var(--green)"); }
 
 
     // SWP
@@ -979,7 +979,7 @@ function updateUI(){
       else { aC.data.datasets[0].data=[btcPct,bnbPct]; aC.update("none"); }
     }
     if($("barChart")){
-      if(!bC){ bC=new Chart($("barChart").getContext("2d"),{type:"bar",data:{labels:["BTC","BNB","Total"],datasets:[{data:[Math.round(btcV),Math.round(bnbV),Math.round(total)],backgroundColor:["#f7931a","#f0b90b","#f7931a"],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#8ea1b8",font:{size:11,family:"'Share Tech Mono',monospace"}},grid:{display:false}},y:{ticks:{color:"#8ea1b8",font:{size:10},callback:v=>"$"+(v/1000).toFixed(0)+"k"},grid:{color:"rgba(23,34,55,0.3)"}}}}});}
+      if(!bC){ bC=new Chart($("barChart").getContext("2d"),{type:"bar",data:{labels:["BTC","BNB","Total"],datasets:[{data:[Math.round(btcV),Math.round(bnbV),Math.round(total)],backgroundColor:["#f7931a","#f0b90b","#f7931a"],borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#8ea1b8",font:{size:11,family:"'Share Tech Mono',monospace"}},grid:{display:false}},y:{ticks:{color:"#8ea1b8",font:{size:10},callback:v=>fk(v)},grid:{color:"rgba(23,34,55,0.3)"}}}}});}
       else { bC.data.datasets[0].data=[Math.round(btcV),Math.round(bnbV),Math.round(total)]; bC.update("none"); }
     }
     if($("stratChart")){
@@ -1072,7 +1072,7 @@ function showTab(name,btn){
   if(btn) btn.classList.add("active");
   if(name==='chart'){ buildChartData(); }
   if(name==='withdrawals'||name==='year3'){ renderWithdrawals(); }
-  if(name==='vault'){ try{ y3BuildDrawer(); }catch(e){} }
+  if(name==='vault'){ try{ y3BuildDrawer(); renderDiag(); }catch(e){} }
 }
 document.querySelectorAll(".panel").forEach((p,i)=>{p.style.display=i===0?"block":"none";});
 
@@ -1595,7 +1595,7 @@ const Y3D={gate:{maxInvestablePriceUsd:4500,maxSma200PremiumPct:15,maxRsi14:70},
   {id:'AIQon',name:'AI & Tech ETF',chain:'bsc',cost:225,plan:225,contract:'0x333932F15E6E14f4a630163D3224548a721DdfA4'},
   {id:'ANTon',name:'Anthropic',chain:'bsc',cost:226,plan:225,units:2.67807002,contract:'0x343ccbc9f8409f862008b7abebFFf20ECf935C75'}]};
 const Y3KEY='rwa_y3_ov',LEV='rwa_local_ev';
-let PX={xaut:null,ai:{},closes:null,ts:null},MD=null;const SHOWN={};          // live prices & modal: ephemeral, never persisted, never read by gsUTarget / harvestPlan
+let PX={xaut:null,ai:{},src:{},closes:null,gateSrc:null,ts:null},MD=null;const SHOWN={};          // live prices & modal: ephemeral, never persisted, never read by gsUTarget / harvestPlan
 const num=(v,d)=>{v=Number(v);return isFinite(v)?v:d};
 function lsGet(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
 function lsSet(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
@@ -1634,7 +1634,7 @@ function y3State(){
       a.units-=uu; a.cost-=out; a.real+=net-out; if(e.dest==='usdt'){ usdtDelta+=net; skim+=net; } } });
   return {cfg,A,usdtDelta,skim,fees,res:RES,aiReserveRem:cfg.assets.reduce((s,a)=>s+Math.max(RES[a.id].planned-RES[a.id].used,0),0)};
 }
-function y3Px(st,id){ if(id==='XAUT') return PX.xaut||(st.A.XAUT.units>0?st.A.XAUT.cost/st.A.XAUT.units:0); const a=st.cfg.assets.find(x=>x.id===id); return PX.ai[id]||(a?a.manualPriceUsd:0)||0; }
+function y3Px(st,id){ if(id==='XAUT') return PX.xaut||lkPrice('XAUT')||(st.A.XAUT.units>0?st.A.XAUT.cost/st.A.XAUT.units:0); const a=st.cfg.assets.find(x=>x.id===id); return PX.ai[id]||lkPrice(id)||(a?a.manualPriceUsd:0)||0; }
 function y3Vals(st){ const o={}; Object.keys(st.A).forEach(id=>{ const a=st.A[id],px=y3Px(st,id),f=a.units>0,val=f?(px>0?a.units*px:a.cost):0,pnl=f?val-a.cost:0;
   o[id]={id,units:a.units,px,priced:px>0,val,cost:f?a.cost:0,pnl,pct:f&&a.cost>0?pnl/a.cost*100:0,real:a.real,funded:f}; }); return o; }
 function aiAgg(vals){ const l=Object.values(vals).filter(v=>v.id!=='XAUT'&&v.funded),cost=l.reduce((s,v)=>s+v.cost,0),val=l.reduce((s,v)=>s+v.val,0); return {cost,val,pnl:val-cost,pct:cost>0?(val-cost)/cost*100:0,n:l.length}; }
@@ -1807,14 +1807,63 @@ function y3Confirm(){ if(!MD) return; const k=y3Calc(),m=MD,c=k.c,date=isoToday(
   if(m.mode==='book'&&k.dest==='gold'){ if(!(m.xautPx>0)) return y3Toast('Enter the XAUT execution price'); ev.push({date,type:'y3_buy',asset:'XAUT',usd:+k.net.toFixed(8),units:+(k.net/m.xautPx).toFixed(8),fee_usd:0,source:'external'}); }
   pushLocal(ev); y3Close(); y3ToastUndo('✅ Profit booked → '+(k.dest==='gold'?'Gold':'Liquid USDT')); y3SchedulePush(); }
 function y3Auto(){ if(MD||!LASTD||!LASTD.gs||!PX.ts) return; const c=y3Ctx(); if(c.st.cfg.popup.snoozedUntil>Date.now()) return; const T=y3Active(y3Triggers(c.vals,c.st.cfg),c.st.cfg); if(!T.length||SHOWN[T[0].key]) return; SHOWN[T[0].key]=1; y3OpenModal('book',null,T[0]); }
-async function fetchY3(){ const cfg=y3Config(); if(!cfg) return; let p=null;
-  const ks=[y3Urls('ethereum',cfg.gold.contract).key].concat(cfg.assets.filter(a=>a.contract).map(a=>y3Urls(a.chain,a.contract).key)); let coins=null;
-  try{ coins=(await (await fetch('https://coins.llama.fi/prices/current/'+ks.join(','))).json()).coins; }catch(e){}
-  if(coins){ const k=llamaPick(coins,'ethereum',cfg.gold.contract); if(k&&k.price>0) p=k.price; cfg.assets.forEach(a=>{ if(!a.contract) return; const q=llamaPick(coins,a.chain,a.contract); if(q&&q.price>0) PX.ai[a.id]=q.price; }); }
-  const miss=cfg.assets.filter(a=>a.contract&&!(PX.ai[a.id]>0)); if(miss.length){ const j=await fetchFirst(['https://api.dexscreener.com/latest/dex/tokens/'+miss.map(a=>normAddr(a.chain,a.contract)).join(',')]); Object.assign(PX.ai,dexPrices(j,miss)); }
-  if(!p){ const q=await fetchFirst(BIN.map(h=>h+'/api/v3/ticker/price?symbol=PAXGUSDT')); if(q&&+q.price>0) p=+q.price; }
-  const kl=await fetchFirst(BIN.map(h=>h+'/api/v3/klines?symbol=PAXGUSDT&interval=1d&limit=200')); if(Array.isArray(kl)&&kl.length>15) PX.closes=kl.map(x=>Number(x[4])).filter(isFinite);
-  if(p) PX.xaut=p; PX.ts=Date.now(); try{ renderWithdrawals(); y3Auto(); }catch(e){} }
+// ═══ PRICE ENGINE · per-token failover, 6 s timeout per call, EVM keys lowercased, a good price is never clobbered by 0 ═══
+const LKKEY='lastKnownPrices'; let LK=null,FETCHING=false;
+function lkAll(){ if(!LK){ try{ LK=JSON.parse(localStorage.getItem(LKKEY)||'{}')||{}; }catch(e){ LK={}; } } return LK; }
+function lkPrice(id){ const v=lkAll()[id]; return v&&v.price>0?v.price:0; }
+function lkSave(id,price,src){ if(!(price>0)) return; lkAll()[id]={price,src,ts:Date.now()}; try{ localStorage.setItem(LKKEY,JSON.stringify(LK)); }catch(e){} }
+const numOK=n=>Number.isFinite(n)&&n>0;
+const withTimeout=(p,ms)=>new Promise((res,rej)=>{ const t=setTimeout(()=>rej(new Error('timeout')),ms); p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)}); });
+async function y3Get(url,fx,ms){ fx=fx||fetch; ms=ms||6000; let ctl=null;
+  try{ ctl=typeof AbortController!=='undefined'?new AbortController():null; const r=await withTimeout(Promise.resolve(fx(url,ctl?{signal:ctl.signal}:undefined)),ms); if(!r||r.ok===false) return null; return await withTimeout(Promise.resolve(r.json()),ms); }
+  catch(e){ try{ if(ctl) ctl.abort(); }catch(_){} return null; } }
+// XAUT/USDT: real XAUT sources first, PAXG only if every one fails
+function xautChain(cfg){ const ct=normAddr('ethereum',cfg.gold.contract); return [
+  {src:'Binance',url:'https://data-api.binance.vision/api/v3/ticker/price?symbol=XAUTUSDT',pick:j=>Number(j&&j.price)},
+  {src:'Binance',url:'https://api.binance.com/api/v3/ticker/price?symbol=XAUTUSDT',pick:j=>Number(j&&j.price)},
+  {src:'OKX',url:'https://www.okx.com/api/v5/market/ticker?instId=XAUT-USDT',pick:j=>Number(j&&j.data&&j.data[0]&&j.data[0].last)},
+  {src:'Bybit',url:'https://api.bybit.com/v5/market/tickers?category=spot&symbol=XAUTUSDT',pick:j=>Number(j&&j.result&&j.result.list&&j.result.list[0]&&j.result.list[0].lastPrice)},
+  {src:'DefiLlama',url:'https://coins.llama.fi/prices/current/ethereum:'+ct,pick:j=>{ const c=j&&j.coins; if(!c) return NaN; const k=Object.keys(c).find(x=>x.toLowerCase()==='ethereum:'+ct); return Number(k&&c[k].price); }},
+  {src:'Binance PAXG (proxy)',url:'https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT',pick:j=>Number(j&&j.price)}]; }
+async function y3XautPrice(cfg,fx,ms){ for(const s of xautChain(cfg)){ const p=s.pick(await y3Get(s.url,fx,ms)); if(numOK(p)) return {price:p,src:s.src}; } return null; }
+// DexScreener: accepts the v1 array shape AND the old {pairs:[…]} shape; best = highest liquidity, tie-break 24h volume; zero/NaN price ignored
+function dexBest(pairs,addr,chain){ const ok=x=>{ if(!x||!x.baseToken||!numOK(Number(x.priceUsd))) return false; const a=String(x.baseToken.address||''); if(chain==='solana'?a!==addr:a.toLowerCase()!==addr) return false; return !chain||!x.chainId||x.chainId===chain; };
+  const c=(Array.isArray(pairs)?pairs:[]).filter(ok).sort((a,b)=>(Number(b.liquidity&&b.liquidity.usd)||0)-(Number(a.liquidity&&a.liquidity.usd)||0)||(Number(b.volume&&b.volume.h24)||0)-(Number(a.volume&&a.volume.h24)||0)); return c[0]?Number(c[0].priceUsd):0; }
+function dexPrices(j,assets){ const arr=Array.isArray(j)?j:(j&&Array.isArray(j.pairs)?j.pairs:[]),out={}; (assets||[]).forEach(a=>{ const p=dexBest(arr,normAddr(a.chain,a.contract),a.chain); if(p>0) out[a.id]=p; }); return out; }
+function geckoPrices(j,assets){ const tp=j&&j.data&&j.data.attributes&&j.data.attributes.token_prices,out={}; if(!tp) return out; const low={}; Object.keys(tp).forEach(k=>low[k.toLowerCase()]=Number(tp[k])); (assets||[]).forEach(a=>{ const p=low[normAddr(a.chain,a.contract)]; if(numOK(p)) out[a.id]=p; }); return out; }
+function cgPrices(j,assets){ const out={}; if(!j||typeof j!=='object') return out; const low={}; Object.keys(j).forEach(k=>low[k.toLowerCase()]=j[k]); (assets||[]).forEach(a=>{ const p=Number(low[normAddr(a.chain,a.contract)]&&low[normAddr(a.chain,a.contract)].usd); if(numOK(p)) out[a.id]=p; }); return out; }
+async function y3Tier5(a,fx,ms){ const addr=normAddr(a.chain,a.contract),j=await y3Get('https://api.dexscreener.com/latest/dex/tokens/'+addr,fx,ms),p=dexBest(j&&j.pairs,addr,a.chain)||dexBest(j&&j.pairs,addr,null);
+  if(p>0) return {price:p,src:'DexScreener'};
+  const s=await y3Get('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(a.id),fx,ms),   // exact ticker, real liquidity only, so a spoof cannot set the price
+    c=((s&&Array.isArray(s.pairs))?s.pairs:[]).filter(x=>x&&x.baseToken&&x.baseToken.symbol===a.id&&numOK(Number(x.priceUsd))&&Number(x.liquidity&&x.liquidity.usd)>=25000).sort((x,y)=>Number(y.liquidity.usd)-Number(x.liquidity.usd));
+  return c[0]?{price:Number(c[0].priceUsd),src:'DexScreener search'}:null; }
+async function y3Tokens(assets,fx,ms){ const out={},A=(assets||[]).filter(a=>a.contract),nm=a=>normAddr(a.chain,a.contract),left=()=>A.filter(a=>!out[a.id]),bsc=()=>left().filter(a=>a.chain==='bsc');
+  if(left().length){ const L=left(),j=await y3Get('https://coins.llama.fi/prices/current/'+L.map(a=>a.chain+':'+nm(a)).join(','),fx,ms);
+    if(j&&j.coins){ const low={}; Object.entries(j.coins).forEach(([k,v])=>low[k.toLowerCase()]=v); L.forEach(a=>{ const p=Number((low[(a.chain+':'+nm(a)).toLowerCase()]||{}).price); if(numOK(p)) out[a.id]={price:p,src:'DefiLlama'}; }); } }
+  if(bsc().length){ const L=bsc(),r=dexPrices(await y3Get('https://api.dexscreener.com/tokens/v1/bsc/'+L.map(nm).join(','),fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'DexScreener'}; }); }
+  if(bsc().length){ const L=bsc(),r=geckoPrices(await y3Get('https://api.geckoterminal.com/api/v2/simple/networks/bsc/token_price/'+L.map(nm).join(',')+'?include_inactive_source=true',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'GeckoTerminal'}; }); }
+  if(bsc().length){ const L=bsc(),r=cgPrices(await y3Get('https://api.coingecko.com/api/v3/simple/token_price/binance-smart-chain?contract_addresses='+L.map(nm).join(',')+'&vs_currencies=usd',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'CoinGecko'}; }); }
+  await Promise.all(left().map(async a=>{ const r=await y3Tier5(a,fx,ms); if(r) out[a.id]=r; }));
+  return out; }
+// gate history: XAUTUSDT first; if it has fewer than 200 candles (or fails) use PAXGUSDT
+async function y3Klines(fx,ms){ let best=null;
+  for(const sym of ['XAUTUSDT','PAXGUSDT']){ for(const h of BIN){ const j=await y3Get(h+'/api/v3/klines?symbol='+sym+'&interval=1d&limit=200',fx,ms);
+    if(Array.isArray(j)&&j.length>=15){ const cl=j.map(x=>Number(x[4])).filter(isFinite); if(cl.length>=200) return {closes:cl,sym}; if(!best||cl.length>best.closes.length) best={closes:cl,sym}; break; } } }
+  return best; }
+async function fetchY3(force,fx,ms){ const cfg=y3Config(); if(!cfg) return null; if(FETCHING&&!force) return null; FETCHING=true;
+  try{ const [x,tk,kl]=await Promise.all([y3XautPrice(cfg,fx,ms),y3Tokens(cfg.assets,fx,ms),y3Klines(fx,ms)]);
+    if(x){ PX.xaut=x.price; PX.src.XAUT=x.src; lkSave('XAUT',x.price,x.src); }
+    Object.keys(tk).forEach(id=>{ PX.ai[id]=tk[id].price; PX.src[id]=tk[id].src; lkSave(id,tk[id].price,tk[id].src); });   // only real prices are ever stored
+    if(kl){ PX.closes=kl.closes; PX.gateSrc=kl.sym; } PX.ts=Date.now(); }
+  finally{ FETCHING=false; }
+  try{ renderWithdrawals(); renderDiag(); y3Auto(); }catch(e){} return PX; }
+function y3Force(){ y3Toast('Refreshing prices…'); fetchY3(true).then(()=>y3Toast('Prices refreshed')); }
+function renderDiag(){ const cfg=y3Config(); if(!$('y3-diag')) return; if(!cfg){ y3Set('y3-diag',''); return; }
+  const age=ts=>{ const m=Math.max(0,Math.round((Date.now()-ts)/60000)); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; };
+  const line=id=>{ const live=id==='XAUT'?PX.xaut:PX.ai[id],lk=lkAll()[id]; if(live>0) return id+': '+usd2(live)+' via '+(PX.src[id]||'live'); if(lk&&lk.price>0) return id+': '+usd2(lk.price)+' saved ('+lk.src+', '+age(lk.ts)+')'; const a=cfg.assets.find(x=>x.id===id); if(a&&a.manualPriceUsd>0) return id+': '+usd2(a.manualPriceUsd)+' manual'; return id+': no price yet'; };
+  y3Set('y3-diag','<div class="w6-lbl" style="margin:18px 0 6px">Price Diagnostics</div>'+['XAUT'].concat(cfg.assets.map(a=>a.id)).map(id=>'<div class="w6-sub">'+line(id)+'</div>').join('')+'<div class="w6-sub">Gold gate data: '+(PX.closes&&PX.gateSrc?PX.gateSrc+' · '+PX.closes.length+' days':'price cap only')+'</div><button class="gs-btn" style="margin-top:8px" onclick="y3Force()">🔄 Force Refresh Prices</button>'); }
+function fk(n){ n=Number(n)||0; const s=n<0?'-':'',a=Math.abs(n); if(a<1000) return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2}); return s+'$'+(+(a/1000).toFixed(3))+'k'; }   // $70,500 → $70.5k · $74,000 → $74k · never rounds away real dollars
+
 // ── card ──
 let LASTD=null,LASTREM=null,CLRARM=0; const LASTSIG={}; function y3Set(id,h){ if(LASTSIG[id]!==h){ LASTSIG[id]=h; setHTML(id,h); } }
 function renderY3LEGACY(d){ y3Prune(); LASTD=d; const st=d.gs,box=$('y3-card'); if(!st){ box.style.display='none'; return; } box.style.display='';
@@ -2218,7 +2267,7 @@ function y3AssetModal(id){ if(!LASTD||!LASTD.gs) return; const st=LASTD.gs,v=y3V
 function y3AssetFill(id){ const ok=y3FillCore(id,Number($('w6a-usd').value),Number($('w6a-units').value),$('w6a-src').value); if(ok){ w6Close(); y3ToastUndo('✅ Fill saved'); y3SchedulePush(); } }
 function y3AssetSet(id){ const u=Number($('w6a-su').value),c=Number($('w6a-sc').value); if(!(u>=0)||!(c>=0)||($('w6a-su').value==='')) return y3Toast('Enter units and total invested'); pushLocal([{date:isoToday(),type:'y3_set',asset:id,units:u,cost:c}]); w6Close(); y3ToastUndo('✅ Position saved'); y3SchedulePush(); }
 // ── prices: one batched DefiLlama call, DexScreener (highest-liquidity pool) as fallback ──
-function dexPrices(j,assets){ const out={}; (assets||[]).forEach(a=>{ const n=normAddr(a.chain,a.contract); const p=(j&&Array.isArray(j.pairs)?j.pairs:[]).filter(x=>x&&x.chainId===a.chain&&x.baseToken&&(a.chain==='solana'?x.baseToken.address===n:String(x.baseToken.address||'').toLowerCase()===n)&&x.liquidity&&x.liquidity.usd>0).sort((x,y)=>y.liquidity.usd-x.liquidity.usd)[0]; if(p&&+p.priceUsd>0) out[a.id]=+p.priceUsd; }); return out; }
+
 
 async function init(){
   try{
