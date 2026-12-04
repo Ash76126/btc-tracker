@@ -890,7 +890,7 @@ function updateDeployCard() {
 function updateUI(){
   if(!CFG || !bP || !nP) return;
   try {
-    const P2P=p2pRate(), TARGET_CAP=CFG.target_cap, COST=CFG.total_invested;
+    const P2P=p2pRate(), TARGET_CAP=CFG.target_cap, COST=coreCost();
     const BTC_QTY=CFG.btc.qty, BTC_AVG=CFG.btc.avg, BNB_QTY=CFG.bnb.qty, BNB_AVG=CFG.bnb.avg;
     const btcV=BTC_QTY*bP, bnbV=BNB_QTY*nP, total=btcV+bnbV, totalI=total*P2P;
     const pnl=total-COST, pct=(pnl/COST)*100, pos=pnl>=0;
@@ -910,7 +910,7 @@ function updateUI(){
 
     // Hard cap progress
     const bufBal=wdBalance();
-    const deployed=COST+(bufBal===null?0:Math.max(bufBal,0))+y3Funded();   // core + liquid USDT + Year-3 funded principal (all from real balances)
+    const deployed=capInfo().total;   // out-of-pocket only
     const progPct=(deployed/TARGET_CAP)*100;
     const isFunded=deployed>=(TARGET_CAP-100);
     const shieldTarget=CFG.deploy_targets?deployInfo(CFG.deploy_targets).total:0;
@@ -920,7 +920,7 @@ function updateUI(){
     const pb = $("prog-bar"); if(pb) pb.style.width = Math.min(progPct,100) + "%";
     setTxt("prog-goal-txt", `$${deployed.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})} of $${TARGET_CAP.toLocaleString("en-US")} goal`);
     const overCap=deployed-TARGET_CAP;
-    if(overCap>100){ setTxt("prog-rem", "⚠️ OVER CAP by $" + Math.round(overCap).toLocaleString("en-US") + " · a Year-3 fill may be logged as New money"); setCol("prog-rem", "var(--red)"); }
+    if(overCap>100){ setTxt("prog-rem", "⚠️ OVER CAP by $" + Math.round(overCap).toLocaleString("en-US") + " · check what you logged as new outside money"); setCol("prog-rem", "var(--red)"); }
     else { setTxt("prog-rem", isFunded ? "✓ HARD CAP REACHED" : fk(TARGET_CAP-deployed) + " Remaining"); setCol("prog-rem", "var(--green)"); }
 
 
@@ -1052,7 +1052,7 @@ function updateSim(price){
   const bnbProjPrice = bnbLivePrice * (1 + (btcLiveMult - 1) * 1.5);
   const bnbMult = (bnbProjPrice / bnbLivePrice);
   const bnbEst = CFG.bnb.qty * bnbProjPrice;
-  const total=btcV+bnbEst, totalI=total*p2pRate(), pnl=total-CFG.total_invested, pct=(pnl/CFG.total_invested)*100;
+  const total=btcV+bnbEst, totalI=total*p2pRate(), pnl=total-coreCost(), pct=(pnl/coreCost())*100;
   const simTier=getTierInfo(total);
   setTxt("s-btc",fU(Math.round(btcV))); setTxt("s-btc-i",fI(btcV*p2pRate()));
   setTxt("s-bnb",fU(Math.round(bnbEst))); setTxt("s-bnb-i",fI(bnbEst*p2pRate()));
@@ -1151,7 +1151,7 @@ async function buildChartData() {
 
   let curBtcQty = CFG.btc.qty;
   let curBnbQty = CFG.bnb.qty;
-  let curInvested = CFG.total_invested;
+  let curInvested = coreCost();
   const txs = (CFG.transactions || []).filter(t => t.asset !== 'SNAPSHOT');
 
   const cur = new Date(startDate);
@@ -1326,15 +1326,15 @@ function setupChartInteraction(fd) {
 function updateChartStats() {
   if(!CFG || !bP || !nP) return;
   const total = (CFG.btc.qty*bP) + (CFG.bnb.qty*nP);
-  const pnl = total - CFG.total_invested;
-  const roi = (pnl/CFG.total_invested)*100;
+  const pnl = total - coreCost();
+  const roi = (pnl/coreCost())*100;
   const dd = athValue>0 ? ((athValue-total)/athValue*100) : 0;
   const pos = pnl>=0;
   setTxt('cs-current','$'+Math.round(total).toLocaleString('en-US'));
   setTxt('cs-ath','$'+Math.round(athValue).toLocaleString('en-US'));
   setTxt('cs-pnl',(pos?'+':'')+('$'+Math.round(Math.abs(pnl)).toLocaleString('en-US'))); setCol('cs-pnl',col(pnl));
   setTxt('cs-dd','-'+dd.toFixed(1)+'%');
-  setTxt('cs-invested','$'+CFG.total_invested.toLocaleString('en-US'));
+  setTxt('cs-invested','$'+coreCost().toLocaleString('en-US'));
   setTxt('cs-roi',(roi>=0?'+':'')+roi.toFixed(2)+'%'); setCol('cs-roi',col(pnl));
   setTxt('cs-ath-date',athDate||'Today');
 }
@@ -1527,12 +1527,12 @@ function wdCompute(){
     .filter(e=>e && e.date && (e.type==='fill'||e.type==='harvest'||e.type==='withdraw'))
     .map(e=>({...e, usdt:Number(e.usdt)||0, inrRaw:(e.inr===undefined||e.inr===null||e.inr==='')?null:Number(e.inr)}))
     .sort((x,y)=> x.date<y.date?-1 : x.date>y.date?1 : 0);
-  let fills=0,out=0,outInr=0,rU=0,rI=0; const months={}; const hv=[];
+  let fills=0,out=0,outInr=0,rU=0,rI=0; const months={}; const hv=[]; let cUsdt=0;
   evs.forEach(e=>{
-    if(e.type==='fill'){ fills+=e.usdt; return; }
+    if(e.type==='fill'){ fills+=e.usdt; if(e.kind!=='internal') cUsdt+=e.usdt; return; }   // internal transfers raise the balance, not the cap
     if(e.type==='harvest'){ fills+=e.usdt; const pa=Number(e.p_after_usd); if(pa>0) hv.push(pa); return; }   // harvest proceeds land in the buffer
     const est=(e.inrRaw===null||!isFinite(e.inrRaw)); const inr= est ? e.usdt*p2p : e.inrRaw;
-    e._inr=inr; e._est=est; out+=e.usdt-(Number(e.from_y3_usd)||0); outInr+=inr;       // a salary paid partly from Year 3 only drains USDT for its USDT part
+    e._inr=inr; e._est=est; out+=e.usdt-(Number(e.from_y3_usd)||0)-(Number(e.from_outside_usd)||0); outInr+=inr;       // a salary paid partly from Year 3 only drains USDT for its USDT part
     if(!est){ rU+=e.usdt; rI+=inr; }
     const k=String(e.date).slice(0,7); const mo=months[k]||(months[k]={inr:0,usdt:0});
     mo.inr+=inr; mo.usdt+=e.usdt;
@@ -1560,7 +1560,9 @@ function wdCompute(){
   const l1=(level===1&&Pnow!==null)?level1State(Pnow,balance):null;
   const throttled=!!(l1&&(l1.state==='BEAR'||l1.state==='EMERGENCY'));          // Case 1B: payout −20%
   const budgetBase=tier.payMax;
-  const budget=throttled?l1.R.throttled:budgetBase;
+  const isTrimmed=throttled||!!(gs&&gs.cfg.crisisTrimActive);      // auto low-buffer trim OR manual crisis trim: the SAME −20%, never stacked
+  const activeSwp=isTrimmed?budgetBase*0.8:budgetBase;
+  const budget=activeSwp;
   const cover=(balance*p2p)/budget;
   const runway=avgMonthly ? (balance*p2p)/avgMonthly : null;
   const curM=series.find(s=>s.cur); const thisMonthInr=curM?curM.inr:0;
@@ -1575,7 +1577,7 @@ function wdCompute(){
   const sd= WD.withdrawals_start ? new Date(WD.withdrawals_start+'T00:00:00') : null;
   const today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const daysToStart= (sd && !isNaN(sd.getTime())) ? Math.round((sd-today0)/86400000) : null;
-  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso:WD.withdrawals_start||null,out,outInr,fills,open,snapLevel,snapTier,watermark,throttled,budgetBase,l1,Pnow,gs};
+  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso:WD.withdrawals_start||null,out,outInr,fills,open,snapLevel,snapTier,watermark,throttled,budgetBase,l1,Pnow,gs,isTrimmed,activeSwp,contribUsdt:open+cUsdt};
 }
 function wdBalance(){ const d=wdCompute(); return d ? d.balance : null; }
 
@@ -1625,14 +1627,14 @@ function y3State(){
   const A={},mk=o=>{const u=num(o.units,0);return{units:u,cost:u>0?num(o.costBasisUsd,0):0,real:num(o.realizedPnlUsd,0)}};   // planned cost only counts once units exist
   A.XAUT=mk(cfg.gold); cfg.assets.forEach(a=>A[a.id]=mk(a));
   const RES={}; RES.XAUT={planned:num(cfg.gold.initialPrincipalUsd,0),used:A.XAUT.units>0?A.XAUT.cost:0}; cfg.assets.forEach(a=>RES[a.id]={planned:num(a.initialPrincipalUsd,0),used:A[a.id].units>0?A[a.id].cost:0});   // reserved budget = plan minus what is already funded
-  let usdtDelta=0,skim=cfg.totalSkimmed,fees=0;
+  let usdtDelta=0,skim=cfg.totalSkimmed,fees=0; const C={}; Object.keys(A).forEach(id=>C[id]=A[id].units>0?A[id].cost:0);
   wdEvents().filter(e=>e&&e.date&&/^y3_/.test(e.type)).map((e,i)=>({e,i})).sort((a,b)=>a.e.date<b.e.date?-1:a.e.date>b.e.date?1:a.i-b.i).forEach(({e})=>{
     const a=A[e.asset]; if(!a) return; const fee=num(e.fee_usd,0); fees+=fee;
-    if(e.type==='y3_buy'){ const usd=num(e.usd,0); a.units+=num(e.units,0); a.cost+=usd+fee; if(e.source==='usdt') usdtDelta-=usd+fee; if(e.source==='reserved'&&RES[e.asset]) RES[e.asset].used+=usd+fee; }       // 'reserved' = already inside the planned $3,000: no USDT deduction       // top-up (USDT → asset) or external fill
-    else if(e.type==='y3_set'){ a.units=num(e.units,0); a.cost=a.units>0?num(e.cost,0):0; if(RES[e.asset]) RES[e.asset].used=a.units>0?a.cost:0; }      // exact position correction
+    if(e.type==='y3_buy'){ const usd=num(e.usd,0); a.units+=num(e.units,0); a.cost+=usd+fee; if(e.source==='usdt') usdtDelta-=usd+fee; if(e.source==='reserved'&&RES[e.asset]) RES[e.asset].used+=usd+fee; if(e.source==='external'||e.source==='reserved') C[e.asset]=(C[e.asset]||0)+usd+fee; }       // 'reserved' = already inside the planned $3,000: no USDT deduction       // top-up (USDT → asset) or external fill
+    else if(e.type==='y3_set'){ a.units=num(e.units,0); a.cost=a.units>0?num(e.cost,0):0; if(RES[e.asset]) RES[e.asset].used=a.units>0?a.cost:0; C[e.asset]=a.units>0?a.cost:0; }      // exact position correction
     else if(e.type==='y3_sell'){ const uu=Math.min(num(e.units,0),a.units),frac=a.units>0?uu/a.units:0,out=a.cost*frac,net=uu*num(e.price_usd,0)-fee;   // proportional cost basis
       a.units-=uu; a.cost-=out; a.real+=net-out; if(e.dest==='usdt'){ usdtDelta+=net; skim+=net; } } });
-  return {cfg,A,usdtDelta,skim,fees,res:RES,aiReserveRem:cfg.assets.reduce((s,a)=>s+Math.max(RES[a.id].planned-RES[a.id].used,0),0)};
+  return {cfg,A,usdtDelta,skim,fees,res:RES,contrib:Object.values(C).reduce((s,x)=>s+x,0),aiReserveRem:cfg.assets.reduce((s,a)=>s+Math.max(RES[a.id].planned-RES[a.id].used,0),0)};
 }
 function y3Px(st,id){ if(id==='XAUT') return PX.xaut||lkPrice('XAUT')||(st.A.XAUT.units>0?st.A.XAUT.cost/st.A.XAUT.units:0); const a=st.cfg.assets.find(x=>x.id===id); return PX.ai[id]||lkPrice(id)||(a?a.manualPriceUsd:0)||0; }
 function y3Vals(st){ const o={}; Object.keys(st.A).forEach(id=>{ const a=st.A[id],px=y3Px(st,id),f=a.units>0,val=f?(px>0?a.units*px:a.cost):0,pnl=f?val-a.cost:0;
@@ -1676,6 +1678,9 @@ function y3Plan(usdt,needUsd,vals){ const sf=Math.max(0,needUsd-Math.max(usdt,0)
 function deployInfo(dt){ const y3on=!!y3Config(),sh=Number(dt&&dt.shield_usd)||0;
   if(dt&&dt.year3_usd!==undefined){ const y=Number(dt.year3_usd)||0; return {usdt:sh,y3:y,total:sh+y}; }
   const y=y3on?3000:0; return {usdt:Math.max(sh-y,0),y3:y,total:sh}; }
+function coreCost(){ return (Number(CFG&&CFG.btc&&CFG.btc.cost)||0)+(Number(CFG&&CFG.bnb&&CFG.bnb.cost)||0); }
+// $74K cap = ONLY money you actually put in: core cost + external USDT contributions + external Year-3 contributions. Profit skims, harvest refills, gains and salary never move it.
+function capInfo(){ const d=(WD&&CFG)?wdCompute():null,u=d?d.contribUsdt:0,y=d&&d.gs?d.gs.contrib:0,core=coreCost(); return {core,usdt:u,y3:y,total:core+u+y}; }
 function y3Funded(){ const s=y3State(); return s?Object.values(s.A).reduce((x,a)=>x+(a.units>0?a.cost:0),0):0; }
 // ── address handling: Solana Base58 is case-sensitive and is NEVER changed; only EVM (0x…) is lowercased ──
 const normAddr=(chain,a)=>{ a=String(a||'').trim(); return chain==='solana'?a:a.toLowerCase(); };
@@ -1741,12 +1746,12 @@ function y3SetGate(k,v){ ovSet(o=>{o.goldGateConfig=o.goldGateConfig||{};o.goldG
 function y3SetPx(id,v){ ovSet(o=>{o.px=o.px||{};o.px[id]=num(v,0)}); renderWithdrawals(); }
 function y3SetContract(id,v){ ovSet(o=>{o.contract=o.contract||{};o.contract[id]=String(v).trim()}); fetchY3(); }
 function y3SetMode(v){ ovSet(o=>{o.tierScalingMode=v}); renderWithdrawals(); }
-function y3SetTrim(b){ ovSet(o=>{o.crisisTrimActive=!!b}); renderWithdrawals(); }
+function y3SetTrim(b){ ovSet(o=>{o.crisisTrimActive=!!b}); try{ $('y3-drbody').innerHTML=''; }catch(e){} renderWithdrawals(); }
 let SHOWL3=false,SHOWL2=false,SORTP=true;
 function y3Toggle(w){ if(w==='l2')SHOWL2=!SHOWL2; if(w==='l3'){SHOWL3=!SHOWL3;if(SHOWL3)SHOWL2=true} $('y3-l2').style.display=SHOWL2?'':'none'; $('y3-l3').style.display=SHOWL3?'':'none'; $('y3-chev').className='y3-chev'+(SHOWL2?' open':''); }
 function y3Sort(){ SORTP=!SORTP; LASTSIG['y3-l3']=null; renderWithdrawals(); }
 function y3BuildDrawer(){ if($('y3-drbody').children.length) return; const st=y3State(); if(!st) return; const c=st.cfg,gh=lsGet('rwa_gh',{}),inp=(l,v,f)=>'<div><div class="wd-lbl">'+l+'</div><input class="y3-in" type="number" step="any" value="'+v+'" onchange="'+f+'"/></div>',gi=(k,l,t)=>'<div><div class="wd-lbl">'+l+'</div><input class="y3-in" id="y3g-'+k+'" type="'+(t||'text')+'" autocomplete="off" value="'+String(gh[k]||(k==='branch'?'main':k==='path'?'withdrawals.json':'')).replace(/"/g,'&quot;')+'" onchange="y3GhSave()"/></div>';
-  setHTML('y3-drbody','<div class="y3-grid">'+inp('P2P rate (₹ / USDT)',p2pRate(),"y3SetP2P(this.value)")+inp('Max gold price ($)',c.gate.maxInvestablePriceUsd,"y3SetGate('maxInvestablePriceUsd',this.value)")+inp('Max % above 200-DMA',c.gate.maxSma200PremiumPct,"y3SetGate('maxSma200PremiumPct',this.value)")+inp('Max RSI14',c.gate.maxRsi14,"y3SetGate('maxRsi14',this.value)")
+  setHTML('y3-drbody','<div class="y3-grid">'+inp('P2P rate (₹ / USDT)',p2pRate(),"y3SetP2P(this.value)")+inp('Max gold price ($)',c.gate.maxInvestablePriceUsd,"y3SetGate('maxInvestablePriceUsd',this.value)")+inp('Max % above 200-DMA',c.gate.maxSma200PremiumPct,"y3SetGate('maxSma200PremiumPct',this.value)")+inp('Max RSI14',c.gate.maxRsi14,"y3SetGate('maxRsi14',this.value)")+'<div><div class="wd-lbl">Crisis trim (salary −20%)</div><select class="y3-in" onchange="y3SetTrim(this.value===\'on\')"><option value="off"'+(c.crisisTrimActive?'':' selected')+'>Off</option><option value="on"'+(c.crisisTrimActive?' selected':'')+'>On</option></select></div>'
    +'<div><div class="wd-lbl">Tier scaling</div><select class="y3-in" onchange="y3SetMode(this.value)"><option value="fixed_y3"'+(c.tierScalingMode==='fixed_y3'?' selected':'')+'>A · fixed (24→30 mo USDT on L2+)</option><option value="scale_y3"'+(c.tierScalingMode==='scale_y3'?' selected':'')+'>B · scale (24 mo)</option></select></div></div>'
    +'<div class="wd-lbl" style="margin-top:14px">AI prices &amp; contracts (blank contract = manual price)</div>'+c.assets.map(a=>'<div class="y3-row y3-asset"><b>'+a.id+'</b><div class="y3-ctl"><input class="y3-in" type="number" step="any" placeholder="price $" style="max-width:96px" value="'+(a.manualPriceUsd||'')+'" onchange="y3SetPx(\''+a.id+'\',this.value)"/><input class="y3-in" id="y3c-'+a.id+'" placeholder="'+a.chain+' contract" value="'+a.contract+'" onchange="y3SetContract(\''+a.id+'\',this.value)"/><button class="gs-btn" onclick="y3Test(\''+a.id+'\')">Test</button></div><div class="wd-sub" id="y3t-'+a.id+'" style="width:100%"></div></div>').join('')
    +'<div class="wd-lbl" style="margin-top:14px">Add a fill / top-up</div><div class="y3-grid"><div><select class="y3-in" id="y3f-asset">'+['XAUT'].concat(c.assets.map(a=>a.id)).map(i=>'<option>'+i+'</option>').join('')+'</select></div><div><select class="y3-in" id="y3f-src">'+y3SrcOptions(st)+'</select></div><div><input class="y3-in" id="y3f-usd" type="number" step="any" placeholder="USD paid"/></div><div><input class="y3-in" id="y3f-units" type="number" step="any" placeholder="units received"/></div></div><button class="gs-btn" onclick="y3Fill()">➕ Add fill</button><div class="wd-sub">Your first $1,500 of AI is already set aside in the Year-3 budget: log it as “From reserved Year-3 budget” (no double deduction). Use “From my USDT buffer” or “New outside money” only for top-ups beyond that.</div>'
@@ -1760,7 +1765,7 @@ function y3FillCore(a,usd,u,src){ if(!(usd>0)||!(u>0)){ y3Toast('Enter USD paid 
   pushLocal([{date:isoToday(),type:'y3_buy',asset:a,usd,units:u,fee_usd:0,source:src}]); return true; }
 function y3Fill(){ if(y3FillCore($('y3f-asset').value,Number($('y3f-usd').value),Number($('y3f-units').value),$('y3f-src').value)){ y3ToastUndo('✅ Fill saved'); y3SchedulePush(); } }
 // ── profit-booking / salary-draw modal ──
-function y3Ctx(){ const d=LASTD,st=d.gs,vals=y3Vals(st),fx=d.p2p,usdt=Math.max(d.balance,0),uT=gsUTarget(d.snapLevel,fx)||0,gate=y3Gate(st),baseInr=d.budgetBase,actInr=baseInr*(st.cfg.crisisTrimActive?0.8:1); return {d,st,vals,fx,usdt,uT,gate,baseInr,actInr,need:actInr/fx}; }
+function y3Ctx(){ const d=LASTD,st=d.gs,vals=y3Vals(st),fx=d.p2p,usdt=Math.max(d.balance,0),uT=gsUTarget(d.snapLevel,fx)||0,gate=y3Gate(st),baseInr=d.budgetBase,actInr=d.activeSwp; return {d,st,vals,fx,usdt,uT,gate,baseInr,actInr,need:actInr/fx}; }
 function y3OpenModal(mode,asset,trig){ if(!LASTD||!LASTD.gs) return; const c=y3Ctx(),ai=aiAgg(c.vals); let rows=[],title='',solo=null;
   if(mode==='draw'){ const p=y3Plan(c.usdt,c.need,c.vals); if(p.branch===1) return paySalaryDirect(c); if(p.branch4) return y3Crisis(c,p); rows=p.rows; title='💵 Salary draw · USDT '+wdUsd(c.usdt)+' + '+wdUsd(p.sf)+' from Year-3'; }
   else if(asset&&asset!=='AI'){ const v=c.vals[asset]; if(!v||!v.funded||v.pnl<=0) return y3Toast('🔒 In loss — hold (never sell in loss)'); solo=asset; rows=[{id:asset,sell:Math.round(v.pnl*(asset==='XAUT'?0.5:0.5)*100)/100,px:v.px}]; title='⚡ Book profit · '+asset; }
@@ -1804,7 +1809,7 @@ function y3Confirm(){ if(!MD) return; const k=y3Calc(),m=MD,c=k.c,date=isoToday(
   m.rows.forEach(r=>{ const a=c.st.A[r.id],px=r.px||c.vals[r.id].px; if(!(r.sell>0)||!(px>0)||a.units<=0) return; const u=Math.min(r.sell/px,a.units);
     ev.push({date,type:'y3_sell',asset:r.id,units:+u.toFixed(8),price_usd:px,fee_usd:+(k.gross>0?k.gas*r.sell/k.gross:0).toFixed(8),dest:k.dest==='salary'?'salary':k.dest==='gold'?'gold':'usdt'}); });
   if(!ev.some(e=>e.type==='y3_sell')) return y3Toast('Nothing to sell: check prices');
-  if(m.mode==='book'&&k.dest==='gold'){ if(!(m.xautPx>0)) return y3Toast('Enter the XAUT execution price'); ev.push({date,type:'y3_buy',asset:'XAUT',usd:+k.net.toFixed(8),units:+(k.net/m.xautPx).toFixed(8),fee_usd:0,source:'external'}); }
+  if(m.mode==='book'&&k.dest==='gold'){ if(!(m.xautPx>0)) return y3Toast('Enter the XAUT execution price'); ev.push({date,type:'y3_buy',asset:'XAUT',usd:+k.net.toFixed(8),units:+(k.net/m.xautPx).toFixed(8),fee_usd:0,source:'internal'}); }
   pushLocal(ev); y3Close(); y3ToastUndo('✅ Profit booked → '+(k.dest==='gold'?'Gold':'Liquid USDT')); y3SchedulePush(); }
 function y3Auto(){ if(MD||!LASTD||!LASTD.gs||!PX.ts) return; const c=y3Ctx(); if(c.st.cfg.popup.snoozedUntil>Date.now()) return; const T=y3Active(y3Triggers(c.vals,c.st.cfg),c.st.cfg); if(!T.length||SHOWN[T[0].key]) return; SHOWN[T[0].key]=1; y3OpenModal('book',null,T[0]); }
 // ═══ PRICE ENGINE · per-token failover, 6 s timeout per call, EVM keys lowercased, a good price is never clobbered by 0 ═══
@@ -1862,7 +1867,7 @@ function renderDiag(){ const cfg=y3Config(); if(!$('y3-diag')) return; if(!cfg){
   const age=ts=>{ const m=Math.max(0,Math.round((Date.now()-ts)/60000)); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; };
   const line=id=>{ const live=id==='XAUT'?PX.xaut:PX.ai[id],lk=lkAll()[id]; if(live>0) return id+': '+usd2(live)+' via '+(PX.src[id]||'live'); if(lk&&lk.price>0) return id+': '+usd2(lk.price)+' saved ('+lk.src+', '+age(lk.ts)+')'; const a=cfg.assets.find(x=>x.id===id); if(a&&a.manualPriceUsd>0) return id+': '+usd2(a.manualPriceUsd)+' manual'; return id+': no price yet'; };
   y3Set('y3-diag','<div class="w6-lbl" style="margin:18px 0 6px">Price Diagnostics</div>'+['XAUT'].concat(cfg.assets.map(a=>a.id)).map(id=>'<div class="w6-sub">'+line(id)+'</div>').join('')+'<div class="w6-sub">Gold gate data: '+(PX.closes&&PX.gateSrc?PX.gateSrc+' · '+PX.closes.length+' days':'price cap only')+'</div><button class="gs-btn" style="margin-top:8px" onclick="y3Force()">🔄 Force Refresh Prices</button>'); }
-function fk(n){ n=Number(n)||0; const s=n<0?'-':'',a=Math.abs(n); if(a<1000) return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2}); return s+'$'+(+(a/1000).toFixed(3))+'k'; }   // $70,500 → $70.5k · $74,000 → $74k · never rounds away real dollars
+function fk(n){ n=Number(n)||0; const s=n<0?'-':'',a=Math.abs(n); if(a<1000) return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2}); return s+'$'+String(Math.round(a/10)/100)+'K'; }   // max 2 decimals, capital K: $70,440 → $70.44K · $70,500 → $70.5K · $74,000 → $74K
 
 // ── card ──
 let LASTD=null,LASTREM=null,CLRARM=0; const LASTSIG={}; function y3Set(id,h){ if(LASTSIG[id]!==h){ LASTSIG[id]=h; setHTML(id,h); } }
@@ -2215,33 +2220,46 @@ function renderWithdrawals(){
   if(!$('w6-top')) return;
   const d=(WD&&CFG)?wdCompute():null;
   if(!d){ y3Set('w6-top',''); y3Set('w6-usdt','<div class="w6-h">💵 USDT Shield</div><div class="w6-sub">'+(WD_STATE==='err'?'Could not load withdrawals.json':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder'].forEach(i=>y3Set(i,'')); return; }
-  LASTD=d; const fx=d.p2p,cfg=d.gs&&d.gs.cfg,act=d.budgetBase*((cfg&&cfg.crisisTrimActive)?0.8:1),mo=u=>act>0?u*fx/act:0;
+  LASTD=d; const fx=d.p2p,cfg=d.gs&&d.gs.cfg,act=d.activeSwp,mo=u=>act>0?u*fx/act:0;
   y3Set('w6-top','<span class="w6-pill big">Withdrawals Start: '+(d.startIso?wdDate(d.startIso):'—')+'</span><span class="w6-pill big hl">⏳ '+(d.daysToStart===null?'—':d.daysToStart>0?d.daysToStart+' days to go':'Active now')+'</span>');
   const bal=d.balance,tgt=d.targetUsdt,rem=Math.max(tgt-bal,0),pc=tgt>0?Math.max(0,Math.min(100,bal/tgt*100)):0;
-  y3Set('w6-usdt','<div class="w6-h">💵 USDT Shield</div><div class="w6-big">'+usd2(bal)+'</div><div class="w6-sub">of '+usd2(tgt)+' target</div><div class="w6-row"><span>'+inr2(bal*fx)+' of '+inr2(tgt*fx)+'</span><span>'+mo(bal).toFixed(2)+' of '+mo(tgt).toFixed(2)+' mo</span></div><div class="w6-bar"><i style="width:'+pc+'%"></i></div><span class="w6-pill warn">'+usd2(rem)+' · '+inr2(rem*fx)+' left to fill</span>');
+  y3Set('w6-usdt','<div class="w6-h">💵 USDT Shield</div><div class="w6-big">'+usd2(bal)+'</div><div class="w6-sub">of '+usd2(tgt)+' target</div><div class="w6-row"><span>'+inr2(bal*fx)+' of '+inr2(tgt*fx)+'</span><span>'+mo(bal).toFixed(2)+' of '+mo(tgt).toFixed(2)+' mo</span></div><div class="w6-bar"><i style="width:'+pc+'%"></i></div><span class="w6-pill warn">'+usd2(rem)+' · '+inr2(rem*fx)+' left to fill</span><button class="w6-btn blue" style="min-height:52px" onclick="w6AddOpen()">+ Add USDT</button>');
   const st=d.gs,vals=st?y3Vals(st):{},y3v=Object.values(vals).reduce((s,v)=>s+v.val,0),mu=mo(Math.max(bal,0)),my=mo(y3v),tot=mu+my||1;
   y3Set('w6-run','<div class="w6-h">🛡️ Real Safe Runway</div><div class="w6-big">'+rwFmt(mu+my)+' mo</div><div class="w6-bar" style="display:flex"><i style="width:'+mu/tot*100+'%;background:#10b981;border-radius:0"></i><i style="width:'+my/tot*100+'%;background:#f0b90b;border-radius:0"></i></div><span class="w6-pill" style="border-color:#10b981">2Y USDT: '+rwFmt(mu)+' mo</span><span class="w6-pill" style="border-color:#f0b90b">Year-3 (Gold + AI): '+rwFmt(my)+' mo</span>');
   const sp=d.thisMonthInr,bu=d.budget,sp100=bu>0?Math.min(100,sp/bu*100):0;
-  y3Set('w6-pace','<div class="w6-h">💸 Spending Pace</div><div class="w6-big">'+inr2(sp)+'</div><div class="w6-sub">spent this month · budget '+inr2(bu)+'/mo ('+usd2(bu/fx)+')</div><div class="w6-bar"><i style="width:'+sp100+'%"></i></div><button class="w6-btn green" onclick="w6Open()">💸 Withdraw Salary</button>');
+  y3Set('w6-pace','<div class="w6-h">💸 Spending Pace</div><div class="w6-big">'+inr2(sp)+'</div><div class="w6-sub">spent this month · budget '+inr2(bu)+'/mo ('+usd2(bu/fx)+')</div><div class="w6-bar"><i style="width:'+sp100+'%"></i></div>'+(d.isTrimmed?'<span class="w6-pill warn">❄️ Salary trimmed −20%</span>':'')+((cfg&&cfg.crisisTrimActive&&d.balance>6*d.budgetBase/fx)?'<button class="w6-btn ghost" onclick="y3SetTrim(false)">USDT is back up · return to full salary</button>':'')+'<button class="w6-btn green" onclick="w6Open()">💸 Withdraw Salary</button>');
   const ser=d.series.slice(-12);
   y3Set('w6-months',ser.length?ser.map(s=>'<div class="w6-m"><span>'+s.label+(s.cur?' · now':'')+'</span><b>'+inr2(s.inr)+'</b></div><div class="w6-bar" style="height:10px;margin:0 0 6px"><i style="width:'+(bu>0?Math.min(100,s.inr/bu*100):0)+'%"></i></div>').join(''):'<div class="w6-sub">No withdrawals yet. Your salary months will show here.</div>');
   y3Set('w6-ladder',MASTER_TIERS.map(t=>'<div class="w6-lad"><span class="w6-badge">L'+t.level+'</span><div style="flex:1;min-width:0"><div style="font-size:18px;font-weight:800">'+t.name+(t.level===d.level?' <span class="w6-pill" style="min-height:32px;padding:2px 12px;font-size:14px;margin:0 0 0 6px;border-color:#10b981;color:#10b981">ACTIVE</span>':'')+'</div><div class="w6-sub">'+t.range+'</div></div><div style="font-size:22px;font-weight:800;text-align:right">'+inr2(t.payMax)+'<span class="w6-sub">/mo</span></div></div>').join(''));
   renderY3(d);
 }
-// ── withdraw modal: two inputs only ──
-function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:String(LASTD.budgetBase),rate:String(LASTD.p2p)}; w6Render(); $('w6-modal').classList.add('on'); }
+// ── withdraw modal: amount + rate; the confirmation shows who pays (USDT first, then Year 3 or outside cash) ──
+function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:String(LASTD.activeSwp),rate:String(LASTD.p2p),rows:null,keyAmt:null}; w6Render(); $('w6-modal').classList.add('on'); }
 function w6Close(){ $('w6-modal').classList.remove('on'); }
 function w6Vals(){ const a=Number(($('w6-amt')||{}).value),r=Number(($('w6-rate')||{}).value); if(!(r>0)||!(a>0)) return {usd:0,inr:0,rate:r>0?r:0}; return W6.unit==='INR'?{usd:a/r,inr:a,rate:r}:{usd:a,inr:a*r,rate:r}; }
-function w6Calc(){ const k=w6Vals(); W6.amt=($('w6-amt')||{}).value; W6.rate=($('w6-rate')||{}).value; setHTML('w6-sum',k.usd>0?'You receive '+inr2(k.inr)+'<br><span style="font-size:28px">= '+usd2(k.usd)+' USDT</span>':'Enter an amount'); }
-function w6Unit(u){ const k=w6Vals(); if(u===W6.unit) return; W6.unit=u; W6.amt=k.usd>0?String(u==='INR'?q8(k.inr):q8(k.usd)):W6.amt; w6Render(); }
-function w6Render(){ $('w6-sheet').innerHTML='<h2 class="w6-title">💸 Withdraw Salary</h2><div style="margin:14px 0 4px"><button class="w6-pill '+(W6.unit==='INR'?'sel':'')+'" onclick="w6Unit(\'INR\')">₹ INR</button><button class="w6-pill '+(W6.unit==='USDT'?'sel':'')+'" onclick="w6Unit(\'USDT\')">$ USDT</button></div><div class="w6-lbl">Amount ('+(W6.unit==='INR'?'₹':'$')+')</div><input class="w6-in" id="w6-amt" type="number" step="any" inputmode="decimal" value="'+W6.amt+'" oninput="w6Calc()"/><div class="w6-lbl" style="margin-top:14px">P2P Rate (₹ / USDT)</div><input class="w6-in" id="w6-rate" type="number" step="any" inputmode="decimal" value="'+(Number(W6.rate)===Math.round(Number(W6.rate))?Number(W6.rate).toFixed(2):W6.rate)+'" oninput="w6Calc()"/><div class="w6-sum" id="w6-sum"></div><div class="y3-foot"><button class="w6-btn green" onclick="w6Confirm()">Confirm Withdrawal</button><button class="w6-btn ghost" onclick="w6Close()">Cancel</button></div>'; w6Calc(); }
-function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return y3Toast('Enter an amount and a rate'); const c=y3Ctx(),usdt=Math.max(c.d.balance,0),date=isoToday(),ev=[];
-  if(k.usd<=usdt+1e-9) ev.push({date,type:'withdraw',usdt:q8(k.usd),inr:q8(k.inr),rate:q8(k.rate),note:'Salary'});
-  else { const plan=y3Plan(usdt,k.usd,c.vals); if(plan.branch4) return y3Toast('USDT and Year 3 together cannot cover this. Lower the amount, or turn on the 20% trim in Vault.');
-    const sells=[]; let got=0; plan.rows.forEach(r=>{ const a=c.st.A[r.id]; if(!(r.px>0)||a.units<=0) return; const u=Math.min(r.sell/r.px,a.units); got+=u*r.px; sells.push({date,type:'y3_sell',asset:r.id,units:q8(u),price_usd:r.px,fee_usd:0,dest:'salary'}); });
-    if(got<k.usd-usdt-0.01) return y3Toast('Year-3 prices are still loading. Try again in a moment.');
-    ev.push({date,type:'withdraw',usdt:q8(k.usd),inr:q8(k.inr),rate:q8(k.rate),from_y3_usd:q8(k.usd-usdt),note:'Salary'}); sells.forEach(s=>ev.push(s)); }
-  pushLocal(ev); w6Close(); y3ToastUndo('✅ Withdrawal saved'); y3SchedulePush(); }
+// USDT pays first. While any USDT remains, only assets in profit can be sold. At $0 USDT: profit first (TQQQon first), then Gold, then the least-down 1x ETFs.
+function w6Plan(usdt,needUsd,vals){ const u=Math.max(usdt,0),sf=Math.max(0,needUsd-u); if(sf<=0.005) return {usdtPart:needUsd,sf:0,rows:[],uncovered:0};
+  const rows=[]; let left=sf; y3Order(vals).filter(v=>u>0.005?v.pnl>0:true).forEach(v=>{ if(left<=0.005||!(v.px>0)) return; const t=Math.min(left,v.val); if(t>0){ rows.push({id:v.id,sell:Math.round(t*100)/100,px:v.px,pnl:v.pnl}); left-=t; } });
+  return {usdtPart:u,sf,rows,uncovered:Math.max(0,left)}; }
+function w6FromHTML(pl){ const rows=(W6.rows||[]).map(r=>'<div class="w6-m"><span>'+r.id+(r.pnl>0?' 🟢':' 🔴')+'</span><input class="w6-in" style="max-width:150px;min-height:44px;margin:0" type="number" step="any" inputmode="decimal" value="'+r.sell+'" oninput="w6Row(\''+r.id+'\',this.value)"/></div>').join('');
+  return '<div class="w6-lbl" style="margin-top:14px">Paid from</div><div class="w6-m"><span>💵 USDT</span><b>'+usd2(pl.usdtPart)+'</b></div>'+rows+'<div class="w6-sub" id="w6-fs"></div><button class="w6-pill" style="margin-top:8px" onclick="w6Outside()">💵 Use outside cash instead</button>'; }
+function w6FromSum(){ const k=w6Vals(),c=LASTD,usdt=Math.max(c.balance,0),sf=Math.max(0,k.usd-usdt),got=(W6.rows||[]).reduce((s,r)=>s+(Number(r.sell)||0),0),out=Math.max(0,sf-got); setHTML('w6-fs',got>sf+0.01?'<span style="color:var(--red)">More than the salary needs</span>':(out>0.005?'Outside cash: <b>'+usd2(out)+'</b>':'')); }
+function w6Calc(){ const k=w6Vals(); W6.amt=($('w6-amt')||{}).value; W6.rate=($('w6-rate')||{}).value; setHTML('w6-sum',k.usd>0?'You receive '+inr2(k.inr)+'<br><span style="font-size:28px">= '+usd2(k.usd)+' USDT</span>':'Enter an amount');
+  let from=''; if(k.usd>0&&LASTD){ const usdt=Math.max(LASTD.balance,0); if(k.usd<=usdt+1e-9) from='<div class="w6-sub" style="margin-top:12px">Paid from your USDT shield</div>'; else { const pl=w6Plan(usdt,k.usd,LASTD.gs?y3Vals(LASTD.gs):{}); if(!W6.rows||W6.keyAmt!==k.usd){ W6.rows=pl.rows.map(r=>Object.assign({},r)); W6.keyAmt=k.usd; } from=w6FromHTML(pl); } }
+  setHTML('w6-from',from); w6FromSum(); }
+function w6Row(id,v){ const r=(W6.rows||[]).find(x=>x.id===id); if(r) r.sell=Math.max(0,Number(v)||0); w6FromSum(); }
+function w6Outside(){ (W6.rows||[]).forEach(r=>r.sell=0); w6Calc(); }
+function w6Unit(u){ const k=w6Vals(); if(u===W6.unit) return; W6.unit=u; W6.amt=k.usd>0?String(u==='INR'?q8(k.inr):q8(k.usd)):W6.amt; W6.keyAmt=null; w6Render(); }
+function w6Render(){ $('w6-sheet').innerHTML='<h2 class="w6-title">💸 Withdraw Salary</h2><div style="margin:14px 0 4px"><button class="w6-pill '+(W6.unit==='INR'?'sel':'')+'" onclick="w6Unit(\'INR\')">₹ INR</button><button class="w6-pill '+(W6.unit==='USDT'?'sel':'')+'" onclick="w6Unit(\'USDT\')">$ USDT</button></div><div class="w6-lbl">Amount ('+(W6.unit==='INR'?'₹':'$')+')</div><input class="w6-in" id="w6-amt" type="number" step="any" inputmode="decimal" value="'+W6.amt+'" oninput="w6Calc()"/><div class="w6-lbl" style="margin-top:14px">P2P Rate (₹ / USDT)</div><input class="w6-in" id="w6-rate" type="number" step="any" inputmode="decimal" value="'+(Number(W6.rate)===Math.round(Number(W6.rate))?Number(W6.rate).toFixed(2):W6.rate)+'" oninput="w6Calc()"/><div class="w6-sum" id="w6-sum"></div><div id="w6-from"></div><div class="y3-foot"><button class="w6-btn green" onclick="w6Confirm()">Confirm Withdrawal</button><button class="w6-btn ghost" onclick="w6Close()">Cancel</button></div>'; w6Calc(); }
+function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return y3Toast('Enter an amount and a rate'); const c=y3Ctx(),usdt=Math.max(c.d.balance,0),date=isoToday(),sf=Math.max(0,k.usd-usdt),ev0={date,type:'withdraw',usdt:q8(k.usd),inr:q8(k.inr),rate:q8(k.rate),note:'Salary'},sells=[];
+  if(sf>0.005){ let got=0; (W6.rows||[]).filter(r=>r.sell>0).forEach(r=>{ const a=c.st.A[r.id],px=r.px||c.vals[r.id].px; if(!(px>0)||a.units<=0) return; const u=Math.min(r.sell/px,a.units); got+=u*px; sells.push({date,type:'y3_sell',asset:r.id,units:q8(u),price_usd:px,fee_usd:0,dest:'salary'}); });
+    if(got>sf+0.01) return y3Toast('That is more than the salary needs.');
+    if(got>0.005) ev0.from_y3_usd=q8(got); const out=sf-got; if(out>0.005) ev0.from_outside_usd=q8(out); }      // the salary is never paused: whatever Year 3 does not pay comes from outside cash
+  pushLocal([ev0].concat(sells)); w6Close(); y3ToastUndo('✅ Withdrawal saved'); y3SchedulePush(); }
+// ── + Add USDT ──
+function w6AddOpen(){ $('w6-sheet').innerHTML='<h2 class="w6-title">+ Add USDT</h2><div class="w6-lbl" style="margin-top:14px">Amount (USDT)</div><input class="w6-in" id="w6u-amt" type="number" step="any" inputmode="decimal" placeholder="0.00"/><div class="w6-lbl" style="margin-top:14px">Source</div><select class="w6-in" id="w6u-kind"><option value="external">New outside contribution</option><option value="internal">Rebalance / Internal transfer</option></select><div class="w6-lbl" style="margin-top:14px">Date</div><input class="w6-in" id="w6u-date" type="date" value="'+isoToday()+'"/><div class="y3-foot"><button class="w6-btn green" onclick="w6AddConfirm()">Add USDT</button><button class="w6-btn ghost" onclick="w6Close()">Cancel</button></div>'; $('w6-modal').classList.add('on'); }
+function w6AddConfirm(){ const a=Number($('w6u-amt').value),kind=$('w6u-kind').value==='internal'?'internal':'external',date=($('w6u-date').value||isoToday()); if(!(a>0)) return y3Toast('Enter an amount'); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return y3Toast('Pick a valid date');
+  pushLocal([{date,type:'fill',usdt:q8(a),kind,note:kind==='internal'?'Internal transfer':'Outside contribution'}]); w6Close(); y3ToastUndo('✅ USDT added'); y3SchedulePush(); }
 // ── YEAR 3 tab ──
 const Y3ORDER=['XAUT','NVDAon','TQQQon','ANTon','SOXXon','AIQon'],Y3NAME={XAUT:'Gold',NVDAon:'Nvidia',TQQQon:'3x QQQ',ANTon:'Anthropic',SOXXon:'Semi ETF',AIQon:'AI & Tech ETF'};
 function y3Hero(st,vals){ let funded=0,val=0,pend=0; Object.keys(vals).forEach(id=>{ const v=vals[id]; if(v.funded){ funded+=v.cost; val+=v.val; } else pend+=st.res[id]?st.res[id].planned:0; }); return {funded,val,pend,full:funded+pend,pnl:val-funded,pct:funded>0?(val-funded)/funded*100:0}; }
