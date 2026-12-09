@@ -1597,7 +1597,7 @@ const Y3D={gate:{maxInvestablePriceUsd:4500,maxSma200PremiumPct:15,maxRsi14:70},
   {id:'AIQon',name:'AI & Tech ETF',chain:'bsc',cost:225,plan:225,contract:'0x333932F15E6E14f4a630163D3224548a721DdfA4'},
   {id:'ANTon',name:'Anthropic',chain:'bsc',cost:226,plan:225,units:2.67807002,contract:'0x343ccbc9f8409f862008b7abebFFf20ECf935C75'}]};
 const Y3KEY='rwa_y3_ov',LEV='rwa_local_ev';
-let PX={xaut:null,ai:{},src:{},closes:null,gateSrc:null,ts:null},MD=null;const SHOWN={};          // live prices & modal: ephemeral, never persisted, never read by gsUTarget / harvestPlan
+let PX={xaut:null,ai:{},src:{},held:{},closes:null,gateSrc:null,ts:null},MD=null;const SHOWN={};          // live prices & modal: ephemeral, never persisted, never read by gsUTarget / harvestPlan
 const num=(v,d)=>{v=Number(v);return isFinite(v)?v:d};
 function lsGet(k,d){ try{ const v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
 function lsSet(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
@@ -1661,9 +1661,9 @@ function y3Triggers(vals,cfg){ const T=[],ai=aiAgg(vals),t=vals.TQQQon;
   if(ai.cost>0){ if(ai.pct>=cfg.ai.doubleTargetPct) T.push({key:'AI_BASKET_100',pri:2,pct:ai.pct,amt:ai.cost,label:'AI basket doubled (+'+ai.pct.toFixed(0)+'%): take your principal back'});
     else if(ai.pct>=cfg.ai.skimTargetPct) T.push({key:'AI_BASKET_50',pri:3,pct:ai.pct,amt:0.5*ai.pnl,label:'AI basket +'+ai.pct.toFixed(0)+'%: skim half the profit'}); }
   cfg.assets.filter(a=>!a.isLeveraged3x).forEach(a=>{ const v=vals[a.id]; if(v&&v.funded&&v.pct>=cfg.ai.singleAssetTriggerPct) T.push({key:'ASSET_'+a.id,pri:4,pct:v.pct,amt:0.4*v.pnl,label:a.id+' +'+v.pct.toFixed(0)+'%: trim 40% of its profit'}); });
-  return T.sort((a,b)=>a.pri-b.pri); }
+  const H=PX.held||{},anyAI=cfg.assets.some(a=>H[a.id]); return T.filter(x=>!(x.key==='TQQQon'&&H.TQQQon)&&!(x.key.indexOf('ASSET_')===0&&H[x.key.slice(6)])&&!(x.key.indexOf('AI_BASKET')===0&&anyAI)).sort((a,b)=>a.pri-b.pri); }
 function y3Active(T,cfg){ return T.filter(t=>{ const d=cfg.popup.dismissed[t.key]; return !(d!==undefined&&t.pct<num(d,0)+10); }); }
-function allocWinners(amount,vals){ const g=Object.values(vals).filter(v=>v.id!=='XAUT'&&v.funded&&v.pnl>0).sort((a,b)=>a.id==='TQQQon'?-1:b.id==='TQQQon'?1:b.pct-a.pct);
+function allocWinners(amount,vals){ const g=Object.values(vals).filter(v=>v.id!=='XAUT'&&v.funded&&v.pnl>0&&!(PX.held&&PX.held[v.id])).sort((a,b)=>a.id==='TQQQon'?-1:b.id==='TQQQon'?1:b.pct-a.pct);
   let left=amount; return g.map(v=>{ const s=Math.max(0,Math.min(left,v.pnl)); left-=s; return {id:v.id,sell:Math.round(s*100)/100,px:v.px}; }).filter(r=>r.sell>0); }
 // ── withdrawal waterfall ──
 function y3Order(vals){ const a=Object.values(vals).filter(v=>v.funded&&v.val>0),prof=a.filter(v=>v.pct>0).sort((x,y)=>x.id==='TQQQon'?-1:y.id==='TQQQon'?1:y.pct-x.pct),
@@ -1766,7 +1766,7 @@ function y3FillCore(a,usd,u,src){ if(!(usd>0)||!(u>0)){ y3Toast('Enter USD paid 
 function y3Fill(){ if(y3FillCore($('y3f-asset').value,Number($('y3f-usd').value),Number($('y3f-units').value),$('y3f-src').value)){ y3ToastUndo('✅ Fill saved'); y3SchedulePush(); } }
 // ── profit-booking / salary-draw modal ──
 function y3Ctx(){ const d=LASTD,st=d.gs,vals=y3Vals(st),fx=d.p2p,usdt=Math.max(d.balance,0),uT=gsUTarget(d.snapLevel,fx)||0,gate=y3Gate(st),baseInr=d.budgetBase,actInr=d.activeSwp; return {d,st,vals,fx,usdt,uT,gate,baseInr,actInr,need:actInr/fx}; }
-function y3OpenModal(mode,asset,trig){ if(!LASTD||!LASTD.gs) return; const c=y3Ctx(),ai=aiAgg(c.vals); let rows=[],title='',solo=null;
+function y3OpenModal(mode,asset,trig){ if(!LASTD||!LASTD.gs) return; if(asset&&asset!=='AI'&&PX.held&&PX.held[asset]) return y3Toast('This price is being double-checked. See Vault → Price Diagnostics.'); const c=y3Ctx(),ai=aiAgg(c.vals); let rows=[],title='',solo=null;
   if(mode==='draw'){ const p=y3Plan(c.usdt,c.need,c.vals); if(p.branch===1) return paySalaryDirect(c); if(p.branch4) return y3Crisis(c,p); rows=p.rows; title='💵 Salary draw · USDT '+wdUsd(c.usdt)+' + '+wdUsd(p.sf)+' from Year-3'; }
   else if(asset&&asset!=='AI'){ const v=c.vals[asset]; if(!v||!v.funded||v.pnl<=0) return y3Toast('🔒 In loss — hold (never sell in loss)'); solo=asset; rows=[{id:asset,sell:Math.round(v.pnl*(asset==='XAUT'?0.5:0.5)*100)/100,px:v.px}]; title='⚡ Book profit · '+asset; }
   else { const t=trig||y3Active(y3Triggers(c.vals,c.st.cfg),c.st.cfg)[0],amt=t?t.amt:0.5*Math.max(0,ai.pnl); rows=allocWinners(amt,c.vals); title=t?'🎯 '+t.label:'⚡ Book AI profit (winners only)'; if(t) MD0=t; }
@@ -1830,7 +1830,20 @@ function xautChain(cfg){ const ct=normAddr('ethereum',cfg.gold.contract); return
   {src:'Bybit',url:'https://api.bybit.com/v5/market/tickers?category=spot&symbol=XAUTUSDT',pick:j=>Number(j&&j.result&&j.result.list&&j.result.list[0]&&j.result.list[0].lastPrice)},
   {src:'DefiLlama',url:'https://coins.llama.fi/prices/current/ethereum:'+ct,pick:j=>{ const c=j&&j.coins; if(!c) return NaN; const k=Object.keys(c).find(x=>x.toLowerCase()==='ethereum:'+ct); return Number(k&&c[k].price); }},
   {src:'Binance PAXG (proxy)',url:'https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT',pick:j=>Number(j&&j.price)}]; }
-async function y3XautPrice(cfg,fx,ms){ for(const s of xautChain(cfg)){ const p=s.pick(await y3Get(s.url,fx,ms)); if(numOK(p)) return {price:p,src:s.src}; } return null; }
+// ── PRICE SPIKE GUARD ──────────────────────────────────────────────────────────────────────────────
+// Last saved price < 24 h old: a move of ±30% or more is suspect. Older than 24 h (set-and-forget): only >3× or <0.2× is suspect.
+// A suspect quote silently pulls the next providers: two DIFFERENT providers within ~3% = accept. Otherwise the last good price is kept,
+// profit-booking is blocked for that asset, and Vault → Price Diagnostics offers "Accept anyway".
+function y3Suspect(prev,price,now){ if(!prev||!(prev.price>0)||!(price>0)) return false; const r=price/prev.price,age=(now||Date.now())-(Number(prev.ts)||0);
+  if(age<86400000) return r>=1.3-1e-9||r<=0.7+1e-9; return r>3||r<0.2; }
+function y3Agree(l){ for(let i=0;i<l.length;i++) for(let j=i+1;j<l.length;j++){ const a=l[i].price,b=l[j].price; if(Math.abs(a-b)/Math.min(a,b)<=0.03+1e-9) return {price:a,src:l[i].src,by:l[j].src}; } return null; }
+async function y3XautPrice(cfg,fx,ms,opts){ const prev=opts&&opts.prev?opts.prev.XAUT:null,now=(opts&&opts.now)||Date.now(),cands=[],seen={};
+  for(const s of xautChain(cfg)){ if(seen[s.src]) continue; const p=s.pick(await y3Get(s.url,fx,ms)); if(!numOK(p)) continue; seen[s.src]=1; cands.push({price:p,src:s.src});   // the 2nd Binance host is only a failover, never a 2nd opinion
+    if(!y3Suspect(prev,cands[0].price,now)) return {price:cands[0].price,src:cands[0].src};
+    const ag=y3Agree(cands); if(ag) return {price:ag.price,src:ag.src,confirmedBy:ag.by}; }
+  if(cands.length&&opts&&opts.held) opts.held.XAUT={candidates:cands,prev,reason:cands.length>1?'conflict':'single'};
+  return null; }
+/* old single-source version removed */
 // DexScreener: accepts the v1 array shape AND the old {pairs:[…]} shape; best = highest liquidity, tie-break 24h volume; zero/NaN price ignored
 function dexBest(pairs,addr,chain){ const ok=x=>{ if(!x||!x.baseToken||!numOK(Number(x.priceUsd))) return false; const a=String(x.baseToken.address||''); if(chain==='solana'?a!==addr:a.toLowerCase()!==addr) return false; return !chain||!x.chainId||x.chainId===chain; };
   const c=(Array.isArray(pairs)?pairs:[]).filter(ok).sort((a,b)=>(Number(b.liquidity&&b.liquidity.usd)||0)-(Number(a.liquidity&&a.liquidity.usd)||0)||(Number(b.volume&&b.volume.h24)||0)-(Number(a.volume&&a.volume.h24)||0)); return c[0]?Number(c[0].priceUsd):0; }
@@ -1842,13 +1855,18 @@ async function y3Tier5(a,fx,ms){ const addr=normAddr(a.chain,a.contract),j=await
   const s=await y3Get('https://api.dexscreener.com/latest/dex/search?q='+encodeURIComponent(a.id),fx,ms),   // exact ticker, real liquidity only, so a spoof cannot set the price
     c=((s&&Array.isArray(s.pairs))?s.pairs:[]).filter(x=>x&&x.baseToken&&x.baseToken.symbol===a.id&&numOK(Number(x.priceUsd))&&Number(x.liquidity&&x.liquidity.usd)>=25000).sort((x,y)=>Number(y.liquidity.usd)-Number(x.liquidity.usd));
   return c[0]?{price:Number(c[0].priceUsd),src:'DexScreener search'}:null; }
-async function y3Tokens(assets,fx,ms){ const out={},A=(assets||[]).filter(a=>a.contract),nm=a=>normAddr(a.chain,a.contract),left=()=>A.filter(a=>!out[a.id]),bsc=()=>left().filter(a=>a.chain==='bsc');
+async function y3Tokens(assets,fx,ms,opts){ const out={},cands={},A=(assets||[]).filter(a=>a.contract),nm=a=>normAddr(a.chain,a.contract),now=(opts&&opts.now)||Date.now(),prevOf=a=>opts&&opts.prev?opts.prev[a.id]:null,pk=s=>String(s).split(' ')[0];
+  const consider=(a,p,src)=>{ if(out[a.id]||!numOK(p)) return; const l=cands[a.id]=cands[a.id]||[]; if(l.some(x=>pk(x.src)===pk(src))) return; l.push({price:p,src});
+    if(!y3Suspect(prevOf(a),l[0].price,now)){ out[a.id]={price:l[0].price,src:l[0].src}; return; }              // normal first quote: accept at once
+    const ag=y3Agree(l); if(ag) out[a.id]={price:ag.price,src:ag.src,confirmedBy:ag.by}; };                      // big jump: needs a 2nd provider within ~3%
+  const left=()=>A.filter(a=>!out[a.id]),bsc=()=>left().filter(a=>a.chain==='bsc');
   if(left().length){ const L=left(),j=await y3Get('https://coins.llama.fi/prices/current/'+L.map(a=>a.chain+':'+nm(a)).join(','),fx,ms);
-    if(j&&j.coins){ const low={}; Object.entries(j.coins).forEach(([k,v])=>low[k.toLowerCase()]=v); L.forEach(a=>{ const p=Number((low[(a.chain+':'+nm(a)).toLowerCase()]||{}).price); if(numOK(p)) out[a.id]={price:p,src:'DefiLlama'}; }); } }
-  if(bsc().length){ const L=bsc(),r=dexPrices(await y3Get('https://api.dexscreener.com/tokens/v1/bsc/'+L.map(nm).join(','),fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'DexScreener'}; }); }
-  if(bsc().length){ const L=bsc(),r=geckoPrices(await y3Get('https://api.geckoterminal.com/api/v2/simple/networks/bsc/token_price/'+L.map(nm).join(',')+'?include_inactive_source=true',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'GeckoTerminal'}; }); }
-  if(bsc().length){ const L=bsc(),r=cgPrices(await y3Get('https://api.coingecko.com/api/v3/simple/token_price/binance-smart-chain?contract_addresses='+L.map(nm).join(',')+'&vs_currencies=usd',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) out[a.id]={price:r[a.id],src:'CoinGecko'}; }); }
-  await Promise.all(left().map(async a=>{ const r=await y3Tier5(a,fx,ms); if(r) out[a.id]=r; }));
+    if(j&&j.coins){ const low={}; Object.entries(j.coins).forEach(([k,v])=>low[k.toLowerCase()]=v); L.forEach(a=>consider(a,Number((low[(a.chain+':'+nm(a)).toLowerCase()]||{}).price),'DefiLlama')); } }
+  if(bsc().length){ const L=bsc(),r=dexPrices(await y3Get('https://api.dexscreener.com/tokens/v1/bsc/'+L.map(nm).join(','),fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) consider(a,r[a.id],'DexScreener'); }); }
+  if(bsc().length){ const L=bsc(),r=geckoPrices(await y3Get('https://api.geckoterminal.com/api/v2/simple/networks/bsc/token_price/'+L.map(nm).join(',')+'?include_inactive_source=true',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) consider(a,r[a.id],'GeckoTerminal'); }); }
+  if(bsc().length){ const L=bsc(),r=cgPrices(await y3Get('https://api.coingecko.com/api/v3/simple/token_price/binance-smart-chain?contract_addresses='+L.map(nm).join(',')+'&vs_currencies=usd',fx,ms),L); L.forEach(a=>{ if(r[a.id]>0) consider(a,r[a.id],'CoinGecko'); }); }
+  await Promise.all(left().map(async a=>{ const r=await y3Tier5(a,fx,ms); if(r) consider(a,r.price,r.src); }));
+  if(opts&&opts.held) A.forEach(a=>{ if(!out[a.id]&&cands[a.id]&&cands[a.id].length) opts.held[a.id]={candidates:cands[a.id],prev:prevOf(a),reason:cands[a.id].length>1?'conflict':'single'}; });
   return out; }
 // gate history: XAUTUSDT first; if it has fewer than 200 candles (or fails) use PAXGUSDT
 async function y3Klines(fx,ms){ let best=null;
@@ -1856,16 +1874,22 @@ async function y3Klines(fx,ms){ let best=null;
     if(Array.isArray(j)&&j.length>=15){ const cl=j.map(x=>Number(x[4])).filter(isFinite); if(cl.length>=200) return {closes:cl,sym}; if(!best||cl.length>best.closes.length) best={closes:cl,sym}; break; } } }
   return best; }
 async function fetchY3(force,fx,ms){ const cfg=y3Config(); if(!cfg) return null; if(FETCHING&&!force) return null; FETCHING=true;
-  try{ const [x,tk,kl]=await Promise.all([y3XautPrice(cfg,fx,ms),y3Tokens(cfg.assets,fx,ms),y3Klines(fx,ms)]);
-    if(x){ PX.xaut=x.price; PX.src.XAUT=x.src; lkSave('XAUT',x.price,x.src); }
-    Object.keys(tk).forEach(id=>{ PX.ai[id]=tk[id].price; PX.src[id]=tk[id].src; lkSave(id,tk[id].price,tk[id].src); });   // only real prices are ever stored
+  try{ const opts={prev:Object.assign({},lkAll()),now:Date.now(),held:{}},lab=r=>r.src+(r.confirmedBy?' + '+r.confirmedBy:''); const [x,tk,kl]=await Promise.all([y3XautPrice(cfg,fx,ms,opts),y3Tokens(cfg.assets,fx,ms,opts),y3Klines(fx,ms)]); PX.held=opts.held;
+    if(x){ PX.xaut=x.price; PX.src.XAUT=lab(x); lkSave('XAUT',x.price,lab(x)); }
+    Object.keys(tk).forEach(id=>{ PX.ai[id]=tk[id].price; PX.src[id]=lab(tk[id]); lkSave(id,tk[id].price,lab(tk[id])); });   // only real prices are ever stored
     if(kl){ PX.closes=kl.closes; PX.gateSrc=kl.sym; } PX.ts=Date.now(); }
   finally{ FETCHING=false; }
   try{ renderWithdrawals(); renderDiag(); y3Auto(); }catch(e){} return PX; }
 function y3Force(){ y3Toast('Refreshing prices…'); fetchY3(true).then(()=>y3Toast('Prices refreshed')); }
+function y3Accept(id){ const h=PX.held&&PX.held[id]; if(!h) return; const c0=h.candidates[0],lab=c0.src+' (accepted)'; if(id==='XAUT') PX.xaut=c0.price; else PX.ai[id]=c0.price; PX.src[id]=lab; lkSave(id,c0.price,lab); delete PX.held[id];
+  try{ renderWithdrawals(); renderDiag(); y3Auto(); }catch(e){} y3Toast(id+' price accepted'); }
 function renderDiag(){ const cfg=y3Config(); if(!$('y3-diag')) return; if(!cfg){ y3Set('y3-diag',''); return; }
-  const age=ts=>{ const m=Math.max(0,Math.round((Date.now()-ts)/60000)); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; };
-  const line=id=>{ const live=id==='XAUT'?PX.xaut:PX.ai[id],lk=lkAll()[id]; if(live>0) return id+': '+usd2(live)+' via '+(PX.src[id]||'live'); if(lk&&lk.price>0) return id+': '+usd2(lk.price)+' saved ('+lk.src+', '+age(lk.ts)+')'; const a=cfg.assets.find(x=>x.id===id); if(a&&a.manualPriceUsd>0) return id+': '+usd2(a.manualPriceUsd)+' manual'; return id+': no price yet'; };
+  const age=ts=>{ const m=Math.max(0,Math.round((Date.now()-ts)/60000)); return m<2?'just now':m<90?m+' min ago':Math.round(m/60)+' h ago'; },H=PX.held||{};
+  const pc=(c0,pv)=>pv&&pv.price>0?' ('+(c0.price>=pv.price?'+':'−')+Math.abs((c0.price/pv.price-1)*100).toFixed(1)+'%)':'';
+  const line=id=>{ const h=H[id];
+    if(h){ const c0=h.candidates[0],base=(id==='XAUT'?(PX.xaut||lkPrice('XAUT')):(PX.ai[id]||lkPrice(id)))||(h.prev&&h.prev.price)||0;
+      return '⚠️ '+id+': '+usd2(base)+' kept (last good) · new quote '+usd2(c0.price)+pc(c0,h.prev)+' via '+c0.src+(h.candidates.length>1?'; '+h.candidates.slice(1).map(x=>x.src+' says '+usd2(x.price)).join(', ')+' (no 2 providers agree)':' · no second source yet')+' <button class="gs-btn" style="margin:6px 0 0" onclick="y3Accept(\''+id+'\')">Accept '+usd2(c0.price)+' anyway</button>'; }
+    const live=id==='XAUT'?PX.xaut:PX.ai[id],lk=lkAll()[id]; if(live>0) return id+': '+usd2(live)+' via '+(PX.src[id]||'live'); if(lk&&lk.price>0) return id+': '+usd2(lk.price)+' saved ('+lk.src+', '+age(lk.ts)+')'; const a=cfg.assets.find(x=>x.id===id); if(a&&a.manualPriceUsd>0) return id+': '+usd2(a.manualPriceUsd)+' manual'; return id+': no price yet'; };
   y3Set('y3-diag','<div class="w6-lbl" style="margin:18px 0 6px">Price Diagnostics</div>'+['XAUT'].concat(cfg.assets.map(a=>a.id)).map(id=>'<div class="w6-sub">'+line(id)+'</div>').join('')+'<div class="w6-sub">Gold gate data: '+(PX.closes&&PX.gateSrc?PX.gateSrc+' · '+PX.closes.length+' days':'price cap only')+'</div><button class="gs-btn" style="margin-top:8px" onclick="y3Force()">🔄 Force Refresh Prices</button>'); }
 function fk(n){ n=Number(n)||0; const s=n<0?'-':'',a=Math.abs(n); if(a<1000) return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2}); return s+'$'+String(Math.round(a/10)/100)+'K'; }   // max 2 decimals, capital K: $70,440 → $70.44K · $70,500 → $70.5K · $74,000 → $74K
 
