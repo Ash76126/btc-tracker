@@ -738,7 +738,7 @@ tfoot td{background:rgba(247,147,26,.03);border-top:1px solid rgba(247,147,26,.1
 </div></div>
 
 <!-- 🛡️ YEAR 3 PANEL -->
-<div class="panel" id="panel-year3"><div class="w6"><div class="w6-card y3-card g-ok" id="y3h"></div><div id="y3a"></div></div></div>
+<div class="panel" id="panel-year3"><div class="w6"><div class="w6-card y3-card g-ok" id="y3h"></div><div id="y3a"></div><button class="w6-btn ghost" onclick="y3Force()">🔄 Force Refresh Prices</button></div></div>
 
 <div class="panel" id="panel-chart">
 
@@ -1890,7 +1890,7 @@ function renderDiag(){ const cfg=y3Config(); if(!$('y3-diag')) return; if(!cfg){
     if(h){ const c0=h.candidates[0],base=(id==='XAUT'?(PX.xaut||lkPrice('XAUT')):(PX.ai[id]||lkPrice(id)))||(h.prev&&h.prev.price)||0;
       return '⚠️ '+id+': '+usd2(base)+' kept (last good) · new quote '+usd2(c0.price)+pc(c0,h.prev)+' via '+c0.src+(h.candidates.length>1?'; '+h.candidates.slice(1).map(x=>x.src+' says '+usd2(x.price)).join(', ')+' (no 2 providers agree)':' · no second source yet')+' <button class="gs-btn" style="margin:6px 0 0" onclick="y3Accept(\''+id+'\')">Accept '+usd2(c0.price)+' anyway</button>'; }
     const live=id==='XAUT'?PX.xaut:PX.ai[id],lk=lkAll()[id]; if(live>0) return id+': '+usd2(live)+' via '+(PX.src[id]||'live'); if(lk&&lk.price>0) return id+': '+usd2(lk.price)+' saved ('+lk.src+', '+age(lk.ts)+')'; const a=cfg.assets.find(x=>x.id===id); if(a&&a.manualPriceUsd>0) return id+': '+usd2(a.manualPriceUsd)+' manual'; return id+': no price yet'; };
-  y3Set('y3-diag','<div class="w6-lbl" style="margin:18px 0 6px">Price Diagnostics</div>'+['XAUT'].concat(cfg.assets.map(a=>a.id)).map(id=>'<div class="w6-sub">'+line(id)+'</div>').join('')+'<div class="w6-sub">Gold gate data: '+(PX.closes&&PX.gateSrc?PX.gateSrc+' · '+PX.closes.length+' days':'price cap only')+'</div><button class="gs-btn" style="margin-top:8px" onclick="y3Force()">🔄 Force Refresh Prices</button>'); }
+  y3Set('y3-diag','<div class="w6-lbl" style="margin:18px 0 6px">Price Diagnostics</div>'+['XAUT'].concat(cfg.assets.map(a=>a.id)).map(id=>'<div class="w6-sub">'+line(id)+'</div>').join('')+'<div class="w6-sub">Spike guard: <b style="color:'+(Object.keys(H).length?'var(--orange)':'var(--green)')+'">on</b> · a ±30% jump within 24 h is cross-checked · '+(Object.keys(H).length?Object.keys(H).length+' price on hold':'0 on hold')+'</div><div class="w6-sub">Gold gate data: '+(PX.closes&&PX.gateSrc?PX.gateSrc+' · '+PX.closes.length+' days':'price cap only')+'</div>'); }
 function fk(n){ n=Number(n)||0; const s=n<0?'-':'',a=Math.abs(n); if(a<1000) return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:2}); return s+'$'+String(Math.round(a/10)/100)+'K'; }   // max 2 decimals, capital K: $70,440 → $70.44K · $70,500 → $70.5K · $74,000 → $74K
 
 // ── card ──
