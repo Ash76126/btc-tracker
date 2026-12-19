@@ -1,5 +1,6 @@
 {
-  "_help": "events: fill = USDT added to the buffer. withdraw = USDT sold for INR (inr optional; if left out it is estimated at p2p_rate and shown as est). harvest = coins sold into the vault on 1 Nov: usdt received, sell_btc_usd, sell_bnb_usd and p_after_usd (post-harvest portfolio value); it adds to the buffer and raises the high watermark automatically. Dates are YYYY-MM-DD. active_level = tier you are PAYING at (set on 1 Nov; on a downgrade it stays high until buffer runway < 24 months). snapshot_level = tier of the last 1 Nov snapshot, which sets the vault target (defaults to active_level). prior_cycle_high_usd = starting high watermark; the dashboard raises it to the largest p_after_usd of any harvest you log. level1_rules (optional overrides, USD at ₹100/USDT): payout ₹25,000 (18 months = warnUsd 4500), throttled payout ₹20,000 (6 months = emergUsd 1200), topupUsd 9000, floorUsd 75000, principalUsd 64350, maxPct 0.10. Harvests are 1:1 spot to USDT (gross = net, no tax deduction). activeFrom (optional YYYY-MM-DD) = date the Level 1 runway rules switch on; defaults to withdrawals_start, because before that the buffer is still being filled. year3Buffer = Year-3 reserve (Gold + AI ETF) (USD ledger, separate from core crypto). Events: gold_buy {date,usd,xaut_units,fee_usd,source:'usdt'|'external'}, gold_skim {date,xaut_units,price_usd,fee_usd} (net cash → USDT), gold_withdraw {same} (gold pays a salary). With the shield on, the USDT target = liquidTargetMonths × full SWP ÷ fx (24 mo on Level 1; 30 on Level 2+ in mode fixed_gold). Year-3 events: y3_buy {date,asset,usd,units,fee_usd,source:'usdt'|'external'}, y3_sell {date,asset,units,price_usd,fee_usd,dest:'usdt'|'gold'|'salary'}. AI units start at 0 until you log a y3_buy fill. buffer.target_usdt is now the USDT-only shield ($6,650); the Year-3 sleeve ($3,000) is tracked in year3Buffer. Events carry an id so a push to GitHub is never counted twice. Salary events may carry rate (₹/USDT) and from_y3_usd (the part paid by selling Year-3 assets). y3_set {date,asset,units,cost} fixes an exact position. fill events: kind 'external' (new outside contribution, counts toward the $74K cap) or 'internal' (rebalance / transfer, does not). Salary events may carry from_y3_usd and from_outside_usd. The cap counts only out-of-pocket money: core cost + external USDT + external Year-3.",
+  "_help": "Withdrawals ledger for the Sovereign Plan dashboard (schema 8). withdrawals_start = first salary date (YYYY-MM-DD). active_level = tier you are PAYING at; snapshot_level = tier of the last 1 Nov snapshot (sets the USDT target). prior_cycle_high_usd = starting high watermark; logged harvests raise it to their p_after_usd. level1_rules (USD at ₹100/USDT): payout ₹25,000, throttled ₹20,000 (one −20% only, never stacked), warnUsd 4500 (18 months), emergUsd 1200 (6 months), topupUsd 6650 (= the USDT shield), floorUsd 75000, principalUsd 64350, maxPct 0.10, activeFrom (defaults to withdrawals_start). buffer.target_usdt = Level 1 USDT shield ($6,650 = 26.60 months); Levels 2–5 use 30 months (locked) × full untrimmed salary ÷ P2P. buffer.opening_balance_usdt = USDT held before any event. year3Buffer: Gold (XAUT) + 5 AI tokens. Store only units and costBasisUsd per asset; avg buy is always costBasisUsd ÷ units. Units 0 = not funded yet. Once-only flags (written by the app when a trigger is executed, never by a dismiss): aiBasket.assets[].trim75Done = single +75% executed, it stays off until the asset's 2x · aiBasket.assets[].houseMoneyDone = single 2x executed (it sells max(0, original cash in − net cash already back from this asset's +75% / 2x / manual sales), capped at live value), no single trigger on that asset ever again (only a basket trigger or the salary waterfall can sell it) · aiBasket.basket50Done = basket +50% executed, it waits for basket 2x · aiBasket.basket100Done = basket 2x executed, no basket trigger again. To reverse one, use Vault → Profit-booking triggers → Re-arm / Reverse: it writes a y3_trigger_reversed event and the next sync sets the flag back to false (no hand edits). Gold (XAUT) is never auto-booked; a manual sale from its card goes to the USDT shield. popupControl is keyed by trigger id (single:<ID>:75, single:<ID>:100, basket:50, basket:100): dismissedUntilPct {id: % at which it re-arms, or null}, dismissedAt {id: ms timestamp, newest wins}, snoozedUntil {id: ms timestamp}. events (each with a unique id): fill {date,usdt,kind:'external'|'internal'} · withdraw {date,usdt,inr,rate,from_y3_usd?,from_outside_usd?} · harvest {date,usdt,sell_btc_usd,sell_bnb_usd,p_after_usd} · y3_buy {date,asset,usd,units,fee_usd,source:'reserved'|'usdt'|'external'|'internal',reset_triggers?} (reset_triggers:true = 'Reset triggers for this asset?' was Yes: original cash restarts at the open cost) · y3_sell {date,asset,usd (proceeds),units,price_usd,fee_usd,cost_basis_sold_usd,realized_usd,dest:'usdt'|'gold'|'salary',trigger} · y3_set {date,asset,units,cost} (exact position) · y3_trigger_booked {date,key,at} (an executed trigger: it sets the matching flag on the next sync) · y3_trigger_reversed {date,key,at,reason:'vault'|'new_buy'} (re-arms it: the flag goes back to false; the sale stays). Flags are replayed in time order, so the latest of booked / reversed wins. The $74k cap counts only out-of-pocket money: core BTC+BNB cost + external USDT fills + external Year-3 buys. Skims, harvests, internal transfers and gains never count.",
+  "schema_version": 8,
   "withdrawals_start": "2027-01-01",
   "active_level": 1,
   "snapshot_level": 1,
@@ -9,7 +10,7 @@
     "throttled": 20000,
     "warnUsd": 4500,
     "emergUsd": 1200,
-    "topupUsd": 9000,
+    "topupUsd": 6650,
     "floorUsd": 75000,
     "principalUsd": 64350,
     "maxPct": 0.1,
@@ -17,9 +18,7 @@
   },
   "year3Buffer": {
     "enabled": true,
-    "tierScalingMode": "fixed_y3",
     "crisisTrimActive": false,
-    "liquidTargetMonths": 24,
     "totalSkimmedToUsdtUsd": 0,
     "goldGateConfig": {
       "maxInvestablePriceUsd": 4500,
@@ -27,8 +26,9 @@
       "maxRsi14": 70
     },
     "popupControl": {
-      "snoozedUntil": 0,
-      "dismissedAtPct": {}
+      "snoozedUntil": {},
+      "dismissedUntilPct": {},
+      "dismissedAt": {}
     },
     "gold": {
       "ticker": "XAUT",
@@ -37,25 +37,28 @@
       "units": 0.4234,
       "costBasisUsd": 1508.0,
       "initialPrincipalUsd": 1500.0,
-      "realizedPnlUsd": 0,
-      "skimTargetPct": 50
+      "realizedPnlUsd": 0
     },
     "aiBasket": {
       "skimTargetPct": 50,
       "doubleTargetPct": 100,
       "singleAssetTriggerPct": 75,
+      "basket50Done": false,
+      "basket100Done": false,
       "assets": [
         {
           "id": "SOXXon",
           "name": "Semi ETF",
           "chain": "bsc",
           "contract": "0x2A3cbF64C8181DB4a25D41D4d7a7Db9984C59DAC",
-          "units": 0,
-          "costBasisUsd": 450.0,
+          "units": 1.065272,
+          "costBasisUsd": 453.0,
           "initialPrincipalUsd": 450.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
-          "manualPriceUsd": 0
+          "manualPriceUsd": 0,
+          "houseMoneyDone": false,
+          "trim75Done": false
         },
         {
           "id": "NVDAon",
@@ -67,7 +70,9 @@
           "initialPrincipalUsd": 300.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
-          "manualPriceUsd": 0
+          "manualPriceUsd": 0,
+          "houseMoneyDone": false,
+          "trim75Done": false
         },
         {
           "id": "TQQQon",
@@ -79,19 +84,23 @@
           "initialPrincipalUsd": 300.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": true,
-          "manualPriceUsd": 0
+          "manualPriceUsd": 0,
+          "houseMoneyDone": false,
+          "trim75Done": false
         },
         {
           "id": "AIQon",
           "name": "AI & Tech ETF",
           "chain": "bsc",
           "contract": "0x333932F15E6E14f4a630163D3224548a721DdfA4",
-          "units": 0,
-          "costBasisUsd": 225.0,
+          "units": 3.954703,
+          "costBasisUsd": 226.96,
           "initialPrincipalUsd": 225.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
-          "manualPriceUsd": 0
+          "manualPriceUsd": 0,
+          "houseMoneyDone": false,
+          "trim75Done": false
         },
         {
           "id": "ANTon",
@@ -103,7 +112,9 @@
           "initialPrincipalUsd": 225.0,
           "realizedPnlUsd": 0,
           "isLeveraged3x": false,
-          "manualPriceUsd": 0
+          "manualPriceUsd": 0,
+          "houseMoneyDone": false,
+          "trim75Done": false
         }
       ]
     }
