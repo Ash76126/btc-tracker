@@ -848,6 +848,7 @@ function updateDeployCard(){
   setW('dep-btc-bar',btcPct); setW('dep-bnb-bar',bnbPct); setW('dep-shield-bar',shieldPct);
 }
 
+const CAP_SLACK=200;   // the cap stays $74,000; real fills landed $147.11 above plan, so up to $200 over is normal and only more than that is a warning
 function updateUI(){
   if(!CFG||!bP||!nP) return;
   try{
@@ -878,8 +879,8 @@ function updateUI(){
     setTxt('prog-goal-txt','<b>'+usd2(deployed)+'</b> of '+usd2(TARGET_CAP)+' out-of-pocket');
     setTxt('prog-core',usd2(cap.core)); setTxt('prog-usdt',WD?usd2(cap.usdt):'—'); setTxt('prog-y3',WD?usd2(cap.y3):'—');
     const overCap=deployed-TARGET_CAP;
-    if(overCap>100){ setTxt('prog-rem','Over cap by '+usd2(overCap)+' · check outside-money entries'); setCol('prog-rem','var(--red)'); }
-    else { setTxt('prog-rem',isFunded?'Hard cap reached':'<b>'+fmtK(TARGET_CAP-deployed)+'</b> remaining'); setCol('prog-rem',isFunded?'var(--green)':''); }
+    if(overCap>CAP_SLACK+0.005){ setTxt('prog-rem','Over cap by '+usd2(overCap)+' · check outside-money entries'); setCol('prog-rem','var(--red)'); }
+    else { setTxt('prog-rem',overCap>0.5?'Fully funded · '+usd2(overCap)+' over plan is OK':isFunded?'Hard cap reached':'<b>'+fmtK(TARGET_CAP-deployed)+'</b> remaining'); setCol('prog-rem',isFunded?'var(--green)':''); }
     const dt=CFG.deploy_targets||{};
     setTxt('prog-plan','Plan '+usdA(N(dt.btc_usd)+N(dt.bnb_usd))+' core · '+usdA(di.usdt)+' shield · '+'<span style="white-space:nowrap">'+usdA(di.y3)+' Year-3</span>');
 
@@ -2426,13 +2427,13 @@ function w6AddOpen(){ W6ADD={kind:'external'}; w6AddRender(); $('w6-modal').clas
 function w6AddKind(k){ const a=($('w6u-amt')||{}).value,dt=($('w6u-date')||{}).value; W6ADD.kind=k; w6AddRender(); $('w6u-amt').value=a||''; if(dt) $('w6u-date').value=dt; w6AddPrev(); }
 function w6AddRender(){ const ext=W6ADD.kind==='external';
   $('w6-sheet').innerHTML='<div class="sh-t">Add USDT</div><div class="sh-s">Top up the liquid USDT shield.</div>'
-  +'<div class="field"><label class="label" for="w6u-amt">Amount (USDT)</label><input class="in" id="w6u-amt" type="number" step="any" inputmode="decimal" placeholder="0.00" oninput="w6AddPrev()"/></div>'
+  +'<div class="field"><label class="label" for="w6u-amt">Amount (USDT)</label><input class="in" id="w6u-amt" type="number" step="any" inputmode="decimal" placeholder="0.00" oninput="w6AddPrev()"/><div class="helper" style="font-family:var(--font)">'+(LASTD&&LASTD.targetUsdt-LASTD.balance>0.005?'Your shield needs '+usd2(LASTD.targetUsdt-LASTD.balance)+' to be full.':'Your shield is full.')+'</div></div>'
   +'<div class="field"><span class="label">Source</span><div class="seg"><button class="'+(ext?'on':'')+'" onclick="w6AddKind(\'external\')">Outside contribution</button><button class="'+(ext?'':'on')+'" onclick="w6AddKind(\'internal\')">Internal transfer</button></div><div class="helper" style="font-family:var(--font)">'+(ext?'New money from outside. Counts toward the $74k cap.':'Moved from inside the plan. Does not count toward the cap.')+'</div></div>'
   +'<div class="field"><label class="label" for="w6u-date">Date</label><input class="in" id="w6u-date" type="date" value="'+isoToday()+'"/></div>'
   +'<div class="sum" id="w6u-sum"></div>'
   +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="w6AddConfirm()">Add USDT</button></div><button class="btn ghost" onclick="w6Close()">Cancel</button>'; w6AddPrev(); }
-function w6AddPrev(){ const a=N(Number(($('w6u-amt')||{}).value)),d=LASTD; if(!d) return; const cap=capInfo(),tc=N(CFG&&CFG.target_cap,74000),ext=W6ADD.kind==='external';
-  setHTML('w6u-sum','<div class="row"><span class="sl">Shield after</span><span class="sv">'+usd2(d.balance+a)+' / '+usd2(d.targetUsdt)+'</span></div><div class="row"><span class="sl">Out-of-pocket cap</span><span class="sv">'+fmtK(cap.total+(ext?a:0))+' / '+fmtK(tc)+(ext?'':' · unchanged')+'</span></div>'); }
+function w6AddPrev(){ const a=N(Number(($('w6u-amt')||{}).value)),d=LASTD; if(!d) return; const cap=capInfo(),tc=N(CFG&&CFG.target_cap,74000),ext=W6ADD.kind==='external',tot=cap.total+(ext?a:0),over=tot-tc;
+  setHTML('w6u-sum','<div class="row"><span class="sl">Shield after</span><span class="sv">'+usd2(d.balance+a)+' / '+usd2(d.targetUsdt)+'</span></div><div class="row"><span class="sl">Out-of-pocket cap</span><span class="sv">'+fmtK(tot)+' / '+fmtK(tc)+(ext?'':' · unchanged')+'</span></div>'+(ext&&a>0&&over>0.5?'<div class="tiny '+(over>CAP_SLACK+0.005?'c-r':'c-g')+'" style="margin-top:10px">'+(over>CAP_SLACK+0.005?'This goes '+usd2(over)+' over the cap. Up to '+usd2(CAP_SLACK)+' over is OK.':usd2(over)+' over plan is OK.')+'</div>':'')); }
 function w6AddConfirm(){ const a=Number($('w6u-amt').value),kind=W6ADD.kind==='internal'?'internal':'external',date=($('w6u-date').value||isoToday()); if(!(a>0)) return toast('Enter an amount'); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('Pick a valid date');
   const g=pushLocal([{date,type:'fill',usdt:q8(a),kind,note:kind==='internal'?'Internal transfer':'Outside contribution'}]); w6Close(); toast('Added '+usd2(a)+' USDT',g); y3SchedulePush(); }
 
@@ -2579,7 +2580,7 @@ function renderVault(){ if(!$('vault-math')) return; const d=(WD&&CFG)?wdCompute
   const fx=d.p2p,cap=capInfo(),tc=N(CFG.target_cap,74000),st=d.gs,R=l1Rules(),rr=realRunway(d),btcC=N(CFG.btc&&CFG.btc.cost),bnbC=N(CFG.bnb&&CFG.bnb.cost),ti=N(CFG.total_invested);
   const yes=b=>b?'<span class="ok">yes</span>':'no';
   let h='<div class="vx"><b>Out-of-pocket cap</b>\ncoreOutOfPocketUsd = BTC cost + BNB cost = '+usd2(btcC)+' + '+usd2(bnbC)+' = <b>'+usd2(cap.core)+'</b>'+(ti>0?(Math.abs(ti-cap.core)<0.005?' <span class="ok">(matches trades.json)</span>':' <span class="wn">(trades.json total_invested '+usd2(ti)+')</span>'):'')
-    +'\ncapUsed = core + external USDT + external Year-3\n        = '+usd2(cap.core)+' + '+usd2(cap.usdt)+' + '+usd2(cap.y3)+' = <b>'+usd2(cap.total)+'</b>\nShown as '+fmtK(cap.total)+' / '+fmtK(tc)+' · headroom '+usd2(tc-cap.total)
+    +'\ncapUsed = core + external USDT + external Year-3\n        = '+usd2(cap.core)+' + '+usd2(cap.usdt)+' + '+usd2(cap.y3)+' = <b>'+usd2(cap.total)+'</b>\nShown as '+fmtK(cap.total)+' / '+fmtK(tc)+' · headroom '+usd2(tc-cap.total)+' (up to '+usd2(CAP_SLACK)+' over is allowed: real fills never match the plan to the cent)'
     +'\nNever counted: profit skims, harvest refills, internal transfers, unrealized gains. Salary lowers USDT, not the cap.</div>';
   h+='<div class="vx"><b>Salary · one −20% only</b>\nbaseMonthlySwp = '+inr2(d.budgetBase)+' (Level '+d.level+', full)\nautoLowBufferTrim = '+yes(d.autoTrim)+' (Level 1 · shield &lt; '+usd2(R.warnUsd)+' = 18 months, portfolio ≤ '+usd2(R.floorUsd)+')\nmanualCrisisTrim = '+yes(d.manualTrim)
     +'\nisTrimmed = auto OR manual = '+yes(d.isTrimmed)+'\nactiveMonthlySwp = isTrimmed ? base × 0.80 : base = <b>'+inr2(d.activeSwp)+'</b>\nFloor on Level 1: '+inr2(R.throttled)+' (never −36%)</div>';
