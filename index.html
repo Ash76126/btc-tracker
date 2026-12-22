@@ -188,6 +188,8 @@ main{padding-top:16px}
 .alert .ad{width:9px;height:9px;border-radius:50%;background:var(--amber);flex-shrink:0;box-shadow:0 0 0 4px rgba(245,158,11,.18);animation:pulse 1.8s ease-in-out infinite}
 .alert .at{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.35}
 .alert .at span{display:block;font-size:12.5px;font-weight:500;color:#F5D7A1;margin-top:2px}
+.rt-pill{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:0 18px;margin:0 0 12px;border-radius:999px;border:1px solid var(--amber-l);background:rgba(245,158,11,.12);color:#FCD9A0;font:600 14.5px/1.3 var(--font);cursor:pointer}
+.rt-pill i{width:9px;height:9px;border-radius:50%;background:var(--amber);flex-shrink:0;animation:pulse 1.8s ease-in-out infinite}
 .alert .ac{height:34px;padding:0 14px;border-radius:999px;background:var(--amber);color:#1C1100;font-size:13px;font-weight:600;display:inline-flex;align-items:center;flex-shrink:0}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(245,158,11,.18)}50%{box-shadow:0 0 0 7px rgba(245,158,11,.05)}}
 
@@ -480,6 +482,7 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
 
 <!-- ═══ 1ST NOV REFILL ═══ -->
 <section class="panel" id="panel-refill">
+  <div id="rt-r"></div>
   <div class="card tint-b">
     <span class="eyebrow">Next refill execution date</span>
     <div class="hero" id="refill-date" style="margin-top:10px">Nov 1</div>
@@ -493,6 +496,7 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
       <div class="tile"><div class="tile-l">Target salary</div><div class="tile-v c-g" id="refill-swp">—</div></div>
       <div class="tile"><div class="tile-l">USDT shield target</div><div class="tile-v" id="refill-shield">—</div></div>
     </div>
+    <div id="lv-box"></div>
   </div>
   <div class="card" id="ex-card">
     <div class="h-row"><span class="eyebrow">Action card</span><span class="chip" id="ex-mode">—</span></div>
@@ -510,12 +514,13 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
     <div class="tile-l" style="margin-top:18px">Post-harvest ratio · BTC / BNB</div>
     <div class="ratio"><div class="sb" id="ex-seg-btc"></div><div class="sn" id="ex-seg-bnb"></div><div class="tick" id="ex-tick"></div></div>
     <div class="sub" id="ex-ratio-t">—</div>
-    <div id="ex-log-wrap" style="display:none"><button class="btn primary" onclick="exLogHarvest()">Confirm harvest executed</button></div>
+    <div id="ex-log-wrap" style="display:none"><button class="btn primary" id="ex-log-btn" onclick="exLogHarvest()">Confirm harvest executed</button><div class="tiny" id="ex-log-note" style="margin-top:12px;text-align:center"></div></div>
   </div>
 </section>
 
 <!-- ═══ WITHDRAWALS · exactly 6 blocks ═══ -->
 <section class="panel" id="panel-withdrawals">
+  <div id="rt-w"></div>
   <div id="w6-top"></div>
   <div class="card tint-g" id="w6-usdt"></div>
   <div class="card" id="w6-run"></div>
@@ -572,6 +577,13 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
     <div style="height:180px;margin-top:14px"><canvas id="stratChart"></canvas></div>
   </div>
   <div class="card">
+    <span class="eyebrow">How the USDT shield refills</span>
+    <div style="margin-top:8px">
+      <div class="law"><div class="law-n">1</div><div class="law-t"><b>1 Nov Harvest.</b> Once a year. Sells core profit only at or above the high watermark, up to 15% of core. Your level and salary change only here: tap Confirm 1 Nov level on the 1st Nov Refill tab.</div></div>
+      <div class="law"><div class="law-n">2</div><div class="law-t"><b>Rescue Top-Up.</b> Checked 1–14 Feb, May and Aug. If the shield falls under 12 months of salary while Core stays above $75,000 and your level holds, it sells just enough for 18 months. It ignores the watermark, shares the same 15% yearly cap and never counts toward the $74K cap.</div></div>
+    </div>
+  </div>
+  <div class="card">
     <span class="eyebrow">Active ledger statement</span>
     <div id="strat-table" style="margin-top:12px"></div>
     <div id="strat-foot"></div>
@@ -622,12 +634,29 @@ V_target / U_target always use the FULL untrimmed tier salary.</div>
 • after every valid harvest: <b>prior_cycle_high_usd = max(prior_cycle_high_usd, P_after)</b>
 <b>Rule A</b> · V_target always matches the current snapshot tier — never a higher, older tier.
 <b>Rule B</b> · snapshot lands in a lower tier than the previously active one (even above Level 2) → H = 0: 0.00 BTC and 0.00 BNB sold.
-<b>Rule C</b> · in a downgrade year live off the USDT buffer; drop the monthly SWP to the lower tier only if the buffer has under 24 months of runway at the higher tier's rate.</div>
+<b>Rule C</b> · in a downgrade year live off the USDT buffer; drop the monthly SWP to the lower tier only if the buffer has under 24 months of runway at the higher tier's rate.
+<b>Confirm 1 Nov level</b> · open 1 Nov – 31 Dec, once a year. Uses Core before that year's harvest. Saves the active level (salary) and snapshot level (shield target). It records the high watermark but never moves it: only a logged harvest does.</div>
     <div class="vx"><b>Level 1 runway protection</b> (every 1 Nov while P &lt; $135K / ₹1.35Cr)
 • <b>Case 1A · sideways:</b> P &gt; $75,000 and buffer U &lt; $4,500 (18 months) → Maintenance Harvest <b>H = min(6,650 − U, P − 64,350, 10%·P)</b>. The $64,350 principal is never touched.
 • <b>Case 1B · deep bear:</b> P ≤ $75,000 and U &lt; $4,500 → H = 0, <b>LEVEL 1 RUNWAY WARNING</b>, SWP throttled −20% (₹25,000 → ₹20,000). U &lt; $1,200 (6 months) → <b>EXTERNAL CASHFLOW TOP-UP REQUIRED</b>. The salary is never auto-paused: it keeps paying at −20% from USDT, then the Year-3 waterfall, then outside cash.
+• <b>Buffer empty:</b> USDT = $0 and Year-3 = $0 while P ≤ $75,000 → outside cash only. No core sale is offered.
 • <b>One −20% only:</b> isTrimmed = autoLowBufferTrim OR manualCrisisTrim → activeSwp = base × 0.80. Never stacked (−36% is impossible): ₹20,000/mo floor on Level 1.
 • Harvests are 1:1 spot → USDT: Gross Harvest = Net USDT added (no tax deduction).</div>
+    <div class="vx"><b>Rescue Top-Up</b> (checked 1–14 Feb, May, Aug · never on 1 Nov)
+Fires only when ALL three pass:
+  1. liquidUsdt &lt; 12 × full monthly salary
+  2. Core &gt; $75,000
+  3. live level ≥ active level
+sell = min(18 months − liquidUsdt, Core − coreOutOfPocketUsd, 15%·Core − sold in the last 365 days)
+Skipped when sell is under 1 month of salary.
+Split: L1–L2 → 40% BTC / 60% BNB  |  L3–L5 → BNB first until 70/30, then BTC
+• The high watermark applies to 1 Nov only. A rescue ignores it and never raises it.
+• The 15% yearly cap counts the 1 Nov harvest and rescues together.
+• Proceeds go to the USDT shield and never count toward the $74K cap.
+• Salary and level still change ONLY on 1 Nov. The full $6,650 refill at Level 1 stays with 1 Nov.
+<b>Holdings after a sale</b>
+held units = trades.json buys − logged harvests and rescues · open cost falls pro rata · avg buy unchanged
+trades.json is buys only, so coreOutOfPocketUsd and the $74K cap never move on a sale.</div>
     <div class="sub" style="margin-top:12px"><b>Solo BTC rally exception:</b> if BTC rises above 70% on its own, so N is already below 0.30·P_after, Sell_BNB clamps to 0 and 100% of H comes from BTC.</div>
   </div>
 
@@ -641,9 +670,12 @@ V_target / U_target always use the FULL untrimmed tier salary.</div>
   <div class="card">
     <span class="eyebrow">1 Nov delta harvest · calculation trail</span>
     <div class="vx" id="vx-trail">—</div>
-    <div id="vx-log-wrap" style="display:none"><div class="label" style="margin-top:14px">Ledger line written by “Confirm harvest executed”</div><div class="vx" id="vx-log"></div><div class="sub" id="vx-log-note" style="margin-top:8px"></div></div>
+    <div id="vx-log-wrap" style="display:none"><div class="label" style="margin-top:14px">Ledger line written by “Confirm harvest”</div><div class="vx" id="vx-log"></div><div class="sub" id="vx-log-note" style="margin-top:8px"></div></div>
   </div>
 
+  <div class="card"><span class="eyebrow">Rescue Top-Up status</span><div id="vault-rescue" style="margin-top:10px"></div></div>
+  <div class="card"><span class="eyebrow">1 Nov level · history</span><div id="vault-level" style="margin-top:10px"></div></div>
+  <div class="card"><span class="eyebrow">Core holdings · buys minus sales</span><div id="vault-core" style="margin-top:10px"></div></div>
   <div class="card"><span class="eyebrow">Profit-booking triggers · per-trigger state</span><div id="vault-trig" style="margin-top:10px"></div></div>
   <div class="card"><span class="eyebrow">Realized profit ledger</span><div id="vault-real" style="margin-top:10px"></div></div>
   <div class="card"><span class="eyebrow">Year-3 position check</span><div id="vault-pos" style="margin-top:10px"></div></div>
@@ -658,7 +690,7 @@ V_target / U_target always use the FULL untrimmed tier salary.</div>
 
   <div class="card">
     <span class="eyebrow">Chart methodology</span>
-    <div class="sub" style="margin-top:10px">Monthly returns are time-weighted: each day's growth factor is (value today − cash added today) ÷ value yesterday, chained into months, so new buys never count as gains. The series uses your current trades.json holdings × Binance daily closes from the fresh-start snapshot (4 Sep 2026). The BNB simulator projects BNB at 1.5× BTC's move from the live price (cycle betas: 2019 2.18×, 2021 7.1× outlier, 2024 0.98×).</div>
+    <div class="sub" style="margin-top:10px">Monthly returns are time-weighted: each day's growth factor is (value today − cash added today) ÷ value yesterday, chained into months, so new buys never count as gains. The series uses your trades.json buys minus logged core sales × Binance daily closes from the fresh-start snapshot (4 Sep 2026). The BNB simulator projects BNB at 1.5× BTC's move from the live price (cycle betas: 2019 2.18×, 2021 7.1× outlier, 2024 0.98×).</div>
   </div>
 </section>
 
@@ -820,10 +852,11 @@ function updateUI(){
   if(!CFG||!bP||!nP) return;
   try{
     const P2P=p2pRate(), TARGET_CAP=N(CFG.target_cap,74000), COST=coreCost();
-    const BTC_QTY=N(CFG.btc.qty), BTC_AVG=N(CFG.btc.avg), BNB_QTY=N(CFG.bnb.qty), BNB_AVG=N(CFG.bnb.avg);
-    const btcCost=N(CFG.btc.cost), bnbCost=N(CFG.bnb.cost);
+    const HC=heldCore(), sold=coreSells().reduce((s,x)=>s+(x.reversed?0:x.net),0);      // held = buys − logged sales
+    const BTC_QTY=HC.btc.qty, BTC_AVG=HC.btc.avg, BNB_QTY=HC.bnb.qty, BNB_AVG=HC.bnb.avg;
+    const btcCost=HC.btc.cost, bnbCost=HC.bnb.cost, OPEN=HC.cost;                          // open cost · COST stays the lifetime out-of-pocket
     const btcV=BTC_QTY*bP, bnbV=BNB_QTY*nP, total=btcV+bnbV, totalI=total*P2P;
-    const pnl=total-COST, pct=safeDiv(pnl,COST)*100, pos=pnl>=0;
+    const pnl=total-OPEN, pct=safeDiv(pnl,OPEN)*100, life=total+sold-COST;               // life = open value + cash taken out − lifetime cost
     const swp=totalI*0.005;
     const btcPct=safeDiv(btcV,total)*100, bnbPct=safeDiv(bnbV,total)*100;
     const btcPnl=btcV-btcCost, bnbPnl=bnbV-bnbCost;
@@ -833,7 +866,7 @@ function updateUI(){
     setTxt('ui-bnb-hold',fmtUnits(BNB_QTY,8)+' BNB'); setTxt('ui-bnb-avg','Avg buy '+usd2(BNB_AVG));
     setTxt('pos-btc-hold',fmtUnits(BTC_QTY,8)+' BTC'); setTxt('pos-btc-avg',usd2(BTC_AVG)); setTxt('pos-btc-be',usd2(BTC_AVG));
     setTxt('pos-bnb-hold',fmtUnits(BNB_QTY,8)+' BNB'); setTxt('pos-bnb-avg',usd2(BNB_AVG)); setTxt('pos-bnb-be',usd2(BNB_AVG));
-    setTxt('strat-btc-cost',usd2(btcCost)); setTxt('strat-bnb-cost',usd2(bnbCost)); setTxt('strat-total-cost',usd2(COST));
+    setTxt('strat-btc-cost',usd2(btcCost)); setTxt('strat-bnb-cost',usd2(bnbCost)); setTxt('strat-total-cost',usd2(OPEN));
 
     // Hard cap: out-of-pocket money only (core cost + external USDT + external Year-3)
     const cap=capInfo(), deployed=cap.total, progPct=safeDiv(deployed,TARGET_CAP)*100, isFunded=deployed>=(TARGET_CAP-100);
@@ -859,9 +892,10 @@ function updateUI(){
     // 1 Nov refill (Law #6)
     updateRefill(totalI,btcV,bnbV,P2P,coreFunded);
     updateL1Alert(btcV+bnbV);
+    renderRescue(WD?wdCompute():null);
 
-    setTxt('open-pnl-usd',sgn(pnl,usd2)+' <small style="color:var(--muted)">'+pct2(pct)+'</small>'); setCol('open-pnl-usd',col(pnl));
-    setTxt('open-pnl-inr','INR equivalent '+sgn(pnl*P2P,fI));
+    setTxt('open-pnl-usd',sgn(life,usd2)+' <small style="color:var(--muted)">'+pct2(safeDiv(life,COST)*100)+'</small>'); setCol('open-pnl-usd',col(life));
+    setTxt('open-pnl-inr','INR equivalent '+sgn(life*P2P,fI)+(sold>0.005?' · includes '+usd2(sold)+' sold':''));
 
     setTxt('btc-ph',usd2(bP)); setClass('btc-ph','tk-p'+dB);
     setTxt('btc-ph-sub',fI(bP*usdInr)+' · P2P ₹'+trimZ(P2P.toFixed(2)));
@@ -872,7 +906,7 @@ function updateUI(){
     setTxt('fl-pnl',sgn(pnl,fU)); setCol('fl-pnl',col(pnl));
     setTxt('fl-pct',pct2(pct));
 
-    setTxt('m-cost-usd',usd2(COST)); setTxt('m-cost-inr',fI(COST*P2P)+' equivalent');
+    setTxt('m-cost-usd',usd2(OPEN)); setTxt('m-cost-inr',fI(OPEN*P2P)+' equivalent');
     setTxt('m-total',usd2(total)); setCol('m-total',col(pnl)); setTxt('m-total-s',fI(totalI));
     setTxt('a-btc',btcPct.toFixed(1)+'%'); setTxt('a-bnb',bnbPct.toFixed(1)+'%');
 
@@ -937,14 +971,14 @@ function updateSim(price){
   const s=$('sim-slider'); if(s) s.style.setProperty('--pct',((price-50000)/(500000-50000)*100)+'%');
   setTxt('sim-p',fU(price));
   if(bP) setTxt('sim-sub',safeDiv(price,bP).toFixed(2)+'× from live BTC '+fU(bP));
-  const btcV=N(CFG.btc.qty)*price;
+  const HC=heldCore(),btcV=HC.btc.qty*price;
   // BNB beta: 1.5× BTC's move from the LIVE price (2019 = 2.18×, 2021 = 7.1× outlier, 2024 = 0.98×)
   const btcLiveMult=(bP&&bP>0)?price/bP:1;
   const bnbLivePrice=(nP&&nP>0)?nP:N(CFG.bnb.avg);
   const bnbProjPrice=Math.max(0,bnbLivePrice*(1+(btcLiveMult-1)*1.5));
   const bnbMult=safeDiv(bnbProjPrice,bnbLivePrice,1);
-  const bnbEst=N(CFG.bnb.qty)*bnbProjPrice;
-  const fx=p2pRate(),total=btcV+bnbEst,totalI=total*fx,pnl=total-coreCost(),pct=safeDiv(pnl,coreCost())*100;
+  const bnbEst=HC.bnb.qty*bnbProjPrice;
+  const fx=p2pRate(),total=btcV+bnbEst,totalI=total*fx,pnl=total-HC.cost,pct=safeDiv(pnl,HC.cost)*100;
   const simTier=getTierInfo(total);
   setTxt('s-btc',usd2(btcV)); setTxt('s-btc-i',fI(btcV*fx));
   setTxt('s-bnb',usd2(bnbEst)); setTxt('s-bnb-i',fI(bnbEst*fx));
@@ -982,28 +1016,31 @@ async function buildChartData(){
   if(!CFG||!bP||!nP) return;
   const startDate=new Date('2026-09-04'), today=new Date(), startTs=startDate.getTime(), endTs=today.getTime();
   const wrap=$('chart-canvas-wrap'); if(wrap) wrap.style.opacity='0.45';
-  const q=s=>'/api/v3/klines?symbol='+s+'&interval=1d&startTime='+startTs+'&endTime='+endTs+'&limit=365';
-  let k=await Promise.all([y3Get('https://data-api.binance.vision'+q('BTCUSDT'),null,8000),y3Get('https://data-api.binance.vision'+q('BNBUSDT'),null,8000)]);
-  if(!Array.isArray(k[0])||!Array.isArray(k[1])) k=await Promise.all([y3Get('https://api.mexc.com'+q('BTCUSDT'),null,8000),y3Get('https://api.mexc.com'+q('BNBUSDT'),null,8000)]);
+  // one request returns the FIRST 1000 candles from startTime, so long histories are read page by page up to today
+  const pull=async(h,s)=>{ let out=[],from=startTs; for(let i=0;i<40&&from<=endTs;i++){ const j=await y3Get(h+'/api/v3/klines?symbol='+s+'&interval=1d&startTime='+from+'&endTime='+endTs+'&limit=1000',null,8000); if(!Array.isArray(j)) return out.length?out:null; if(!j.length) break; out=out.concat(j); const nx=Number(j[j.length-1][0])+864e5; if(!(nx>from)||nx>endTs) break; from=nx; } return out; };
+  let k=await Promise.all([pull('https://data-api.binance.vision','BTCUSDT'),pull('https://data-api.binance.vision','BNBUSDT')]);
+  if(!Array.isArray(k[0])||!Array.isArray(k[1])) k=await Promise.all([pull('https://api.mexc.com','BTCUSDT'),pull('https://api.mexc.com','BNBUSDT')]);
   const btcKlines=Array.isArray(k[0])?k[0]:[], bnbKlines=Array.isArray(k[1])?k[1]:[];
   if(wrap) wrap.style.opacity='1';
   const btcPriceMap={}, bnbPriceMap={};
   btcKlines.forEach(x=>{ btcPriceMap[new Date(x[0]).toISOString().split('T')[0]]=parseFloat(x[4]); });
   bnbKlines.forEach(x=>{ bnbPriceMap[new Date(x[0]).toISOString().split('T')[0]]=parseFloat(x[4]); });
-  chartData={labels:[],total:[],btcVal:[],bnbVal:[],invested:[],txMarkers:[]}; athValue=0; athDate='';
+  chartData={labels:[],total:[],btcVal:[],bnbVal:[],invested:[],flow:[],txMarkers:[]}; athValue=0; athDate='';
+  const sells=coreSells().filter(x=>!x.reversed&&x.date), HC=heldCore(sells); let flow=0;
   let curBtcQty=N(CFG.btc.qty), curBnbQty=N(CFG.bnb.qty), curInvested=coreCost();
   const txs=(CFG.transactions||[]).filter(t=>t.asset!=='SNAPSHOT');
-  const cur=new Date(startDate); let idx=0; const todayStr=today.toISOString().split('T')[0];
+  const cur=new Date(startDate); let idx=0; const todayStr=today.toISOString().split('T')[0]; let selB=0,selN=0;
   while(cur<=today){
     const dayStr=cur.toISOString().split('T')[0];
     txs.forEach(tx=>{ if(tx.date===dayStr){
-      if(tx.asset==='BTC'||tx.asset==='BTCB'){ curBtcQty+=N(tx.qty); curInvested+=N(tx.usd); chartData.txMarkers.push({idx,tx,color:'#F7931A'}); }
-      else if(tx.asset==='BNB'){ curBnbQty+=N(tx.qty); curInvested+=N(tx.usd); chartData.txMarkers.push({idx,tx,color:'#F0B90B'}); } } });
+      if(tx.asset==='BTC'||tx.asset==='BTCB'){ curBtcQty+=N(tx.qty); curInvested+=N(tx.usd); flow+=N(tx.usd); chartData.txMarkers.push({idx,tx,color:'#F7931A'}); }
+      else if(tx.asset==='BNB'){ curBnbQty+=N(tx.qty); curInvested+=N(tx.usd); flow+=N(tx.usd); chartData.txMarkers.push({idx,tx,color:'#F0B90B'}); } } });
+    sells.forEach(s=>{ if(String(s.date).slice(0,10)===dayStr){ selB+=s.btcU; selN+=s.bnbU; curBtcQty-=s.btcU; curBnbQty-=s.bnbU; curInvested-=s.btcU*HC.btc.avg+s.bnbU*HC.bnb.avg; } });   // logged core sales leave on their own day
     const isToday=dayStr===todayStr;
     const btcP=btcPriceMap[dayStr]||(isToday?bP:null), bnbP=bnbPriceMap[dayStr]||(isToday?nP:null);
     if(btcP&&bnbP){
       const btcV=Math.round(curBtcQty*btcP), bnbV=Math.round(curBnbQty*bnbP), totalV=btcV+bnbV;
-      chartData.labels.push(dayStr); chartData.btcVal.push(btcV); chartData.bnbVal.push(bnbV); chartData.total.push(totalV); chartData.invested.push(Math.round(curInvested));
+      chartData.labels.push(dayStr); chartData.btcVal.push(btcV); chartData.bnbVal.push(bnbV); chartData.total.push(totalV); chartData.invested.push(Math.round(curInvested)); chartData.flow.push(flow-selB*btcP-selN*bnbP); flow=0; selB=0; selN=0;
       if(totalV>athValue){ athValue=totalV; athDate=dayStr; }
       idx++;
     }
@@ -1052,11 +1089,11 @@ function setupChartInteraction(){
 }
 function updateChartStats(){
   if(!CFG||!bP||!nP) return;
-  const total=N(CFG.btc.qty)*bP+N(CFG.bnb.qty)*nP, pnl=total-coreCost(), roi=safeDiv(pnl,coreCost())*100, dd=athValue>0?Math.max(0,(athValue-total)/athValue*100):0;
+  const HC=heldCore(), total=HC.btc.qty*bP+HC.bnb.qty*nP, pnl=total-HC.cost, roi=safeDiv(pnl,HC.cost)*100, dd=athValue>0?Math.max(0,(athValue-total)/athValue*100):0;
   setTxt('cs-current',fmtK(total)); setTxt('cs-ath',fmtK(athValue));
   setTxt('cs-pnl',sgn(pnl,fmtK)); setCol('cs-pnl',col(pnl));
   setTxt('cs-dd','−'+dd.toFixed(1)+'%');
-  setTxt('cs-invested',usd2(coreCost()));
+  setTxt('cs-invested',usd2(HC.cost));
   setTxt('cs-roi',pct2(roi)); setCol('cs-roi',col(pnl));
   setTxt('cs-ath-date',athDate?wdDate(athDate):'Today');
 }
@@ -1079,9 +1116,9 @@ function mrMedian(a){ if(!a.length) return null; const s=[...a].sort((x,y)=>x-y)
 function mrFmt(v){ return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%'; }
 function mrBg(v){ const a=(0.12+Math.min(Math.abs(v)/35,1)*0.5).toFixed(2); return v>=0?`rgba(16,185,129,${a})`:`rgba(239,68,68,${a})`; }
 function mrCompute(){
-  const L=chartData.labels,T=chartData.total,I=chartData.invested; if(!L||L.length<2) return null;
+  const L=chartData.labels,T=chartData.total,F=chartData.flow||[]; if(!L||L.length<2) return null;
   const fac={}; let cum=1;
-  for(let i=1;i<L.length;i++){ const prev=T[i-1]; if(!(prev>0)) continue; const flow=(I[i]||0)-(I[i-1]||0), g=(T[i]-flow)/prev; if(!isFinite(g)||g<=0) continue;
+  for(let i=1;i<L.length;i++){ const prev=T[i-1]; if(!(prev>0)) continue; const flow=F[i]||0, g=(T[i]-flow)/prev; if(!isFinite(g)||g<=0) continue;
     const d=new Date(L[i]+'T00:00:00Z'), k=d.getUTCFullYear()+'-'+d.getUTCMonth(); fac[k]=(fac[k]||1)*g; cum*=g; }
   const vals={}; Object.keys(fac).forEach(k=>{ vals[k]=(fac[k]-1)*100; });
   const s=new Date(L[0]+'T00:00:00Z'); return {vals,cum:(cum-1)*100,startY:s.getUTCFullYear(),startM:s.getUTCMonth(),startD:s.getUTCDate()};
@@ -1124,30 +1161,31 @@ function wdCompute(){
   if(!WD||!CFG) return null;
   const p2p=p2pRate()||100;
   const b=WD.buffer||{};
-  const level=Math.min(Math.max(parseInt(WD.active_level,10)||1,1),MASTER_TIERS.length);
+  const all=wdEvents(),rev=coreRevIds(all),lv=levelState(WD,all),level=lv.active;   // reversed core sales (harvest / rescue) drop out of every total · level = last confirmed 1 Nov snapshot
   const tier=MASTER_TIERS[level-1];
   const shieldUsd=Number(b.target_usdt)||(CFG.deploy_targets&&Number(CFG.deploy_targets.shield_usd))||0;
-  const snapLevel=Math.min(Math.max(parseInt(WD.snapshot_level,10)||level,1),MASTER_TIERS.length);   // tier of the last 1 Nov snapshot → sets the vault target
+  const snapLevel=lv.snap;   // tier of the last 1 Nov snapshot → sets the vault target
   const snapTier=MASTER_TIERS[snapLevel-1];
   const gsT=gsUTarget(snapLevel,p2p);
   const targetUsdt=gsT!==null?gsT:(snapLevel===1?shieldUsd:snapTier.vaultUsd);
   const targetInr=targetUsdt*p2p;
   const open=Number(b.opening_balance_usdt)||0;
-  const evs=wdEvents().filter(e=>e&&!/^y3_/.test(e.type))
-    .filter(e=>e&&e.date&&(e.type==='fill'||e.type==='harvest'||e.type==='withdraw'))
+  const evs=all.filter(e=>e&&!/^y3_/.test(e.type))
+    .filter(e=>e&&e.date&&(e.type==='fill'||e.type==='harvest'||e.type==='withdraw'||e.type==='rescue_topup')&&!(isCoreSell(e)&&coreReversed(e,rev)))
     .map(e=>({...e,usdt:Number(e.usdt)||0,inrRaw:(e.inr===undefined||e.inr===null||e.inr==='')?null:Number(e.inr)}))
     .sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
   let fills=0,out=0,outInr=0,rU=0,rI=0; const months={}; const hv=[]; let cUsdt=0;
   evs.forEach(e=>{
     if(e.type==='fill'){ fills+=e.usdt; if(e.kind!=='internal') cUsdt+=e.usdt; return; }                     // internal transfers raise the balance, not the cap
     if(e.type==='harvest'){ fills+=e.usdt; const pa=Number(e.p_after_usd); if(pa>0) hv.push(pa); return; }   // harvest proceeds land in the buffer (never the cap)
+    if(e.type==='rescue_topup'){ fills+=Math.max(0,num(e.netProceedsUsd,0)); return; }                          // rescue proceeds: balance only, never the cap, never the watermark
     const est=(e.inrRaw===null||!isFinite(e.inrRaw)); const inr=est?e.usdt*p2p:e.inrRaw;
     e._inr=inr; e._est=est; out+=e.usdt-(Number(e.from_y3_usd)||0)-(Number(e.from_outside_usd)||0); outInr+=inr;   // a salary paid partly from Year-3 / outside cash only drains its USDT part
     if(!est){ rU+=e.usdt; rI+=inr; }
     const k=String(e.date).slice(0,7); const mo=months[k]||(months[k]={inr:0,usdt:0}); mo.inr+=inr; mo.usdt+=e.usdt;
   });
   const gs=y3State();
-  const balance=open+fills-out+(gs?gs.usdtDelta:0);      // only REAL cash moves (profit skims in / USDT-funded top-ups out) touch USDT
+  const balance=+(open+fills-out+(gs?gs.usdtDelta:0)).toFixed(6);      // only REAL cash moves (profit skims in / USDT-funded top-ups out) touch USDT
   const now=new Date(), nk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const keys=Object.keys(months).sort(); const series=[];
   if(keys.length){ let [y,m]=keys[0].split('-').map(Number); const cy=now.getFullYear(), cm=now.getMonth()+1;
@@ -1157,7 +1195,7 @@ function wdCompute(){
   if(done.length){ avgMonthly=done.reduce((a,s)=>a+s.inr,0)/done.length; avgNote=done.length+' completed month'+(done.length>1?'s':''); }
   else if(series.length){ avgMonthly=series[series.length-1].inr; avgNote='this month so far'; }
   if(!(avgMonthly>0)) avgMonthly=null;
-  const Pnow=(bP&&nP&&CFG.btc&&CFG.bnb)?N(CFG.btc.qty)*bP+N(CFG.bnb.qty)*nP:null;
+  const HC=heldCore(coreSells(all)),Pnow=(bP&&nP&&CFG.btc&&CFG.bnb)?HC.btc.qty*bP+HC.bnb.qty*nP:null;
   const l1=(level===1&&Pnow!==null)?level1State(Pnow,balance):null;
   const throttled=!!(l1&&(l1.state==='BEAR'||l1.state==='EMERGENCY'));          // Case 1B: auto low-buffer trim
   const budgetBase=tier.payMax;                                                   // full untrimmed salary (U_target & harvest always use this)
@@ -1177,7 +1215,7 @@ function wdCompute(){
   const startIso=WD.withdrawals_start||'2027-01-01';
   const sd=new Date(startIso+'T00:00:00'), today0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const daysToStart=!isNaN(sd.getTime())?Math.round((sd-today0)/86400000):null;
-  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso,out,outInr,fills,open,snapLevel,snapTier,watermark,throttled,budgetBase,l1,Pnow,gs,isTrimmed,activeSwp,autoTrim:throttled,manualTrim,contribUsdt:open+cUsdt};
+  return {p2p,level,tier,targetInr,targetUsdt,balance,shortUsdt,shortInr:shortUsdt*p2p,status,evs,series,avgMonthly,avgNote,budget,cover,runway,thisMonthInr,effRate:rU>0?rI/rU:null,daysToStart,startIso,out,outInr,fills,open,snapLevel,snapTier,watermark,throttled,budgetBase,l1,Pnow,gs,isTrimmed,activeSwp,autoTrim:throttled,manualTrim,contribUsdt:open+cUsdt,lv,shieldUsd};
 }
 function wdBalance(){ const d=wdCompute(); return d?d.balance:null; }
 
@@ -1190,7 +1228,7 @@ function l1Rules(){ const r=Object.assign({},L1_DEFAULT,(WD&&WD.level1_rules)||{
 //   BEAR      Case 1B  P ≤ $75,000 and buffer < $4,500  → H = 0, warning, SWP −20%
 //   EMERGENCY Case 1B  P ≤ $75,000 and buffer < $1,200  → external top-up required (salary continues at −20%)
 function level1State(P,U){
-  const R=l1Rules();
+  const R=l1Rules(); U=q2(U);                                   // whole cents: $4,500.00 on screen must count as $4,500, not 4,499.9999
   if(P>=MASTER_TIERS[1].minUsd) return null;
   if(!l1Live()) return {state:'FUNDING',R};
   if(U>=R.warnUsd) return {state:'OK',R};
@@ -1311,7 +1349,7 @@ function y3State(){
     else if(e.type==='y3_set'){ const c0=a.cost; a.units=Math.max(0,num(e.units,0)); a.cost=a.units>0?Math.max(0,num(e.cost,0)):0; if(a.units>0) a.cashIn=Math.max(0,a.cashIn+a.cost-c0); else { a.cashIn=0; a.back=0; } if(RES[e.asset]) RES[e.asset].used=a.units>0?a.cost:0; C[e.asset]=a.units>0?a.cost:0; }   // exact position correction
     else if(e.type==='y3_sell'){ const px=num(e.price_usd,0),uReq=Math.max(0,num(e.units,0)); if(!(a.units>0)||!(uReq>0)) return;
       const uu=Math.min(uReq,a.units),frac=uu/a.units,costSold=a.cost*frac,gross=num(e.usd,0)>0?num(e.usd,0)*(uu/uReq):uu*px,net=gross-fee,avgBefore=a.cost/a.units;
-      fees+=fee; a.units-=uu; a.cost-=costSold; if(a.units<1e-12){ a.units=0; a.cost=0; } if(a.cost<0) a.cost=0;
+      fees+=fee; a.units-=uu; a.cost-=costSold; if(a.units<1e-12||a.units*px<0.01){ a.units=0; a.cost=0; } if(a.cost<0) a.cost=0;   // under one cent left = position closed (no ghost popups on dust)
       const tg=String(e.trigger||''); if(tg==='manual'||tg.indexOf('single:'+e.asset+':')===0) a.back+=Math.max(0,gross-fee);   // single-asset sales return cash (basket / salary sales do not count)
       if(a.units===0){ a.cashIn=0; a.back=0; }
       const realized=net-costSold; a.real+=realized;
@@ -1504,6 +1542,7 @@ function renderDiag(){ const cfg=y3Config(); if(!$('y3-diag')) return; if(!cfg){
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(String(s).replace(/\s/g,''))));
 function ghMerge(doc,local,ov){ const out=JSON.parse(JSON.stringify(doc)); out.events=Array.isArray(out.events)?out.events:[]; const have=new Set(out.events.map(e=>e&&e.id).filter(Boolean)),n0=out.events.length;
   local.forEach(e=>{ if(!e||(e.id&&have.has(e.id))) return; const o=Object.assign({},e); delete o.grp; out.events.push(o); });   // remote events are kept; only new local ids are appended
+  levelWrite(out);
   const y=out.year3Buffer=out.year3Buffer||{};
   if(ov&&Object.keys(ov).length){
     if(ov.crisisTrimActive!==undefined) y.crisisTrimActive=ov.crisisTrimActive;
@@ -1550,7 +1589,7 @@ function setHTML(id,h){ const e=$(id); if(e) e.innerHTML=h; }
 function refreshAll(){ renderWithdrawals(); try{ if(CFG&&bP&&nP) updateUI(); }catch(e){} }
 function pushLocal(evs){ const g='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); lsSet(LEV,localEv().concat(evs.map((e,i)=>Object.assign({grp:g,id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+i},e)))); refreshAll(); return g; }
 function y3Undo(g){ const l=localEv(); if(!l.length) return toast('Nothing to undo'); if(!g) g=l[l.length-1].grp; const grp=l.filter(e=>e.grp===g); if(!grp.length) return toast('Nothing to undo');
-  const pushed=new Set(lsGet(PUSHED,[])); if(grp.every(e=>pushed.has(e.id))) return toast('Already synced to GitHub — remove it from withdrawals.json');
+  const pushed=new Set(lsGet(PUSHED,[])); if(grp.every(e=>pushed.has(e.id))) return toast(grp.some(isCoreSell)?'Already synced · use Vault → Core holdings → Reverse':grp.some(e=>e.type==='level_snapshot')?'Already synced · use Vault → 1 Nov level → Reverse':'Already synced to GitHub — remove it from withdrawals.json');
   lsSet(LEV,l.filter(e=>e.grp!==g)); refreshAll(); toast('Undone'); y3SchedulePush(); }
 function y3Copy(){ const t=JSON.stringify(localEv().map(e=>{ const o=Object.assign({},e); delete o.grp; return o; }),null,2); const done=()=>toast('Copied. Paste into withdrawals.json "events".');
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done,()=>toast('Copy failed')); else toast('Copy not supported here'); }
@@ -1583,11 +1622,444 @@ function y3FillCore(a,usd,u,src,reset){ if(!(usd>0)||!(u>0)){ toast('Enter USD p
   const st=y3State(); if(!st) return false; const isAI=a!=='XAUT';
   if(src==='reserved'){ if(!isAI){ toast('Gold is funded from the reserve already. Use USDT shield or new money.'); return false; } const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(usd>rem+0.005){ toast('Only '+usd2(rem)+' of reserved budget is left for '+a); return false; } }
   if(src==='usdt'&&isAI){ const r=st.res[a],rem=r?Math.max(r.planned-r.used,0):0; if(rem>0.005){ toast(a+' still has '+usd2(rem)+' reserved. Log that part as reserved budget.'); return false; } }
+  if(src==='usdt'){ const b=Math.max(0,N(wdBalance())); if(usd>b+0.005){ toast('Your USDT shield holds only '+usd2(b)); return false; } }   // a top-up can never push the shield below zero
   const ev=[{date:isoToday(),type:'y3_buy',asset:a,usd:q8(usd),units:q8(u),fee_usd:0,source:src}];
   if(reset&&isAI){ ev[0].reset_triggers=true; ['75','100'].forEach(l=>{ const k='single:'+a+':'+l; if(st.cfg.done[k]) ev.push({date:isoToday(),type:'y3_trigger_reversed',key:k,at:Date.now(),reason:'new_buy'}); }); }   // Q21: only when you choose it
   return pushLocal(ev); }
 function y3RstPick(id){ Y3RST=false; setHTML('y3f-rst',y3RstHTML(id,'y3f-rst')); }
 function y3Fill(){ const id=$('y3f-asset').value,rs=Y3RST&&!!y3RstHTML(id,'y3f-rst'); const g=y3FillCore(id,Number($('y3f-usd').value),Number($('y3f-units').value),$('y3f-src').value,rs); if(g){ Y3RST=false; toast(rs?'Fill saved · triggers reset for '+id:'Fill saved',g); y3SchedulePush(); } }
+/**
+ * SOVEREIGN PLAN — RESCUE TOP-UP ENGINE (FINAL LOCKED SPEC)
+ * Pure, zero-dependency logic for index.html + withdrawals.json
+ */
+
+const RESCUE_CONFIG = Object.freeze({
+  startDateIso: '2027-01-01',
+  checkMonths: [1, 4, 7],        // 0-indexed: Feb (1), May (4), Aug (7). Nov (10) = normal harvest.
+  windowDays: 14,                // Active 1st–14th of Feb, May, Aug
+  triggerMonths: 12,             // Fires strictly when liquidUsdt < 12 months of full salary
+  refillMonths: 18,              // Refills to 18 months (prevents quarterly micro-sell loop)
+  l1RefillToFullShield: false,   // Set true if you want L1 rescues to fill to fixed $6,650 instead of 18 mo
+  l1FullShieldUsd: 6650,
+  coreFloorUsd: 75000,           // Hard bear-market kill switch: Core must be > $75,000
+  annualCoreCapPct: 0.15,        // Shared rolling 365-day 15% cap (1 Nov harvest + Rescues)
+  minTradeMonths: 1,             // Suppress micro-trades smaller than 1 month's full salary
+  l12Split: { btc: 0.40, bnb: 0.60 },
+  l35Target: { btc: 0.70, bnb: 0.30 }
+});
+
+/**
+ * Returns the active quarter key (e.g. "2027-02") if `now` is inside a Rescue check window.
+ */
+function getRescueWindowKey(now = new Date()) {
+  const start = new Date(`${RESCUE_CONFIG.startDateIso}T00:00:00Z`);
+  if (now < start) return null;
+
+  const month = now.getMonth();
+  const day = now.getDate();
+  if (!RESCUE_CONFIG.checkMonths.includes(month)) return null;
+  if (day < 1 || day > RESCUE_CONFIG.windowDays) return null;
+
+  const mm = String(month + 1).padStart(2, '0');
+  return `${now.getFullYear()}-${mm}`;
+}
+
+/**
+ * Computes rolling 365-day Core crypto sold (1 Nov harvests + Rescue Top-Ups, excluding reversed events).
+ */
+function getRolling12mCoreSoldUsd(events = [], now = new Date()) {
+  const cutoffMs = now.getTime() - 365 * 24 * 60 * 60 * 1000;
+  return events.reduce((sum, ev) => {
+    if (!ev || ev.reversed) return sum;
+    if (ev.type !== 'nov_harvest' && ev.type !== 'rescue_topup') return sum;
+    const ts = new Date(ev.date || ev.timestamp).getTime();
+    if (!Number.isFinite(ts) || ts < cutoffMs || ts > now.getTime()) return sum;
+    return sum + Math.max(0, Number(ev.grossProceedsUsd ?? ev.usdSold ?? 0));
+  }, 0);
+}
+
+/**
+ * Splits a USD sell amount across BTC & BNB using Sovereign Plan rules:
+ *  - L1–L2: 40% BTC / 60% BNB (clamped to balances)
+ *  - L3–L5: 100% BNB first until post-sale Core reaches exact 70% BTC / 30% BNB
+ */
+function computeCoreAssetSplit(sellUsd, activeLevel, btcUsd, bnbUsd) {
+  const safeBtc = Math.max(0, Number(btcUsd) || 0);
+  const safeBnb = Math.max(0, Number(bnbUsd) || 0);
+  const coreUsd = safeBtc + safeBnb;
+  const targetSell = Math.min(Math.max(0, Number(sellUsd) || 0), coreUsd);
+
+  if (targetSell <= 0 || coreUsd <= 0) {
+    return { btcSellUsd: 0, bnbSellUsd: 0, mode: 'none' };
+  }
+
+  let btcSellUsd = 0;
+  let bnbSellUsd = 0;
+  let mode = 'ratio_40_60';
+
+  if (activeLevel >= 3) {
+    mode = 'asymmetric_70_30';
+    const postCoreUsd = coreUsd - targetSell;
+    const targetPostBnbUsd = postCoreUsd * RESCUE_CONFIG.l35Target.bnb;
+    const excessBnbUsd = Math.max(0, safeBnb - targetPostBnbUsd);
+
+    // Drain excess BNB above 30% post-sale weight first; remainder comes from BTC
+    bnbSellUsd = Math.min(targetSell, excessBnbUsd, safeBnb);
+    btcSellUsd = Math.min(targetSell - bnbSellUsd, safeBtc);
+
+    // Fallback clamp if BTC couldn't absorb full remainder
+    const shortfall = targetSell - (btcSellUsd + bnbSellUsd);
+    if (shortfall > 1e-6) {
+      bnbSellUsd = Math.min(safeBnb, bnbSellUsd + shortfall);
+    }
+  } else {
+    btcSellUsd = Math.min(safeBtc, targetSell * RESCUE_CONFIG.l12Split.btc);
+    bnbSellUsd = Math.min(safeBnb, targetSell * RESCUE_CONFIG.l12Split.bnb);
+
+    const shortfall = targetSell - (btcSellUsd + bnbSellUsd);
+    if (shortfall > 1e-6) {
+      if (safeBtc - btcSellUsd > 1e-6) {
+        btcSellUsd = Math.min(safeBtc, btcSellUsd + shortfall);
+      } else {
+        bnbSellUsd = Math.min(safeBnb, bnbSellUsd + shortfall);
+      }
+    }
+  }
+
+  return {
+    btcSellUsd: Number(btcSellUsd.toFixed(2)),
+    bnbSellUsd: Number(bnbSellUsd.toFixed(2)),
+    mode
+  };
+}
+
+/**
+ * Evaluates whether Rescue Top-Up is eligible right now (Watermark intentionally ignored).
+ */
+function evaluateRescueTopUp({
+  now = new Date(),
+  forceCheck = false,          // true inside Simulator/Preview; false for live banner
+  activeLevel,                 // 1..5 (changes only on 1 Nov)
+  liveLevel,                   // 1..5 (live USD tier)
+  fullMonthlySwpInr,           // Untrimmed tier salary in INR (e.g. 25000, 50000, 100000)
+  p2pRate,                     // Live P2P USDT/INR rate (e.g. 100)
+  liquidUsdt,                  // Current Buffer 1 balance in USD
+  btcUsd,                      // Live BTC holding value in USD
+  bnbUsd,                      // Live BNB holding value in USD
+  coreOutOfPocketUsd,          // Dynamic sum of BTC+BNB cost basis (e.g. 64482)
+  coreSellEvents = [],         // Historical 1 Nov + Rescue sell events
+  dismissedWindows = {}        // { "2027-02": true }
+}) {
+  const safeP2p = Number(p2pRate) > 0 ? Number(p2pRate) : 100;
+  const fullMonthlySwpUsd = (Number(fullMonthlySwpInr) || 0) / safeP2p;
+  const safeLiquid = Math.max(0, Number(liquidUsdt) || 0);
+  const safeBtc = Math.max(0, Number(btcUsd) || 0);
+  const safeBnb = Math.max(0, Number(bnbUsd) || 0);
+  const coreUsd = safeBtc + safeBnb;
+
+  const windowKey = getRescueWindowKey(now);
+  const inWindow = Boolean(windowKey);
+  const alreadyHandled = inWindow && (
+    Boolean(dismissedWindows[windowKey]) ||
+    coreSellEvents.some(e => !e.reversed && e.type === 'rescue_topup' && e.windowKey === windowKey)
+  );
+
+  const triggerUsd = RESCUE_CONFIG.triggerMonths * fullMonthlySwpUsd;
+  const refillTargetUsd = (activeLevel === 1 && RESCUE_CONFIG.l1RefillToFullShield)
+    ? RESCUE_CONFIG.l1FullShieldUsd
+    : RESCUE_CONFIG.refillMonths * fullMonthlySwpUsd;
+
+  const cond1_shieldLow = safeLiquid < triggerUsd;
+  const cond2_coreAboveFloor = coreUsd > RESCUE_CONFIG.coreFloorUsd;
+  const cond3_levelIntact = liveLevel >= activeLevel;
+
+  const rolling12mSoldUsd = getRolling12mCoreSoldUsd(coreSellEvents, now);
+  const annualCapTotalUsd = coreUsd * RESCUE_CONFIG.annualCoreCapPct;
+  const annualCapRemainingUsd = Math.max(0, annualCapTotalUsd - rolling12mSoldUsd);
+  const profitCushionUsd = Math.max(0, coreUsd - (Number(coreOutOfPocketUsd) || 0));
+  const shortfallUsd = Math.max(0, refillTargetUsd - safeLiquid);
+
+  const rawSellUsd = (cond1_shieldLow && cond2_coreAboveFloor && cond3_levelIntact)
+    ? Math.min(shortfallUsd, profitCushionUsd, annualCapRemainingUsd)
+    : 0;
+
+  const minTradeUsd = RESCUE_CONFIG.minTradeMonths * fullMonthlySwpUsd;
+  const sellUsd = rawSellUsd >= minTradeUsd ? Number(rawSellUsd.toFixed(2)) : 0;
+
+  let blockReason = null;
+  if (!forceCheck && !inWindow) blockReason = 'outside_check_window';
+  else if (!forceCheck && alreadyHandled) blockReason = 'already_handled_this_quarter';
+  else if (!cond1_shieldLow) blockReason = 'shield_above_12m';
+  else if (!cond2_coreAboveFloor) blockReason = 'core_at_or_below_75k';
+  else if (!cond3_levelIntact) blockReason = 'live_level_below_active';
+  else if (annualCapRemainingUsd < minTradeUsd) blockReason = 'rolling_15pct_cap_exhausted';
+  else if (sellUsd === 0) blockReason = 'below_min_1m_trade';
+
+  const eligible = !blockReason && sellUsd > 0;
+  const split = eligible
+    ? computeCoreAssetSplit(sellUsd, activeLevel, safeBtc, safeBnb)
+    : { btcSellUsd: 0, bnbSellUsd: 0, mode: 'none' };
+
+  return {
+    eligible,
+    blockReason,
+    windowKey,
+    ignoresWatermark: true,
+    conditions: {
+      cond1_shieldLow,
+      cond2_coreAboveFloor,
+      cond3_levelIntact
+    },
+    metrics: {
+      fullMonthlySwpUsd: Number(fullMonthlySwpUsd.toFixed(2)),
+      triggerUsd: Number(triggerUsd.toFixed(2)),
+      refillTargetUsd: Number(refillTargetUsd.toFixed(2)),
+      shortfallUsd: Number(shortfallUsd.toFixed(2)),
+      rolling12mSoldUsd: Number(rolling12mSoldUsd.toFixed(2)),
+      annualCapRemainingUsd: Number(annualCapRemainingUsd.toFixed(2))
+    },
+    sellUsd,
+    btcSellUsd: split.btcSellUsd,
+    bnbSellUsd: split.bnbSellUsd,
+    splitMode: split.mode
+  };
+}
+
+/**
+ * Applies a confirmed manual Rescue Top-Up sale to state.
+ * - Increases liquidUsdt by (grossProceeds - fees)
+ * - Proportionally reduces Core BTC/BNB units & costBasis (avgBuy unchanged)
+ * - NEVER touches $74,000 out-of-pocket capUsed
+ */
+function applyRescueTopUp(state, {
+  windowKey,
+  dateIso = new Date().toISOString(),
+  btcSellUsd = 0,
+  bnbSellUsd = 0,
+  btcPrice,
+  bnbPrice,
+  feesUsd = 0
+}) {
+  const btcSoldUnits = btcSellUsd > 0 && btcPrice > 0 ? Math.min(state.core.btc.units, btcSellUsd / btcPrice) : 0;
+  const bnbSoldUnits = bnbSellUsd > 0 && bnbPrice > 0 ? Math.min(state.core.bnb.units, bnbSellUsd / bnbPrice) : 0;
+
+  const btcFrac = state.core.btc.units > 0 ? btcSoldUnits / state.core.btc.units : 0;
+  const bnbFrac = state.core.bnb.units > 0 ? bnbSoldUnits / state.core.bnb.units : 0;
+
+  const btcCostSold = state.core.btc.costBasis * btcFrac;
+  const bnbCostSold = state.core.bnb.costBasis * bnbFrac;
+
+  const grossProceedsUsd = Number((btcSellUsd + bnbSellUsd).toFixed(2));
+  const safeFees = Math.max(0, Number(feesUsd) || 0);
+  const netProceedsUsd = Number(Math.max(0, grossProceedsUsd - safeFees).toFixed(2));
+  const realizedProfitUsd = Number((netProceedsUsd - (btcCostSold + bnbCostSold)).toFixed(2));
+
+  const event = {
+    id: `rescue_${Date.now()}`,
+    type: 'rescue_topup',
+    windowKey: windowKey || null,
+    date: dateIso,
+    btcSellUsd: Number(btcSellUsd.toFixed(2)),
+    bnbSellUsd: Number(bnbSellUsd.toFixed(2)),
+    btcSoldUnits,
+    bnbSoldUnits,
+    btcCostSold,
+    bnbCostSold,
+    btcPrice,
+    bnbPrice,
+    grossProceedsUsd,
+    feesUsd: safeFees,
+    netProceedsUsd,
+    realizedProfitUsd,
+    countsToward74kCap: false,
+    reversed: false
+  };
+
+  return {
+    ...state,
+    liquidUsdt: Number((state.liquidUsdt + netProceedsUsd).toFixed(2)),
+    // capUsed intentionally untouched — Rescue proceeds are internal harvest, not new out-of-pocket cash
+    core: {
+      btc: {
+        units: Math.max(0, state.core.btc.units - btcSoldUnits),
+        costBasis: Math.max(0, state.core.btc.costBasis - btcCostSold)
+      },
+      bnb: {
+        units: Math.max(0, state.core.bnb.units - bnbSoldUnits),
+        costBasis: Math.max(0, state.core.bnb.costBasis - bnbCostSold)
+      }
+    },
+    coreSellEvents: [...(state.coreSellEvents || []), event]
+  };
+}
+
+/**
+ * Reverses a synced Rescue Top-Up event from Vault (cross-device safe).
+ */
+function reverseRescueTopUp(state, eventId) {
+  const ev = (state.coreSellEvents || []).find(e => e.id === eventId && !e.reversed);
+  if (!ev) return state;
+
+  return {
+    ...state,
+    liquidUsdt: Number(Math.max(0, state.liquidUsdt - ev.netProceedsUsd).toFixed(2)),
+    core: {
+      btc: {
+        units: state.core.btc.units + ev.btcSoldUnits,
+        costBasis: state.core.btc.costBasis + ev.btcCostSold
+      },
+      bnb: {
+        units: state.core.bnb.units + ev.bnbSoldUnits,
+        costBasis: state.core.bnb.costBasis + ev.bnbCostSold
+      }
+    },
+    coreSellEvents: state.coreSellEvents.map(e =>
+      e.id === eventId ? { ...e, reversed: true, reversedAt: new Date().toISOString() } : e
+    )
+  };
+}
+
+// ── BUILT-IN VERIFICATION SUITE (6 BULL + BEAR EDGE CASES) ──
+function runRescueSelfTests() {
+  const febDate = new Date('2028-02-01T10:00:00Z');
+  const results = [];
+
+  // 1. Deep Bear (Core $43k, Shield $2,500) -> BLOCKED
+  const t1 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 1, liveLevel: 1, fullMonthlySwpInr: 25000, p2pRate: 100,
+    liquidUsdt: 2500, btcUsd: 17200, bnbUsd: 25800, coreOutOfPocketUsd: 64482
+  });
+  results.push(['1. Bear L1 ($43k Core) blocked', !t1.eligible && t1.sellUsd === 0 && t1.blockReason === 'core_at_or_below_75k']);
+
+  // 2. L2 Crash (-40% from $150k -> $90k, live L1 < active L2) -> BLOCKED
+  const t2 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 2, liveLevel: 1, fullMonthlySwpInr: 50000, p2pRate: 100,
+    liquidUsdt: 5500, btcUsd: 36000, bnbUsd: 54000, coreOutOfPocketUsd: 64482
+  });
+  results.push(['2. L2->L1 Crash ($90k Core) blocked', !t2.eligible && t2.sellUsd === 0 && t2.blockReason === 'live_level_below_active']);
+
+  // 3. L2 Sideways Below Watermark ($140k Core, Shield $5,500) -> Refills to 18m ($9,000) = $3,500 (40/60)
+  const t3 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 2, liveLevel: 2, fullMonthlySwpInr: 50000, p2pRate: 100,
+    liquidUsdt: 5500, btcUsd: 56000, bnbUsd: 84000, coreOutOfPocketUsd: 64482
+  });
+  results.push(['3. L2 Sideways ($140k) sells $3,500 (40/60)', t3.eligible && t3.sellUsd === 3500 && t3.btcSellUsd === 1400 && t3.bnbSellUsd === 2100]);
+
+  // 4. L3 Asymmetric Flip Crossover ($250k Core: $170k BTC / $80k BNB, Shield $10k -> $18k = $8k sell)
+  // Post-core = $242k -> 30% BNB = $72.6k -> Sell $7,400 BNB + $600 BTC
+  const t4 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 3, liveLevel: 3, fullMonthlySwpInr: 100000, p2pRate: 100,
+    liquidUsdt: 10000, btcUsd: 170000, bnbUsd: 80000, coreOutOfPocketUsd: 64482
+  });
+  results.push(['4. L3 Asymmetric locks exact 70/30', t4.eligible && t4.sellUsd === 8000 && t4.bnbSellUsd === 7400 && t4.btcSellUsd === 600]);
+
+  // 5. Rolling 12m 15% Cap ($100k Core -> $15k max; $13.5k already sold on 1 Nov -> capped at $1,500)
+  const t5 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 1, liveLevel: 1, fullMonthlySwpInr: 25000, p2pRate: 100,
+    liquidUsdt: 500, btcUsd: 40000, bnbUsd: 60000, coreOutOfPocketUsd: 64482,
+    coreSellEvents: [{ type: 'nov_harvest', date: '2027-11-01T10:00:00Z', grossProceedsUsd: 13500, reversed: false }]
+  });
+  results.push(['5. Shared rolling 15% cap binds at $1,500', t5.eligible && t5.sellUsd === 1500]);
+
+  // 6. L1 Profit Rescue ($80k Core, Shield $2,500 -> 18m target $4,500 = $2,000 sell)
+  const t6 = evaluateRescueTopUp({
+    now: febDate, activeLevel: 1, liveLevel: 1, fullMonthlySwpInr: 25000, p2pRate: 100,
+    liquidUsdt: 2500, btcUsd: 32000, bnbUsd: 48000, coreOutOfPocketUsd: 64482
+  });
+  results.push(['6. L1 Profit Rescue sells $2,000 ($800/$1,200)', t6.eligible && t6.sellUsd === 2000 && t6.btcSellUsd === 800 && t6.bnbSellUsd === 1200]);
+
+  return results;
+}
+
+/* ═══ CORE HOLDINGS · trades.json is BUYS ONLY (lifetime out-of-pocket; the $74K cap reads it and never moves on a sale).
+   held units = trades.json buys − every non-reversed 1 Nov harvest / Rescue sale in withdrawals.json.
+   Open cost falls pro rata, so avg buy never drifts. A Vault reverse restores units and cost automatically. ═══ */
+const isCoreSell=e=>!!e&&(e.type==='harvest'||e.type==='rescue_topup');
+function coreRevIds(evs){ const s=new Set(); (evs||[]).forEach(e=>{ if(e&&e.type==='core_sell_reversed'&&e.ref) s.add(e.ref); }); return s; }
+const coreReversed=(e,rev)=>e.reversed===true||!!(e.id&&rev.has(e.id));
+function coreSells(evs){ evs=evs||wdEvents(); const rev=coreRevIds(evs);
+  return evs.filter(isCoreSell).map(e=>{ const hv=e.type==='harvest',bu=Math.max(0,num(hv?e.sell_btc_usd:e.btcSellUsd,0)),nu=Math.max(0,num(hv?e.sell_bnb_usd:e.bnbSellUsd,0)),sum=bu+nu;
+    return {id:e.id||null,type:e.type,date:e.date,windowKey:e.windowKey||null,btcUsd:bu,bnbUsd:nu,btcU:Math.max(0,num(e.btcSoldUnits,0)),bnbU:Math.max(0,num(e.bnbSoldUnits,0)),btcPx:num(e.btcPrice,0),bnbPx:num(e.bnbPrice,0),
+      gross:num(e.grossProceedsUsd,0)>0?num(e.grossProceedsUsd,0):(sum>0?sum:Math.max(0,num(e.usdt,0))),net:hv?num(e.usdt,0):num(e.netProceedsUsd,0),fee:Math.max(0,num(e.feesUsd,0)),pAfter:num(e.p_after_usd,0),
+      reversed:coreReversed(e,rev),noUnits:(bu>0.005&&!(num(e.btcSoldUnits,0)>0))||(nu>0.005&&!(num(e.bnbSoldUnits,0)>0)),raw:e}; }); }
+function heldCore(sells){ const mk=(o,sold)=>{ const bq=Math.max(0,N(o&&o.qty)),bc=Math.max(0,N(o&&o.cost)),s=Math.min(bq,Math.max(0,sold)),q=bq-s; return {bought:bq,sold:s,qty:q<1e-12?0:q,cost:bq>0?bc*(q/bq):0,avg:N(o&&o.avg)||safeDiv(bc,bq)}; };
+  let sb=0,sn=0; (sells||coreSells()).forEach(x=>{ if(!x.reversed){ sb+=x.btcU; sn+=x.bnbU; } });
+  const btc=mk(CFG&&CFG.btc,sb),bnb=mk(CFG&&CFG.bnb,sn); return {btc,bnb,cost:btc.cost+bnb.cost}; }
+
+/* ═══ RESCUE TOP-UP · thin adapter: feeds live app state into the locked module above and stores its results as ledger events ═══ */
+const localDay=iso=>{ const p=String(iso||'').slice(0,10).split('-').map(Number); const d=new Date(p[0],(p[1]||1)-1,p[2]||1); return isNaN(d.getTime())?null:d; };
+// the module counts 'nov_harvest' + 'rescue_topup' in one rolling 365-day cap; the app logs the harvest as type 'harvest'
+function rtSellEvents(sells){ return (sells||coreSells()).map(x=>{ const d=localDay(x.date); return {id:x.id,type:x.type==='harvest'?'nov_harvest':'rescue_topup',windowKey:x.windowKey,date:d?d.toISOString():x.date,grossProceedsUsd:x.gross,reversed:x.reversed}; }); }
+function rtDismissed(evs){ const o={}; (evs||wdEvents()).map((e,i)=>({e,i})).filter(x=>x.e&&(x.e.type==='rescue_dismissed'||x.e.type==='rescue_undismissed')&&x.e.windowKey).sort((a,b)=>num(a.e.at,0)-num(b.e.at,0)||a.i-b.i).forEach(({e})=>{ if(e.type==='rescue_dismissed') o[e.windowKey]=true; else delete o[e.windowKey]; }); return o; }
+function rtEval(d,force){ if(!d||!CFG||!numOK(bP)||!numOK(nP)) return null;                                                                      // both live prices are needed, or nothing is offered
+  const sells=coreSells(),h=heldCore(sells),bv=h.btc.qty*bP,nv=h.bnb.qty*nP,line=RESCUE_CONFIG.triggerMonths*(d.budgetBase/d.p2p),U=Math.abs(d.balance-line)<0.01?line:d.balance;   // exactly 12 months (within a cent) is not "under 12 months"
+  return evaluateRescueTopUp({now:new Date(),forceCheck:!!force,activeLevel:d.level,liveLevel:getTierInfo(bv+nv).level,fullMonthlySwpInr:d.budgetBase,p2pRate:d.p2p,liquidUsdt:U,btcUsd:bv,bnbUsd:nv,
+    coreOutOfPocketUsd:coreCost(),coreSellEvents:rtSellEvents(sells),dismissedWindows:rtDismissed()}); }
+function rtState(d){ const h=heldCore(); return {liquidUsdt:d.balance,core:{btc:{units:h.btc.qty,costBasis:h.btc.cost},bnb:{units:h.bnb.qty,costBasis:h.bnb.cost}},coreSellEvents:[]}; }
+const RT_M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function rtNextCheck(){ const n=new Date(),ms=RESCUE_CONFIG.checkMonths,s=localDay(RESCUE_CONFIG.startDateIso),t0=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  for(let y=n.getFullYear();y<n.getFullYear()+12;y++) for(const m of ms){ const a=new Date(y,m,1),z=new Date(y,m,RESCUE_CONFIG.windowDays); if(z<t0||a<s) continue; return {from:a,to:z,open:t0>=a&&t0<=z,key:y+'-'+String(m+1).padStart(2,'0')}; } return null; }
+const rtWin=w=>w?'1–'+RESCUE_CONFIG.windowDays+' '+RT_M[w.from.getMonth()]+' '+w.from.getFullYear():'—';
+function renderRescue(d){ const r=d?rtEval(d,false):null,h=r&&r.eligible?'<button class="rt-pill" onclick="rtOpen()"><i></i>Rescue Top-Up Ready · Tap</button>':''; y3Set('rt-w',h); y3Set('rt-r',h); }
+
+/* one sheet for both core sales: exact USD split, editable real fill prices, fees → net USDT */
+let CS=null;
+function rtOpen(){ const d=wdCompute(),r=d?rtEval(d,false):null; if(!r||!r.eligible) return toast('No rescue is due right now');
+  CS={kind:'rescue',windowKey:r.windowKey,btc:r.btcSellUsd,bnb:r.bnbSellUsd,months:r.metrics,title:'Rescue Top-Up',sub:'Your shield is under 12 months of salary while Core is healthy. Sell this once to bring it back up to 18 months.',cta:'Confirm Rescue Log'}; csRender(); }
+function csRender(){ if(!CS) return; const row=(k,usd,px,u)=>usd>0.005?'<div class="sell-row"><div class="row" style="align-items:center"><span style="font-size:16px;font-weight:600">Sell '+u+'</span><span class="mid">'+usd2(usd)+'</span></div>'
+    +'<div class="field"><label class="label" for="cs-p-'+k+'">Actual fill price ($)</label><input class="in" id="cs-p-'+k+'" type="number" step="any" inputmode="decimal" value="'+inPx(px)+'" oninput="csSum()"/></div><div class="helper" id="cs-u-'+k+'"></div></div>':'';
+  $('w6-sheet').innerHTML='<div class="sh-t">'+wdEsc(CS.title)+'</div><div class="sh-s">'+wdEsc(CS.sub)+'</div>'+row('btc',CS.btc,bP,'BTC')+row('bnb',CS.bnb,nP,'BNB')
+    +'<div class="field"><label class="label" for="cs-fee">Fees ($)</label><input class="in" id="cs-fee" type="number" step="any" inputmode="decimal" value="0.00" oninput="csSum()"/></div><div class="sum" id="cs-sum"></div>'
+    +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="csConfirm()">'+wdEsc(CS.cta)+'</button></div>'
+    +(CS.kind==='rescue'?'<button class="btn ghost" onclick="rtDismiss()">Dismiss This Quarter</button>':'')+'<button class="btn ghost" onclick="w6Close()">Close</button>';
+  $('w6-modal').classList.add('on'); csSum(); }
+function csCalc(){ const h=heldCore(),v=(id,f)=>{ const e=$(id); return e?N(Number(e.value)):f; },bp=v('cs-p-btc',N(bP)),np=v('cs-p-bnb',N(nP)),fee=Math.max(0,v('cs-fee',0)),gross=q8(CS.btc+CS.bnb);
+  const bu=CS.btc>0.005&&bp>0?Math.min(h.btc.qty,CS.btc/bp):0,nu=CS.bnb>0.005&&np>0?Math.min(h.bnb.qty,CS.bnb/np):0;
+  return {h,bp,np,fee,gross,bu,nu,net:Math.max(0,gross-fee),ok:(!(CS.btc>0.005)||bp>0)&&(!(CS.bnb>0.005)||np>0)}; }
+function csSum(){ if(!CS) return; const k=csCalc(),d=LASTD,cap=capInfo(),tc=N(CFG&&CFG.target_cap,74000);
+  setTxt('cs-u-btc','Units to sell: '+(k.bu>0?fmtUnits(k.bu,8):'—')+' BTC · leaves '+fmtUnits(k.h.btc.qty-k.bu,8)); setTxt('cs-u-bnb','Units to sell: '+(k.nu>0?fmtUnits(k.nu,8):'—')+' BNB · leaves '+fmtUnits(k.h.bnb.qty-k.nu,8));
+  setHTML('cs-sum','<div class="row"><span class="sl">Net USDT to shield</span><span class="sv xl c-g">'+usd2(k.net)+'</span></div><div class="row"><span class="sl">Shield after</span><span class="sv">'+(d?usd2(d.balance+k.net):'—')+'</span></div><div class="row"><span class="sl">Avg buy</span><span class="sv">unchanged</span></div><div class="row"><span class="sl">Out-of-pocket cap</span><span class="sv">'+fmtK(cap.total)+' / '+fmtK(tc)+' · unchanged</span></div>'); }
+function csConfirm(){ if(!CS) return; const d=wdCompute(),k=csCalc(),c=CS; if(!d) return;
+  if(!k.ok) return toast('Enter the actual fill price'); if(!(k.gross>0)) return toast('Nothing to log'); if(k.fee>=k.gross) return toast('Fees are larger than the sale');
+  let ev;
+  if(c.kind==='rescue'){ if(coreSells().some(x=>!x.reversed&&x.type==='rescue_topup'&&x.windowKey===c.windowKey)) return toast('This quarter is already logged');
+    const st=applyRescueTopUp(rtState(d),{windowKey:c.windowKey,dateIso:isoToday(),btcSellUsd:c.btc,bnbSellUsd:c.bnb,btcPrice:k.bp,bnbPrice:k.np,feesUsd:k.fee}); ev=st.coreSellEvents[0]; }
+  else { if(harvestLogged(isoToday().slice(0,4))) return toast('This harvest is already logged');
+    const bc=k.h.btc.qty>0?k.h.btc.cost*k.bu/k.h.btc.qty:0,nc=k.h.bnb.qty>0?k.h.bnb.cost*k.nu/k.h.bnb.qty:0;
+    ev={date:isoToday(),type:'harvest',usdt:q8(k.net),sell_btc_usd:q8(c.btc),sell_bnb_usd:q8(c.bnb),p_after_usd:q8(c.pAfter),btcSoldUnits:k.bu,bnbSoldUnits:k.nu,btcPrice:k.bp,bnbPrice:k.np,btcCostSold:bc,bnbCostSold:nc,grossProceedsUsd:q8(c.btc+c.bnb),feesUsd:q8(k.fee)}; }
+  CS=null; const g=pushLocal([ev]); w6Close(); toast((c.kind==='rescue'?'Rescue logged':'Harvest logged')+' · +'+usd2(k.net)+' USDT',g); y3SchedulePush(); }
+function rtDismiss(){ if(!CS||CS.kind!=='rescue') return w6Close(); const key=CS.windowKey; CS=null; const g=pushLocal([{date:isoToday(),type:'rescue_dismissed',windowKey:key,at:Date.now()}]); w6Close(); toast('Rescue hidden for this quarter',g); y3SchedulePush(); }
+function rtUndismiss(key){ const g=pushLocal([{date:isoToday(),type:'rescue_undismissed',windowKey:key,at:Date.now()}]); renderVault(); toast('Rescue check is back on for this quarter',g); y3SchedulePush(); }
+
+/* guarded Vault reverse (synced or not): writes core_sell_reversed, so every device restores units and removes the USDT */
+function csReverse(id){ const d=wdCompute(),x=coreSells().find(s=>s.id===id&&!s.reversed); if(!d||!x) return; const short=x.net-d.balance,blocked=short>0.005,nm=x.type==='harvest'?'1 Nov harvest':'Rescue Top-Up';
+  const h=heldCore(),after=reverseRescueTopUp({liquidUsdt:d.balance,core:{btc:{units:h.btc.qty,costBasis:h.btc.cost},bnb:{units:h.bnb.qty,costBasis:h.bnb.cost}},coreSellEvents:[{id,netProceedsUsd:x.net,btcSoldUnits:x.btcU,bnbSoldUnits:x.bnbU,btcCostSold:num(x.raw.btcCostSold,0),bnbCostSold:num(x.raw.bnbCostSold,0),reversed:false}]},id);
+  $('w6-sheet').innerHTML='<div class="sh-t">Reverse '+nm+'</div><div class="sh-s">'+wdDate(x.date)+' · '+usd2(x.net)+' USDT</div>'
+    +'<div class="sum">'+(blocked?'<div class="sub c-a" style="margin:0">Part of this money is already spent. The shield holds '+usd2(d.balance)+', '+usd2(short)+' less than this sale brought in, so it cannot be reversed.</div>'
+      :'<div class="row"><span class="sl">Shield after</span><span class="sv">'+usd2(after.liquidUsdt)+'</span></div><div class="row"><span class="sl">BTC after</span><span class="sv">'+fmtUnits(after.core.btc.units,8)+'</span></div><div class="row"><span class="sl">BNB after</span><span class="sv">'+fmtUnits(after.core.bnb.units,8)+'</span></div><div class="tiny" style="margin-top:10px">Use this only if the sale never happened or was logged by mistake. The original entry stays in the ledger, marked as reversed, on every device.</div>')+'</div>'
+    +(blocked?'':'<button class="btn primary" onclick="csReverseGo(\''+wdEsc(id)+'\')">Reverse this sale</button>')+'<button class="btn ghost" onclick="w6Close()">Cancel</button>';
+  $('w6-modal').classList.add('on'); }
+function csReverseGo(id){ const d=wdCompute(),x=coreSells().find(s=>s.id===id&&!s.reversed); if(!d||!x) return w6Close(); if(x.net-d.balance>0.005) return toast('This money is already spent');
+  const g=pushLocal([{date:isoToday(),type:'core_sell_reversed',ref:id,at:Date.now()}]); w6Close(); renderVault(); toast('Sale reversed · units restored',g); y3SchedulePush(); }
+
+let RTTEST=null;
+function renderRescueVault(d){ if(!$('vault-rescue')) return; const r=rtEval(d,true),live=rtEval(d,false); if(!r){ y3Set('vault-rescue','<div class="sub">Waiting for live BTC and BNB prices.</div>'); return; }
+  if(!RTTEST) RTTEST=runRescueSelfTests(); const okN=RTTEST.filter(t=>t[1]).length,w=rtNextCheck(),h=heldCore(),P=h.btc.qty*bP+h.bnb.qty*nP,c=r.conditions,m=r.metrics,C=RESCUE_CONFIG,dis=rtDismissed();
+  const pf=b=>b?'<span class="c-g">pass</span>':'<span class="c-m">fail</span>',kv=(l,s,v)=>'<div class="kvt"><span>'+l+(s?'<br><span class="tiny">'+s+'</span>':'')+'</span><span>'+v+'</span></div>';
+  const why={outside_check_window:'Waiting for the next check',already_handled_this_quarter:'Done for this quarter',shield_above_12m:'Shield is above 12 months',core_at_or_below_75k:'Blocked: Core at or below $75,000',live_level_below_active:'Blocked: live level is below active',rolling_15pct_cap_exhausted:'Blocked: 15% yearly cap used',below_min_1m_trade:'Too small to trade'};
+  const now=live.eligible?'<span class="c-g">Ready · '+usd2(live.sellUsd)+'</span>':why[r.blockReason&&live.blockReason==='outside_check_window'?r.blockReason:live.blockReason]||why[live.blockReason]||'—';
+  y3Set('vault-rescue',kv('Status','',now)+kv('Next check',w&&w.open?'open now':'',rtWin(w)+(w&&dis[w.key]?'<br><button class="btn xs ghost" onclick="rtUndismiss(\''+w.key+'\')">Undo dismiss</button>':''))
+    +kv('Shield under '+C.triggerMonths+' months',usd2(d.balance)+' vs '+usd2(m.triggerUsd),pf(c.cond1_shieldLow))
+    +kv('Core above '+usd2(C.coreFloorUsd),usd2(P),pf(c.cond2_coreAboveFloor))
+    +kv('Live level ≥ active level','L'+getTierInfo(P).level+' vs L'+d.level,pf(c.cond3_levelIntact))
+    +kv('Sold in the last 12 months','15% cap: '+usd2(P*C.annualCoreCapPct),usd2(m.rolling12mSoldUsd))
+    +kv('Refill target · '+C.refillMonths+' months','shortfall '+usd2(m.shortfallUsd),usd2(m.refillTargetUsd))
+    +kv('Self-tests','',okN===RTTEST.length?'<span class="c-g">'+okN+'/'+RTTEST.length+' pass</span>':'<span class="c-r">'+okN+'/'+RTTEST.length+' pass</span>'));
+  const L=coreSells().slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),b=h.btc,n=h.bnb;
+  y3Set('vault-core','<div class="kvt"><span><b style="color:var(--text-2)">BTC</b><br><span class="tiny">bought '+fmtUnits(b.bought,8)+' − sold '+fmtUnits(b.sold,8)+'</span></span><span>'+fmtUnits(b.qty,8)+'<br><span class="tiny">open cost '+usd2(b.cost)+' · avg '+usd2(b.avg)+'</span></span></div>'
+    +'<div class="kvt"><span><b style="color:var(--text-2)">BNB</b><br><span class="tiny">bought '+fmtUnits(n.bought,8)+' − sold '+fmtUnits(n.sold,8)+'</span></span><span>'+fmtUnits(n.qty,8)+'<br><span class="tiny">open cost '+usd2(n.cost)+' · avg '+usd2(n.avg)+'</span></span></div>'
+    +(L.length?L.map(x=>'<div class="trg"><div><div class="k">'+(x.type==='harvest'?'1 Nov harvest':'Rescue Top-Up')+' · '+wdDate(x.date)+'</div><div class="s">'+(x.reversed?'<span class="c-a">reversed</span> · ':'')+usd2(x.net)+' USDT · '+fmtUnits(x.btcU,8)+' BTC · '+fmtUnits(x.bnbU,8)+' BNB'+(x.noUnits?' · <span class="c-a">units missing in this entry</span>':'')+'</div></div>'+(x.reversed||!x.id?'<span></span>':'<button class="btn xs ghost" onclick="csReverse(\''+wdEsc(x.id)+'\')">Reverse</button>')+'</div>').join(''):'<div class="sub" style="margin-top:8px">No core sale logged yet.</div>')
+    +'<div class="tiny" style="margin-top:10px">trades.json lists buys only. Never enter a sale there: the app subtracts logged sales by itself.</div>'); }
 
 /* ═══ LAW #6 · 1 NOV DELTA HARVEST · math carried over unchanged (all USD; harvests are 1:1 spot → USDT, gross = net) ═══
    Rule A  V_target always = vault target of the CURRENT snapshot tier (never a higher, older tier)
@@ -1651,7 +2123,9 @@ function updateL1Alert(P){
   if(!st || (st.state!=='BEAR' && st.state!=='EMERGENCY')){ el.style.display='none'; return; }
   const R=st.R;
   el.style.display='flex'; el.className='l1-alert'+(st.state==='EMERGENCY'?' emerg':'');
-  setTxt('l1-alert-t', st.state==='EMERGENCY'
+  setTxt('l1-alert-t', bufferEmpty(wdCompute())
+    ? '<b>Buffer empty · use outside cash.</b> USDT and Year-3 are both at $0, and Core is at or below '+usd2(R.floorUsd)+'. No crypto is sold.'
+    : st.state==='EMERGENCY'
     ? '<b>External cash top-up required.</b> Your USDT shield is almost empty. Salary continues at '+fmtR(R.throttled)+'/mo; no crypto is sold at the bottom.'
     : '<b>Level 1 runway warning.</b> Your USDT shield is running low. Salary is trimmed to '+fmtR(R.throttled)+'/mo and no crypto is sold.');
 }
@@ -1734,14 +2208,15 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
 
   // pre-filled ledger line (gross = net: the USDT added equals H). Logging it raises the high watermark to P_after.
   if(plan.H>0.005){
-    if(logWrap) logWrap.style.display='block'; if(vWrap) vWrap.style.display='block';
-    LASTH={date:ry+'-11-01',type:'harvest',usdt:q8(plan.H),sell_btc_usd:q8(plan.sellBtc),sell_bnb_usd:q8(plan.sellBnb),p_after_usd:q8(plan.Pa)};
-    setTxt('vx-log',wdEsc(`{ "date": "${ry}-11-01", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)}${plan.caseKey==='1A'?', "note": "Level 1 maintenance harvest"':''} }`));
+    const canLog=new Date().getMonth()===10&&!harvestLogged(new Date().getFullYear());                                   // a harvest belongs to November; other days are a preview
+    if(logWrap) logWrap.style.display='block'; if(vWrap) vWrap.style.display='block'; const lb=$('ex-log-btn'),ln=$('ex-log-note'); if(lb) lb.style.display=canLog?'':'none'; if(ln) ln.textContent=canLog?'':'Preview at today’s prices. Logging opens on 1 Nov.';
+    LASTH={btc:plan.sellBtc,bnb:plan.sellBnb,pAfter:plan.Pa};
+    setTxt('vx-log',wdEsc(`{ "date": "${canLog?isoToday():ry+'-11-01'}", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)}, "btcSoldUnits": ${fmtUnits(btcQty,8)}, "bnbSoldUnits": ${fmtUnits(bnbQty,8)}, "btcPrice": ${bP}, "bnbPrice": ${nP}${plan.caseKey==='1A'?', "note": "Level 1 maintenance harvest"':''} }`));
     setTxt('vx-log-note',`High watermark becomes max(${usd2(wm||0)}, ${usd2(plan.Pa)}) = ${usd2(Math.max(wm||0,plan.Pa))}`);
   } else { if(logWrap) logWrap.style.display='none'; if(vWrap) vWrap.style.display='none'; LASTH=null; }
 }
 function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
-  const now=new Date(); let ry=now.getFullYear(); if(now.getMonth()>=10) ry++;
+  const now=new Date(); let ry=now.getFullYear(); if(now.getMonth()===11||(now.getMonth()===10&&(now.getDate()>14||harvestLogged(ry)))) ry++;   // 1–14 Nov is still THIS year's harvest until it is logged
   setTxt('refill-date',`Nov 1, ${ry}`);
   const card=$('refill-status-card'); if(!card) return;
   if(!coreFunded){
@@ -1749,7 +2224,7 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
     setTxt('refill-level','System locked'); setCol('refill-level','var(--muted)');
     setTxt('refill-sub','Waiting for the BTC + BNB core engine to be fully deployed.');
     setTxt('refill-swp','—'); setTxt('refill-shield','—');
-    exLocked(); return;
+    exLocked(); y3Set('lv-box',''); return;
   }
   const B=btcV, Nv=bnbV, P=B+Nv;
   const liveT=MASTER_TIERS[getTierInfo(P).level-1];                  // Rule A: the snapshot tier drives V_target
@@ -1767,7 +2242,9 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
   if(l1&&l1.state==='BEAR'){ pay.text=`${fmtR(R.throttled)}/mo · trimmed −20% from ${fmtR(R.payout)}`; paySh=`${fmtR(R.throttled)}/mo`; }
   if(l1&&l1.state==='EMERGENCY'){ pay.text=`${fmtR(R.throttled)}/mo (−20%) · outside top-up required`; paySh=`${fmtR(R.throttled)}/mo`; }
   let title,sub,color;
-  if(liveT.level>actT.level){ title=`Upgrade due → Level ${liveT.level}`; sub=`Today's snapshot (${fI(totalI)}) is in the Level ${liveT.level} range. Salary becomes ${liveT.pay}/month on 1 Nov.`; color='var(--green)'; }
+  if(bufferEmpty(d)){ title='Buffer empty · use outside cash'; color='var(--red)'; sub=`USDT and Year-3 are both at $0, and Core is at or below ${usd2(R.floorUsd)}. No crypto is sold.`; }
+  else if(d&&levelDone(d.lv,now.getFullYear())&&ry===now.getFullYear()){ title=`Level ${actT.level} confirmed`; sub=`Salary ${actT.pay}/month until the next 1 Nov.`; color='var(--green)'; }
+  else if(liveT.level>actT.level){ title=`Upgrade due → Level ${liveT.level}`; sub=`Today's snapshot (${fI(totalI)}) is in the Level ${liveT.level} range. Salary becomes ${liveT.pay}/month on 1 Nov.`; color='var(--green)'; }
   else if(liveT.level<actT.level){
     title=`Tier downgrade · Level ${actT.level} → Level ${liveT.level}`; color='var(--amber)';
     sub=`Snapshot ${fI(totalI)} is below Level ${actT.level}, so nothing is harvested. `+(pay.kept?`Keep paying ${actT.pay}/month from the USDT shield (${rwFmt(pay.runway)} months of runway, 24+ needed).`
@@ -1782,12 +2259,62 @@ function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
   setTxt('refill-level',title); setCol('refill-level',color);
   setTxt('refill-sub',sub);
   setTxt('refill-swp',paySh); setTxt('refill-shield',fI(vTarget*P2P));
-  const plan= d ? harvestPlan(liveT,liveT.level,activeLvl,vTarget,B,Nv,d.balance,wm) : null;
-  exRender(liveT,pay,plan,P2P,wm,actT,ry);
+  const plan= d ? harvestPlan(liveT,liveT.level,harvestPrevLevel(d.lv,activeLvl),vTarget,B,Nv,d.balance,wm) : null;
+  exRender(liveT,pay,plan,P2P,wm,actT,ry); renderLevel(d);
 }
-function exLogHarvest(){ if(!LASTH) return toast('Nothing to log'); const e=Object.assign({},LASTH);
-  if(wdEvents().some(x=>x&&x.type==='harvest'&&x.date===e.date)) return toast('This harvest is already logged');
-  const g=pushLocal([e]); toast('Harvest logged',g); y3SchedulePush(); }
+function harvestLogged(y){ return coreSells().some(x=>!x.reversed&&x.type==='harvest'&&String(x.date).slice(0,4)===String(y)); }   // one harvest a year
+function exLogHarvest(){ if(!LASTH) return toast('Nothing to log'); const n=new Date(); if(n.getMonth()!==10) return toast('Logging opens on 1 Nov');
+  if(harvestLogged(n.getFullYear())) return toast('This harvest is already logged');
+  CS={kind:'harvest',btc:q8(LASTH.btc),bnb:q8(LASTH.bnb),pAfter:LASTH.pAfter,title:'1 Nov harvest',sub:'Enter the prices you really got. Units come off your core holding automatically.',cta:'Confirm harvest'}; csRender(); }
+
+/* ═══ 1 NOV LEVEL · one tap writes the snapshot as an event, so nobody edits active_level by hand.
+   Active level = the newest level_snapshot that is not reversed. With none, the file's own active_level / snapshot_level apply.
+   It never moves the high watermark: only a logged harvest does. The figure stored here is a record. ═══ */
+function levelRows(evs){ evs=evs||[]; const rev=new Set(evs.filter(e=>e&&e.type==='level_snapshot_reversed'&&e.ref).map(e=>e.ref)),L=x=>Math.min(Math.max(parseInt(x,10)||1,1),MASTER_TIERS.length);
+  return evs.map((e,i)=>({e,i})).filter(x=>x.e&&x.e.type==='level_snapshot'&&num(x.e.active_level,0)>0).map(({e,i})=>({id:e.id||null,i,date:e.date,year:parseInt(e.year,10)||parseInt(e.date,10)||0,at:num(e.at,0),active:L(e.active_level),snap:L(e.snapshot_level||e.active_level),
+    prevA:L(e.prev_active_level),prevS:L(e.prev_snapshot_level||e.prev_active_level),core:num(e.core_usd,0),wm:num(e.high_watermark_usd,0),reversed:!!(e.id&&rev.has(e.id))})).sort((a,b)=>a.year-b.year||a.at-b.at||a.i-b.i); }
+function levelState(doc,evs){ const rows=levelRows(evs),live=rows.filter(r=>!r.reversed),last=live[live.length-1]||null,cl=x=>Math.min(Math.max(x,1),MASTER_TIERS.length);
+  if(last) return {active:last.active,snap:last.snap,last,rows};
+  if(rows.length) return {active:rows[0].prevA,snap:rows[0].prevS,last:null,rows};                                                                   // everything reversed → back to where it started
+  const a=cl(parseInt(doc&&doc.active_level,10)||1); return {active:a,snap:cl(parseInt(doc&&doc.snapshot_level,10)||a),last:null,rows}; }
+// keeps the readable fields in withdrawals.json in step with the events on every sync
+function levelWrite(doc){ const s=levelState(doc,doc.events); if(!s.rows.length) return; doc.active_level=s.active; doc.snapshot_level=s.snap;
+  if(s.last) doc.last_snapshot={year:s.last.year,date:s.last.date,active_level:s.last.active,snapshot_level:s.last.snap,core_usd:s.last.core,high_watermark_usd:s.last.wm}; else delete doc.last_snapshot; }
+const levelDone=(L,y)=>!!(L&&L.last&&L.last.year===y);
+function levelOpen(L){ const n=new Date(); return n.getMonth()>=10&&l1Live()&&!levelDone(L,n.getFullYear()); }                                        // 1 Nov – 31 Dec, once a year, after withdrawals start
+// Rule B compares with the level held BEFORE this year's snapshot, so confirming a drop first can never unlock a harvest
+function harvestPrevLevel(L,active){ const n=new Date(),y=n.getFullYear(); return n.getMonth()===10&&levelDone(L,y)&&!harvestLogged(y)?Math.max(active,L.last.prevA):active; }
+function levelPlan(){ const d=wdCompute(); if(!d||d.Pnow===null||!levelOpen(d.lv)) return null; const n=new Date(),y=n.getFullYear();
+  const hv=coreSells().find(x=>!x.reversed&&x.type==='harvest'&&x.pAfter>0&&String(x.date).slice(0,4)===String(y)),P=hv?hv.pAfter+hv.btcUsd+hv.bnbUsd:d.Pnow;      // a harvest logged first must not lower its own snapshot
+  const live=MASTER_TIERS[getTierInfo(P).level-1],act=MASTER_TIERS[d.level-1],pay=payoutDecision(live,act,d.balance,d.p2p); return {d,y,P,afterHarvest:!!hv,live,act,pay,to:pay.tier}; }
+function renderLevel(d){ const L=d&&d.lv,n=new Date(),y=n.getFullYear(); let h='';
+  if(d&&d.Pnow!==null&&levelOpen(L)) h='<button class="btn primary" id="lv-btn" onclick="lvOpen()">Confirm 1 Nov level</button>';
+  else if(d&&levelDone(L,y)) h='<div class="tiny" style="margin-top:14px;text-align:center">Level '+L.last.active+' confirmed on '+wdDate(L.last.date)+'</div>';
+  else if(d) h='<div class="tiny" style="margin-top:14px;text-align:center">You confirm your level here from 1 Nov.</div>';
+  y3Set('lv-box',h); }
+let LVP=null;
+function lvOpen(){ const p=levelPlan(); if(!p) return toast('Level confirmation opens on 1 Nov'); LVP=p; const d=p.d,same=p.to.level===p.act.level,ch=(a,b)=>a===b?b:a+' → '+b,U=t=>{ const u=gsUTarget(t.level,d.p2p); return usd2(u!==null?u:t.level===1?d.shieldUsd:t.vaultUsd); };
+  const row=(l,v,c)=>'<div class="row"><span class="sl">'+l+'</span><span class="sv'+(c?' '+c:'')+'">'+v+'</span></div>',from=MASTER_TIERS[d.snapLevel-1];
+  const note=p.pay.kept?'Core is in the Level '+p.live.level+' range, but your shield covers '+rwFmt(p.pay.runway)+' months of '+p.act.pay+'. That is 24 or more, so the Level '+p.act.level+' salary stays.'
+    :p.pay.dropped?'Your shield covers only '+rwFmt(p.pay.runway)+' months of '+p.act.pay+'. That is under 24, so the salary moves down to Level '+p.live.level+'.':'';
+  $('w6-sheet').innerHTML='<div class="sh-t">Confirm 1 Nov '+p.y+' level</div><div class="sh-s">'+(same?'Your level stays the same for the next year.':p.to.level>p.act.level?'Your level goes up for the next year.':'Your level goes down for the next year.')+'</div>'
+    +'<div class="sum">'+row('Level','<b>'+ch('L'+p.act.level,'L'+p.to.level)+'</b>',p.to.level>p.act.level?'c-g':p.to.level<p.act.level?'c-a':'')+row('Full monthly salary',ch(p.act.pay,p.to.pay))+row('Shield target',ch(U(from),U(p.live)))
+    +row(p.afterHarvest?'Core before the harvest':'Core now',usd2(p.P))+row('High watermark',usd2(d.watermark))+'</div>'+(note?'<div class="sub" style="margin-top:12px">'+note+'</div>':'')
+    +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="lvConfirm()">Confirm level</button></div><button class="btn ghost" onclick="w6Close()">Cancel</button>'; $('w6-modal').classList.add('on'); }
+function lvConfirm(){ const p=LVP; if(!p) return; const d=wdCompute(); if(!d||!levelOpen(d.lv)){ w6Close(); return toast('This year’s level is already confirmed'); }
+  const ev={date:isoToday(),type:'level_snapshot',year:p.y,active_level:p.to.level,snapshot_level:p.live.level,prev_active_level:d.level,prev_snapshot_level:d.snapLevel,core_usd:q2(p.P),btc_price:q8(bP),bnb_price:q8(nP),shield_usd:q2(p.d.balance),high_watermark_usd:q2(d.watermark),at:Date.now()};
+  if(p.pay.runway!==null) ev.runway_months=q2(p.pay.runway); const g=pushLocal([ev]); w6Close(); toast('Level '+p.to.level+' confirmed · '+p.to.pay+'/month',g); y3SchedulePush(); }
+
+/* guarded Vault reverse: newest year only; every entry of that year goes together (two devices may both have confirmed) */
+function lvReverse(){ const d=wdCompute(),L=d&&d.lv; if(!L||!L.last) return; const y=L.last.year,ids=L.rows.filter(r=>!r.reversed&&r.year===y).map(r=>r.id).filter(Boolean),b=levelState(WD,wdEvents().concat(ids.map(ref=>({type:'level_snapshot_reversed',ref})))),again=new Date().getFullYear()===y&&new Date().getMonth()>=10;
+  $('w6-sheet').innerHTML='<div class="sh-t">Reverse the '+y+' level</div><div class="sh-s">Confirmed on '+wdDate(L.last.date)+'</div><div class="sum"><div class="row"><span class="sl">Level</span><span class="sv">L'+L.active+' → L'+b.active+'</span></div><div class="row"><span class="sl">Full monthly salary</span><span class="sv">'+MASTER_TIERS[L.active-1].pay+' → '+MASTER_TIERS[b.active-1].pay+'</span></div>'
+    +'<div class="tiny" style="margin-top:10px">Salaries and harvests already logged stay as they are. '+(again?'You can confirm the level again until 31 Dec.':'You can confirm a new level only from the next 1 Nov.')+'</div></div><button class="btn primary" onclick="lvReverseGo('+y+')">Reverse this level</button><button class="btn ghost" onclick="w6Close()">Cancel</button>'; $('w6-modal').classList.add('on'); }
+function lvReverseGo(y){ const d=wdCompute(),L=d&&d.lv; if(!L||!L.last||L.last.year!==y) return w6Close(); const at=Date.now(),g=pushLocal(L.rows.filter(r=>!r.reversed&&r.year===y&&r.id).map(r=>({date:isoToday(),type:'level_snapshot_reversed',ref:r.id,at}))); w6Close(); renderVault(); toast('Level reversed · back to Level '+wdCompute().level,g); y3SchedulePush(); }
+function renderLevelVault(d){ const L=d.lv,r=L.rows.slice().reverse(); y3Set('vault-level','<div class="kvt"><span>Active level<br><span class="tiny">sets the salary</span></span><span>L'+d.level+' · '+d.tier.pay+'</span></div><div class="kvt"><span>Snapshot level<br><span class="tiny">sets the shield target</span></span><span>L'+d.snapLevel+' · '+usd2(d.targetUsdt)+'</span></div>'
+  +(r.length?r.map(x=>'<div class="trg"><div><div class="k">'+x.year+' · Level '+x.active+'</div><div class="s">'+(x.reversed?'<span class="c-a">reversed</span> · ':'')+wdDate(x.date)+' · core '+usd2(x.core)+' · watermark '+usd2(x.wm)+'</div></div>'+(L.last&&x.id===L.last.id?'<button class="btn xs ghost" onclick="lvReverse()">Reverse</button>':'<span></span>')+'</div>').join(''):'<div class="sub" style="margin-top:8px">No 1 Nov level confirmed yet.</div>')); }
+
+/* ═══ BUFFER EMPTY · USDT and Year-3 both at $0 while Core ≤ $75,000 → outside cash only. No core sale is ever offered here. ═══ */
+function bufferEmpty(d){ if(!d||d.Pnow===null||!l1Live()||d.balance>0.005||d.Pnow>l1Rules().floorUsd) return false; const A=d.gs?d.gs.A:{}; return !Object.keys(A).some(id=>A[id].units>0); }   // units, not value: a missing price never counts as empty
 
 /* ═══ RENDER HELPERS ═══ */
 let LASTD=null,LASTREM=null; const LASTSIG={};
@@ -1806,14 +2333,14 @@ function realRunway(d){ const st=d.gs,vals=st?y3Vals(st):{},gold=vals.XAUT?vals.
 function renderWithdrawals(){
   if(!$('w6-top')) return;
   const d=(WD&&CFG)?wdCompute():null;
-  if(!d){ y3Set('w6-top',''); y3Set('w6-usdt','<span class="eyebrow">USDT Shield</span><div class="sub" style="margin-top:10px">'+(WD_STATE==='err'?'Could not load withdrawals.json.':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder'].forEach(i=>y3Set(i,'')); return; }
+  if(!d){ y3Set('w6-top',''); y3Set('w6-usdt','<span class="eyebrow">USDT Shield</span><div class="sub" style="margin-top:10px">'+(WD_STATE==='err'?'Could not load withdrawals.json.':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder','rt-w','rt-r'].forEach(i=>y3Set(i,'')); return; }
   LASTD=d; const fx=d.p2p;
   // 1 · start date
   const started=d.daysToStart!==null&&d.daysToStart<=0;
   y3Set('w6-top','<div class="startbar"><span class="t">Salary starts <b>'+(d.startIso?wdDate(d.startIso):'—')+'</b></span><span class="countdown'+(started?' on':'')+'">'+(d.daysToStart===null?'—':started?'Active now':d.daysToStart===1?'1 day to go':d.daysToStart+' days to go')+'</span></div>');
   // 2 · USDT shield
   const bal=d.balance,tgt=d.targetUsdt,rem=Math.max(tgt-bal,0),pc=tgt>0?Math.max(0,Math.min(100,bal/tgt*100)):0;
-  const chip=d.status.cls==='ok'?'<span class="chip ok"><i></i>Fully funded</span>':d.status.cls==='mid'?'<span class="chip warn">'+pc.toFixed(1)+'% filled</span>':'<span class="chip bad">'+wdEsc(d.status.text)+'</span>';
+  const chip=d.status.cls==='ok'?'<span class="chip ok"><i></i>Fully funded</span>':d.status.cls==='mid'?'<span class="chip warn">'+pc.toFixed(1)+'% filled</span>':'<span class="chip bad">'+(bufferEmpty(d)?'Buffer empty':wdEsc(d.status.text))+'</span>';
   y3Set('w6-usdt','<div class="h-row"><span class="eyebrow">USDT Shield</span>'+chip+'</div>'
     +'<div class="hero">'+usd2(bal)+'</div>'
     +'<div class="sub" style="margin-top:6px">of <b>'+usd2(tgt)+'</b> target · '+inr2(bal*fx)+' / '+inr2(tgt*fx)+'</div>'
@@ -1843,13 +2370,13 @@ function renderWithdrawals(){
     :'<div class="sub">No salary withdrawn yet. Months appear here from '+(d.startIso?wdDate(d.startIso):'the start date')+'.</div>');
   // 6 · tier ladder
   y3Set('w6-ladder',MASTER_TIERS.map(t=>'<div class="tier'+(t.level===d.level?' on':'')+'"><div class="tier-b">L'+t.level+'</div><div class="tier-m"><div class="tier-n">'+t.name+(t.level===d.level?'<span class="chip ok">Active</span>':'')+'</div><div class="tier-r">'+t.range+'</div></div><div class="tier-p">'+inr2(t.payMax)+'<small>per month</small></div></div>').join(''));
-  renderY3(d);
+  renderRescue(d); renderY3(d);
 }
 
 /* ═══ WITHDRAW SALARY · amount + P2P rate · live preview · editable waterfall ═══ */
 let W6={};
 function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:inAmt(LASTD.activeSwp),rate:N(LASTD.p2p).toFixed(2),rows:null,keyAmt:null,order:null}; w6Render(); $('w6-modal').classList.add('on'); }
-function w6Close(){ $('w6-modal').classList.remove('on'); }
+function w6Close(){ CS=null; LVP=null; $('w6-modal').classList.remove('on'); }
 function w6Vals(){ const a=Number(($('w6-amt')||{}).value),r=Number(($('w6-rate')||{}).value); if(!(r>0)||!(a>0)) return {usd:0,inr:0,rate:r>0?r:0}; return W6.unit==='INR'?{usd:a/r,inr:a,rate:r}:{usd:a,inr:a*r,rate:r}; }
 // USDT pays first. While USDT > 0, only assets in profit may be sold (Never Sell in Loss).
 // At $0 USDT: profit first (TQQQon first, then highest % gain) → Gold → least-down 1× ETFs (SOXXon, AIQon) → remaining AI. The order is editable.
@@ -1867,9 +2394,10 @@ function w6FromSum(){ const k=w6Vals(),c=LASTD; if(!c) return; const usdt=Math.m
   let got=0; (W6.rows||[]).forEach(r=>{ const s=N(r.sell); got+=s; setTxt('w6u-'+r.id,s>0&&r.px>0?'Units to sell: '+fmtUnits(Math.min(s/r.px,(c.gs&&c.gs.A[r.id]?c.gs.A[r.id].units:0)),6)+' '+r.id:''); });
   const out=Math.max(0,sf-got); setHTML('w6-fs',got>sf+0.01?'<span class="c-r">That is more than the salary needs.</span>':(out>0.005?'Outside cash covers <b>'+usd2(out)+'</b>':'Fully covered')); }
 function w6Calc(){ const k=w6Vals(); W6.amt=($('w6-amt')||{}).value; W6.rate=($('w6-rate')||{}).value;
-  setHTML('w6-sum',k.usd>0?'<div class="row"><span class="sl">You receive</span><span class="sv xl">'+inr2(k.inr)+'</span></div><div class="row"><span class="sl">USDT used</span><span class="sv">'+usd2(k.usd)+'</span></div>':'<div class="sl">Enter an amount and a rate</div>');
+  setHTML('w6-sum',k.usd>0?'<div class="row"><span class="sl">You receive</span><span class="sv xl">'+inr2(k.inr)+'</span></div><div class="row"><span class="sl">'+(bufferEmpty(LASTD)?'From outside cash':'USDT used')+'</span><span class="sv">'+usd2(k.usd)+'</span></div>':'<div class="sl">Enter an amount and a rate</div>');
   let from=''; if(k.usd>0&&LASTD){ const usdt=Math.max(LASTD.balance,0);
     if(k.usd<=usdt+1e-9) from='<div class="sub" style="margin-top:12px">Paid from your USDT shield · '+usd2(usdt-k.usd)+' left after</div>';
+    else if(bufferEmpty(LASTD)){ W6.rows=[]; from='<div class="sub" style="margin-top:12px"><b class="c-a">Buffer empty · use outside cash</b><br>Core is at or below '+usd2(l1Rules().floorUsd)+', so nothing is sold. This only logs the salary you paid yourself.</div>'; }
     else { const pl=w6Plan(usdt,k.usd,LASTD.gs?y3Vals(LASTD.gs):{},W6.order); if(!W6.rows||W6.keyAmt!==k.usd){ W6.rows=pl.rows.map(r=>Object.assign({},r)); W6.keyAmt=k.usd; W6.order=pl.list; } from=w6FromHTML(pl); } }
   setHTML('w6-from',from); w6FromSum(); }
 function w6Row(id,v){ const r=(W6.rows||[]).find(x=>x.id===id); if(r) r.sell=Math.max(0,N(Number(v))); w6FromSum(); }
@@ -1889,7 +2417,7 @@ function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return toast('Enter an am
       const ps=applyPartialSell(a.units,a.cost,N(r.sell),px); if(!ps.ok) continue; got+=ps.proceedsUsd;
       sells.push({date,type:'y3_sell',asset:r.id,usd:q8(ps.proceedsUsd),units:q8(ps.unitsSold),price_usd:q8(px),fee_usd:0,cost_basis_sold_usd:q8(ps.costBasisSold),realized_usd:q8(ps.realizedProfitUsd),dest:'salary'}); }
     if(got>sf+0.01) return toast('That is more than the salary needs.');
-    if(got>0.005) ev0.from_y3_usd=q8(got); const out=sf-got; if(out>0.005) ev0.from_outside_usd=q8(out); }      // whatever Year-3 does not pay comes from outside cash
+    const out=sf-got,exact=got>0.005&&Math.abs(out)<=0.01; if(got>0.005) ev0.from_y3_usd=q8(exact?sf:got); if(!exact&&out>0.005) ev0.from_outside_usd=q8(out); }      // whatever Year-3 does not pay comes from outside cash
   const g=pushLocal([ev0].concat(sells)); w6Close(); toast('Withdrawal saved · '+inr2(k.inr),g); y3SchedulePush(); }
 
 /* ═══ + ADD USDT · outside contribution (raises the cap) vs internal transfer (does not) ═══ */
@@ -2067,7 +2595,7 @@ function renderVault(){ if(!$('vault-math')) return; const d=(WD&&CFG)?wdCompute
     h+='<div class="vx"><b>Profit-booking triggers</b>\nSingle asset (that token only):\n  ≥ +100% → sell max(0, originalCashIn − cashBack), capped at live value (supersedes +75%)\n    originalCashIn = fills + top-ups (a top-up with Reset restarts it at the open cost)\n    cashBack = net proceeds of this asset’s +75% / 2x / manual sales (basket and salary sales not counted)\n    cost basis falls pro rata, avgBuy unchanged; nothing left to recover → marks House Money, sells $0\n    executed → House Money: no single trigger on that asset ever again\n  ≥ +75% and &lt; +100% → sell 0.40 × (liveValue − costBasis)\n    once per asset: executed → +75% stays off, only 2x can fire\nBasket (5 AI assets, XAUT excluded) — the only waterfall:\n  basket % = openValue ÷ openCost − 1 (profit already booked is not counted)\n  ≥ +50% → skim 0.50 × basket profit · once, then waits for basket 2x\n  ≥ +100% → take the open basket cost back · once, final forever\n  order: TQQQon gains first, then green assets by % desc\n  each asset capped at its own gain → red assets never sold\nPriority: single 2x → basket 2x → basket +50% → single +75%\nDismiss until +10% (not executed): re-alerts 10 points higher, or at the next level\nNew top-up on a House Money / +75%-done asset asks "Reset triggers for this asset?" (default No)\nAn executed trigger can be reversed only here in the Vault (Re-arm / Reverse): it writes y3_trigger_reversed; the sale stays in the ledger\nGold (XAUT): never auto-booked · manual sale from its card → USDT shield\nSpike guard blocks a trigger while its price is on hold.\n\n<b>Partial sell · canonical cost basis</b>\nunitsSold = min(units, sellUsd ÷ execPrice)\nfractionSold = unitsSold ÷ units\ncostBasisSold = costBasis × fractionSold\nrealized = proceeds − fees − costBasisSold\nnew units / costBasis = old − sold (≥ 0) · avgBuy = costBasis ÷ units (unchanged ±1e-8)</div>';
     h+='<div class="vx"><b>Salary waterfall when USDT runs short</b>\nWhile liquidUsdt &gt; 0: Never Sell in Loss (profitable assets only, rest from outside cash)\nAt $0: profitable TQQQon → other gains by % desc → Gold → least-down 1× ETFs (SOXXon, AIQon) → remaining AI\nCurrent order: '+y3Order(y3Vals(st)).map(v=>v.id).join(' → ')+'\nThe salary is never auto-paused; the order is editable in the Withdraw sheet.</div>'; }
   h+='<div class="vx"><b>Tier ladder · entry withdrawal rate</b>'+MASTER_TIERS.map(t=>'\nL'+t.level+' '+t.name+': from '+fmtK(t.minUsd||L1_DEFAULT.principalUsd)+' · '+inr2(t.payMax)+'/mo · '+entryRate(t).toFixed(2)+'%').join('')+'\nWithdrawals start '+wdDate(d.startIso)+' · P2P '+fx.toFixed(2)+'</div>';
-  y3Set('vault-math',h);
+  y3Set('vault-math',h); renderLevelVault(d); renderRescueVault(d);
   if(!st){ y3Set('vault-trig','<div class="sub">Year-3 is off.</div>'); y3Set('vault-real',''); y3Set('vault-pos',''); return; }
   const cfg=st.cfg,vals=y3Vals(st),all=y3Triggers(vals,cfg),ai=aiAgg(vals),now=Date.now();
   const keys=[]; cfg.assets.forEach(a=>{ keys.push({key:'single:'+a.id+':75',pct:vals[a.id].pct,arm:cfg.ai.singleAssetTriggerPct}); keys.push({key:'single:'+a.id+':100',pct:vals[a.id].pct,arm:cfg.ai.doubleTargetPct}); });
