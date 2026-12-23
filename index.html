@@ -559,6 +559,10 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
     <div class="tile" style="padding:16px"><div class="tile-l">Unrealized P&amp;L</div><div class="tile-v" id="s-pnl">—</div><div class="tile-s" id="s-pnl-p">—</div></div>
     <div class="tile" style="padding:16px"><div class="tile-l">BNB projected multiple</div><div class="tile-v c-b" id="s-bnb-m">—</div><div class="tile-s">vs live BNB price</div></div>
   </div>
+  <div class="card">
+    <span class="eyebrow">Shield refill at this value</span>
+    <div class="sub" id="s-refill" style="margin-top:10px">—</div>
+  </div>
 </section>
 
 <!-- ═══ STRATEGY ═══ -->
@@ -580,7 +584,9 @@ input[type=range].slider::-moz-range-thumb{width:16px;height:16px;border-radius:
     <span class="eyebrow">How the USDT shield refills</span>
     <div style="margin-top:8px">
       <div class="law"><div class="law-n">1</div><div class="law-t"><b>1 Nov Harvest.</b> Once a year. Sells core profit only at or above the high watermark, up to 15% of core. Your level and salary change only here: tap Confirm 1 Nov level on the 1st Nov Refill tab.</div></div>
-      <div class="law"><div class="law-n">2</div><div class="law-t"><b>Rescue Top-Up.</b> Checked 1–14 Feb, May and Aug. If the shield falls under 12 months of salary while Core stays above $75,000 and your level holds, it sells just enough for 18 months. It ignores the watermark, shares the same 15% yearly cap and never counts toward the $74K cap.</div></div>
+      <div class="law"><div class="law-n">2</div><div class="law-t"><b>Rescue Top-Up.</b> Checked on the 1st–14th of every month except November. If the shield falls under 12 months of salary while Core stays above $75,000 and your level holds, it refills toward 36 months of salary. It ignores the watermark, shares the same 15% yearly cap and never counts toward the $74K cap.</div></div>
+      <div class="law"><div class="law-n">3</div><div class="law-t"><b>If USDT runs out mid-month.</b> Year-3 pays the rest of that salary in the same step: profit first, then Gold, then the other assets. Outside cash comes last.</div></div>
+      <div class="law"><div class="law-n">4</div><div class="law-t"><b>Tax: 0%.</b> The plan takes no tax out of a harvest, a rescue or your salary.</div></div>
     </div>
   </div>
   <div class="card">
@@ -638,22 +644,25 @@ V_target / U_target always use the FULL untrimmed tier salary.</div>
 <b>Confirm 1 Nov level</b> · open 1 Nov – 31 Dec, once a year. Uses Core before that year's harvest. Saves the active level (salary) and snapshot level (shield target). It records the high watermark but never moves it: only a logged harvest does.</div>
     <div class="vx"><b>Level 1 runway protection</b> (every 1 Nov while P &lt; $135K / ₹1.35Cr)
 • <b>Case 1A · sideways:</b> P &gt; $75,000 and buffer U &lt; $4,500 (18 months) → Maintenance Harvest <b>H = min(6,650 − U, P − 64,350, 10%·P)</b>. The $64,350 principal is never touched.
-• <b>Case 1B · deep bear:</b> P ≤ $75,000 and U &lt; $4,500 → H = 0, <b>LEVEL 1 RUNWAY WARNING</b>, SWP throttled −20% (₹25,000 → ₹20,000). U &lt; $1,200 (6 months) → <b>EXTERNAL CASHFLOW TOP-UP REQUIRED</b>. The salary is never auto-paused: it keeps paying at −20% from USDT, then the Year-3 waterfall, then outside cash.
+• <b>Case 1B · deep bear:</b> P ≤ $75,000 and U &lt; $4,500 → H = 0, <b>LEVEL 1 RUNWAY WARNING</b>, SWP throttled −20% (₹25,000 → ₹20,000). U &lt; $1,200 (6 months) → <b>EXTERNAL CASHFLOW TOP-UP REQUIRED</b>. The salary is never auto-paused: it keeps paying at −20% from USDT, then the Year-3 waterfall (same withdrawal), then outside cash.
 • <b>Buffer empty:</b> USDT = $0 and Year-3 = $0 while P ≤ $75,000 → outside cash only. No core sale is offered.
 • <b>One −20% only:</b> isTrimmed = autoLowBufferTrim OR manualCrisisTrim → activeSwp = base × 0.80. Never stacked (−36% is impossible): ₹20,000/mo floor on Level 1.
 • Harvests are 1:1 spot → USDT: Gross Harvest = Net USDT added (no tax deduction).</div>
-    <div class="vx"><b>Rescue Top-Up</b> (checked 1–14 Feb, May, Aug · never on 1 Nov)
+    <div class="vx"><b>Rescue Top-Up</b> (checked 1st–14th of every month except November)
 Fires only when ALL three pass:
   1. liquidUsdt &lt; 12 × full monthly salary
   2. Core &gt; $75,000
   3. live level ≥ active level
-sell = min(18 months − liquidUsdt, Core − coreOutOfPocketUsd, 15%·Core − sold in the last 365 days)
+sell = min(36 months − liquidUsdt, Core − coreOutOfPocketUsd, 15%·Core − sold in the last 365 days)
+36 months = 36 × full monthly salary ÷ P2P, at every level. At ₹100: L1 $9,000 · L2 $18,000 · L3 $36,000 · L4 $72,000 · L5 $180,000
 Skipped when sell is under 1 month of salary.
 Split: L1–L2 → 40% BTC / 60% BNB  |  L3–L5 → BNB first until 70/30, then BTC
 • The high watermark applies to 1 Nov only. A rescue ignores it and never raises it.
 • The 15% yearly cap counts the 1 Nov harvest and rescues together.
 • Proceeds go to the USDT shield and never count toward the $74K cap.
-• Salary and level still change ONLY on 1 Nov. The full $6,650 refill at Level 1 stays with 1 Nov.
+• Salary and level still change ONLY on 1 Nov. The 1 Nov targets stay the same: L1 $6,650, L2–L5 30 months.
+• Each month is separate: confirm it or dismiss it. November belongs to the 1 Nov harvest.
+• Tax is 0%: gross sale − exchange fees = USDT added.
 <b>Holdings after a sale</b>
 held units = trades.json buys − logged harvests and rescues · open cost falls pro rata · avg buy unchanged
 trades.json is buys only, so coreOutOfPocketUsd and the $74K cap never move on a sale.</div>
@@ -986,6 +995,7 @@ function updateSim(price){
   setTxt('s-total',usd2(total)); setCol('s-total',col(pnl)); setTxt('s-total-i',fI(totalI));
   setTxt('s-swp',simTier.swpShort+'<small style="color:var(--muted);font-weight:500"> /mo</small>'); setCol('s-swp',simTier.level>1?'var(--green)':'var(--text)');
   setTxt('s-swp-sub',simTier.name);
+  setTxt('s-refill',(total>RESCUE_CONFIG.coreFloorUsd?'A Rescue Top-Up refills toward <b>'+usd2(RESCUE_CONFIG.refillMonths*MASTER_TIERS[simTier.level-1].payMax/fx)+'</b> ('+RESCUE_CONFIG.refillMonths+' months of salary). It is checked every month except November, when the 1 Nov harvest runs.':'Core is at or below '+usd2(RESCUE_CONFIG.coreFloorUsd)+' here, so no Rescue Top-Up runs and nothing is sold.')+' Tax is 0% in every figure.');
   setTxt('s-pnl',sgn(pnl,usd2)); setCol('s-pnl',col(pnl)); setTxt('s-pnl-p',pct1(pct));
   setTxt('s-bnb-m',bnbMult.toFixed(2)+'×');
   document.querySelectorAll('.preset').forEach(b=>b.classList.toggle('active',Number(b.dataset.p)===price));
@@ -1186,7 +1196,7 @@ function wdCompute(){
     const k=String(e.date).slice(0,7); const mo=months[k]||(months[k]={inr:0,usdt:0}); mo.inr+=inr; mo.usdt+=e.usdt;
   });
   const gs=y3State();
-  const balance=+(open+fills-out+(gs?gs.usdtDelta:0)).toFixed(6);      // only REAL cash moves (profit skims in / USDT-funded top-ups out) touch USDT
+  const rawBal=+(open+fills-out+(gs?gs.usdtDelta:0)).toFixed(6),balance=Math.abs(rawBal)<=0.005?0:rawBal;      // only REAL cash moves (profit skims in / USDT-funded top-ups out) touch USDT; rounding dust ends at exactly 0, never −0.00
   const now=new Date(), nk=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
   const keys=Object.keys(months).sort(); const series=[];
   if(keys.length){ let [y,m]=keys[0].split('-').map(Number); const cy=now.getFullYear(), cm=now.getMonth()+1;
@@ -1636,11 +1646,11 @@ function y3Fill(){ const id=$('y3f-asset').value,rs=Y3RST&&!!y3RstHTML(id,'y3f-r
 
 const RESCUE_CONFIG = Object.freeze({
   startDateIso: '2027-01-01',
-  checkMonths: [1, 4, 7],        // 0-indexed: Feb (1), May (4), Aug (7). Nov (10) = normal harvest.
-  windowDays: 14,                // Active 1st–14th of Feb, May, Aug
+  checkMonths: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11],  // 0-indexed: every month except Nov (10) = normal harvest.
+  windowDays: 14,                // Active 1st–14th of each check month
   triggerMonths: 12,             // Fires strictly when liquidUsdt < 12 months of full salary
-  refillMonths: 18,              // Refills to 18 months (prevents quarterly micro-sell loop)
-  l1RefillToFullShield: false,   // Set true if you want L1 rescues to fill to fixed $6,650 instead of 18 mo
+  refillMonths: 36,              // Refills to 36 months at every level (L1–L5)
+  l1RefillToFullShield: false,   // Set true if you want L1 rescues to fill to fixed $6,650 instead of 36 mo
   l1FullShieldUsd: 6650,
   coreFloorUsd: 75000,           // Hard bear-market kill switch: Core must be > $75,000
   annualCoreCapPct: 0.15,        // Shared rolling 365-day 15% cap (1 Nov harvest + Rescues)
@@ -1650,7 +1660,7 @@ const RESCUE_CONFIG = Object.freeze({
 });
 
 /**
- * Returns the active quarter key (e.g. "2027-02") if `now` is inside a Rescue check window.
+ * Returns the active month key (e.g. "2028-10") if `now` is inside a Rescue check window.
  */
 function getRescueWindowKey(now = new Date()) {
   const start = new Date(`${RESCUE_CONFIG.startDateIso}T00:00:00Z`);
@@ -1789,7 +1799,7 @@ function evaluateRescueTopUp({
 
   let blockReason = null;
   if (!forceCheck && !inWindow) blockReason = 'outside_check_window';
-  else if (!forceCheck && alreadyHandled) blockReason = 'already_handled_this_quarter';
+  else if (!forceCheck && alreadyHandled) blockReason = 'already_handled_this_month';
   else if (!cond1_shieldLow) blockReason = 'shield_above_12m';
   else if (!cond2_coreAboveFloor) blockReason = 'core_at_or_below_75k';
   else if (!cond3_levelIntact) blockReason = 'live_level_below_active';
@@ -1920,7 +1930,7 @@ function reverseRescueTopUp(state, eventId) {
   };
 }
 
-// ── BUILT-IN VERIFICATION SUITE (6 BULL + BEAR EDGE CASES) ──
+// ── BUILT-IN VERIFICATION SUITE (8 BULL + BEAR EDGE CASES) ──
 function runRescueSelfTests() {
   const febDate = new Date('2028-02-01T10:00:00Z');
   const results = [];
@@ -1939,20 +1949,20 @@ function runRescueSelfTests() {
   });
   results.push(['2. L2->L1 Crash ($90k Core) blocked', !t2.eligible && t2.sellUsd === 0 && t2.blockReason === 'live_level_below_active']);
 
-  // 3. L2 Sideways Below Watermark ($140k Core, Shield $5,500) -> Refills to 18m ($9,000) = $3,500 (40/60)
+  // 3. L2 Sideways Below Watermark ($140k Core, Shield $5,500) -> Refills to 36m ($18,000) = $12,500 (40/60)
   const t3 = evaluateRescueTopUp({
     now: febDate, activeLevel: 2, liveLevel: 2, fullMonthlySwpInr: 50000, p2pRate: 100,
     liquidUsdt: 5500, btcUsd: 56000, bnbUsd: 84000, coreOutOfPocketUsd: 64482
   });
-  results.push(['3. L2 Sideways ($140k) sells $3,500 (40/60)', t3.eligible && t3.sellUsd === 3500 && t3.btcSellUsd === 1400 && t3.bnbSellUsd === 2100]);
+  results.push(['3. L2 Sideways ($140k) sells $12,500 (40/60)', t3.eligible && t3.metrics.refillTargetUsd === 18000 && t3.sellUsd === 12500 && t3.btcSellUsd === 5000 && t3.bnbSellUsd === 7500]);
 
-  // 4. L3 Asymmetric Flip Crossover ($250k Core: $170k BTC / $80k BNB, Shield $10k -> $18k = $8k sell)
-  // Post-core = $242k -> 30% BNB = $72.6k -> Sell $7,400 BNB + $600 BTC
+  // 4. L3 Asymmetric Flip Crossover ($250k Core: $170k BTC / $80k BNB, Shield $10k -> $36k = $26k sell)
+  // Post-core = $224k -> 30% BNB = $67.2k -> Sell $12,800 BNB + $13,200 BTC
   const t4 = evaluateRescueTopUp({
     now: febDate, activeLevel: 3, liveLevel: 3, fullMonthlySwpInr: 100000, p2pRate: 100,
     liquidUsdt: 10000, btcUsd: 170000, bnbUsd: 80000, coreOutOfPocketUsd: 64482
   });
-  results.push(['4. L3 Asymmetric locks exact 70/30', t4.eligible && t4.sellUsd === 8000 && t4.bnbSellUsd === 7400 && t4.btcSellUsd === 600]);
+  results.push(['4. L3 Asymmetric locks exact 70/30', t4.eligible && t4.metrics.refillTargetUsd === 36000 && t4.sellUsd === 26000 && t4.bnbSellUsd === 12800 && t4.btcSellUsd === 13200]);
 
   // 5. Rolling 12m 15% Cap ($100k Core -> $15k max; $13.5k already sold on 1 Nov -> capped at $1,500)
   const t5 = evaluateRescueTopUp({
@@ -1962,12 +1972,26 @@ function runRescueSelfTests() {
   });
   results.push(['5. Shared rolling 15% cap binds at $1,500', t5.eligible && t5.sellUsd === 1500]);
 
-  // 6. L1 Profit Rescue ($80k Core, Shield $2,500 -> 18m target $4,500 = $2,000 sell)
+  // 6. L1 Profit Rescue ($80k Core, Shield $2,500 -> 36m target $9,000 = $6,500 sell)
   const t6 = evaluateRescueTopUp({
     now: febDate, activeLevel: 1, liveLevel: 1, fullMonthlySwpInr: 25000, p2pRate: 100,
     liquidUsdt: 2500, btcUsd: 32000, bnbUsd: 48000, coreOutOfPocketUsd: 64482
   });
-  results.push(['6. L1 Profit Rescue sells $2,000 ($800/$1,200)', t6.eligible && t6.sellUsd === 2000 && t6.btcSellUsd === 800 && t6.bnbSellUsd === 1200]);
+  results.push(['6. L1 Profit Rescue sells $6,500 ($2,600/$3,900)', t6.eligible && t6.metrics.refillTargetUsd === 9000 && t6.sellUsd === 6500 && t6.btcSellUsd === 2600 && t6.bnbSellUsd === 3900]);
+
+  // 7. Schedule: 1 Oct 2028 is a check day, 1 Nov 2028 belongs to the normal harvest
+  const l1Case = { activeLevel: 1, liveLevel: 1, fullMonthlySwpInr: 25000, p2pRate: 100,
+    liquidUsdt: 2500, btcUsd: 32000, bnbUsd: 48000, coreOutOfPocketUsd: 64482 };
+  const t7a = evaluateRescueTopUp({ now: new Date(2028, 9, 1, 10), ...l1Case });
+  const t7b = evaluateRescueTopUp({ now: new Date(2028, 10, 1, 10), ...l1Case });
+  results.push(['7. Schedule: 1 Oct open, 1 Nov blocked', t7a.eligible && t7a.windowKey === '2028-10' && !t7b.eligible && t7b.btcSellUsd === 0 && t7b.bnbSellUsd === 0 && t7b.blockReason === 'outside_check_window']);
+
+  // 8. Partial-month handoff: USDT $181.00, salary $215.63, every Year-3 asset in loss ($2,190 left) -> rest from Gold, $0 outside
+  const y3 = (id, val, cost) => ({ id, val, cost, pnl: val - cost, pct: (val / cost - 1) * 100, px: 1, priced: true, funded: true });
+  const t8 = w6Plan(181, 215.63, { TQQQon: y3('TQQQon', 88, 300), NVDAon: y3('NVDAon', 197, 300), ANTon: y3('ANTon', 148, 226),
+    AIQon: y3('AIQon', 149, 227), SOXXon: y3('SOXXon', 297, 453), XAUT: y3('XAUT', 1311, 1508) }, null, {});
+  const t8sold = t8.rows.filter(r => r.sell > 0);
+  results.push(['8. Handoff: $181.00 USDT + $34.63 XAUT, $0 outside', t8.usdtPart === 181 && t8sold.length === 1 && t8sold[0].id === 'XAUT' && t8sold[0].sell === 34.63 && t8.uncovered < 0.005]);
 
   return results;
 }
@@ -2006,13 +2030,13 @@ function renderRescue(d){ const r=d?rtEval(d,false):null,h=r&&r.eligible?'<butto
 /* one sheet for both core sales: exact USD split, editable real fill prices, fees → net USDT */
 let CS=null;
 function rtOpen(){ const d=wdCompute(),r=d?rtEval(d,false):null; if(!r||!r.eligible) return toast('No rescue is due right now');
-  CS={kind:'rescue',windowKey:r.windowKey,btc:r.btcSellUsd,bnb:r.bnbSellUsd,months:r.metrics,title:'Rescue Top-Up',sub:'Your shield is under 12 months of salary while Core is healthy. Sell this once to bring it back up to 18 months.',cta:'Confirm Rescue Log'}; csRender(); }
+  CS={kind:'rescue',windowKey:r.windowKey,btc:r.btcSellUsd,bnb:r.bnbSellUsd,months:r.metrics,title:'Rescue Top-Up',sub:'Your shield is under 12 months of salary while Core is healthy. Sell this once to lift it toward '+RESCUE_CONFIG.refillMonths+' months.',cta:'Confirm Rescue Log'}; csRender(); }
 function csRender(){ if(!CS) return; const row=(k,usd,px,u)=>usd>0.005?'<div class="sell-row"><div class="row" style="align-items:center"><span style="font-size:16px;font-weight:600">Sell '+u+'</span><span class="mid">'+usd2(usd)+'</span></div>'
     +'<div class="field"><label class="label" for="cs-p-'+k+'">Actual fill price ($)</label><input class="in" id="cs-p-'+k+'" type="number" step="any" inputmode="decimal" value="'+inPx(px)+'" oninput="csSum()"/></div><div class="helper" id="cs-u-'+k+'"></div></div>':'';
   $('w6-sheet').innerHTML='<div class="sh-t">'+wdEsc(CS.title)+'</div><div class="sh-s">'+wdEsc(CS.sub)+'</div>'+row('btc',CS.btc,bP,'BTC')+row('bnb',CS.bnb,nP,'BNB')
     +'<div class="field"><label class="label" for="cs-fee">Fees ($)</label><input class="in" id="cs-fee" type="number" step="any" inputmode="decimal" value="0.00" oninput="csSum()"/></div><div class="sum" id="cs-sum"></div>'
     +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="csConfirm()">'+wdEsc(CS.cta)+'</button></div>'
-    +(CS.kind==='rescue'?'<button class="btn ghost" onclick="rtDismiss()">Dismiss This Quarter</button>':'')+'<button class="btn ghost" onclick="w6Close()">Close</button>';
+    +(CS.kind==='rescue'?'<button class="btn ghost" onclick="rtDismiss()">Dismiss This Month</button>':'')+'<button class="btn ghost" onclick="w6Close()">Close</button>';
   $('w6-modal').classList.add('on'); csSum(); }
 function csCalc(){ const h=heldCore(),v=(id,f)=>{ const e=$(id); return e?N(Number(e.value)):f; },bp=v('cs-p-btc',N(bP)),np=v('cs-p-bnb',N(nP)),fee=Math.max(0,v('cs-fee',0)),gross=q8(CS.btc+CS.bnb);
   const bu=CS.btc>0.005&&bp>0?Math.min(h.btc.qty,CS.btc/bp):0,nu=CS.bnb>0.005&&np>0?Math.min(h.bnb.qty,CS.bnb/np):0;
@@ -2023,14 +2047,14 @@ function csSum(){ if(!CS) return; const k=csCalc(),d=LASTD,cap=capInfo(),tc=N(CF
 function csConfirm(){ if(!CS) return; const d=wdCompute(),k=csCalc(),c=CS; if(!d) return;
   if(!k.ok) return toast('Enter the actual fill price'); if(!(k.gross>0)) return toast('Nothing to log'); if(k.fee>=k.gross) return toast('Fees are larger than the sale');
   let ev;
-  if(c.kind==='rescue'){ if(coreSells().some(x=>!x.reversed&&x.type==='rescue_topup'&&x.windowKey===c.windowKey)) return toast('This quarter is already logged');
+  if(c.kind==='rescue'){ if(coreSells().some(x=>!x.reversed&&x.type==='rescue_topup'&&x.windowKey===c.windowKey)) return toast('This month is already logged');
     const st=applyRescueTopUp(rtState(d),{windowKey:c.windowKey,dateIso:isoToday(),btcSellUsd:c.btc,bnbSellUsd:c.bnb,btcPrice:k.bp,bnbPrice:k.np,feesUsd:k.fee}); ev=st.coreSellEvents[0]; }
   else { if(harvestLogged(isoToday().slice(0,4))) return toast('This harvest is already logged');
     const bc=k.h.btc.qty>0?k.h.btc.cost*k.bu/k.h.btc.qty:0,nc=k.h.bnb.qty>0?k.h.bnb.cost*k.nu/k.h.bnb.qty:0;
     ev={date:isoToday(),type:'harvest',usdt:q8(k.net),sell_btc_usd:q8(c.btc),sell_bnb_usd:q8(c.bnb),p_after_usd:q8(c.pAfter),btcSoldUnits:k.bu,bnbSoldUnits:k.nu,btcPrice:k.bp,bnbPrice:k.np,btcCostSold:bc,bnbCostSold:nc,grossProceedsUsd:q8(c.btc+c.bnb),feesUsd:q8(k.fee)}; }
   CS=null; const g=pushLocal([ev]); w6Close(); toast((c.kind==='rescue'?'Rescue logged':'Harvest logged')+' · +'+usd2(k.net)+' USDT',g); y3SchedulePush(); }
-function rtDismiss(){ if(!CS||CS.kind!=='rescue') return w6Close(); const key=CS.windowKey; CS=null; const g=pushLocal([{date:isoToday(),type:'rescue_dismissed',windowKey:key,at:Date.now()}]); w6Close(); toast('Rescue hidden for this quarter',g); y3SchedulePush(); }
-function rtUndismiss(key){ const g=pushLocal([{date:isoToday(),type:'rescue_undismissed',windowKey:key,at:Date.now()}]); renderVault(); toast('Rescue check is back on for this quarter',g); y3SchedulePush(); }
+function rtDismiss(){ if(!CS||CS.kind!=='rescue') return w6Close(); const key=CS.windowKey; CS=null; const g=pushLocal([{date:isoToday(),type:'rescue_dismissed',windowKey:key,at:Date.now()}]); w6Close(); toast('Rescue hidden for this month',g); y3SchedulePush(); }
+function rtUndismiss(key){ const g=pushLocal([{date:isoToday(),type:'rescue_undismissed',windowKey:key,at:Date.now()}]); renderVault(); toast('Rescue check is back on for this month',g); y3SchedulePush(); }
 
 /* guarded Vault reverse (synced or not): writes core_sell_reversed, so every device restores units and removes the USDT */
 function csReverse(id){ const d=wdCompute(),x=coreSells().find(s=>s.id===id&&!s.reversed); if(!d||!x) return; const short=x.net-d.balance,blocked=short>0.005,nm=x.type==='harvest'?'1 Nov harvest':'Rescue Top-Up';
@@ -2047,7 +2071,7 @@ let RTTEST=null;
 function renderRescueVault(d){ if(!$('vault-rescue')) return; const r=rtEval(d,true),live=rtEval(d,false); if(!r){ y3Set('vault-rescue','<div class="sub">Waiting for live BTC and BNB prices.</div>'); return; }
   if(!RTTEST) RTTEST=runRescueSelfTests(); const okN=RTTEST.filter(t=>t[1]).length,w=rtNextCheck(),h=heldCore(),P=h.btc.qty*bP+h.bnb.qty*nP,c=r.conditions,m=r.metrics,C=RESCUE_CONFIG,dis=rtDismissed();
   const pf=b=>b?'<span class="c-g">pass</span>':'<span class="c-m">fail</span>',kv=(l,s,v)=>'<div class="kvt"><span>'+l+(s?'<br><span class="tiny">'+s+'</span>':'')+'</span><span>'+v+'</span></div>';
-  const why={outside_check_window:'Waiting for the next check',already_handled_this_quarter:'Done for this quarter',shield_above_12m:'Shield is above 12 months',core_at_or_below_75k:'Blocked: Core at or below $75,000',live_level_below_active:'Blocked: live level is below active',rolling_15pct_cap_exhausted:'Blocked: 15% yearly cap used',below_min_1m_trade:'Too small to trade'};
+  const why={outside_check_window:'Waiting for the next check',already_handled_this_month:'Done for this month',shield_above_12m:'Shield is above 12 months',core_at_or_below_75k:'Blocked: Core at or below $75,000',live_level_below_active:'Blocked: live level is below active',rolling_15pct_cap_exhausted:'Blocked: 15% yearly cap used',below_min_1m_trade:'Too small to trade'};
   const now=live.eligible?'<span class="c-g">Ready · '+usd2(live.sellUsd)+'</span>':why[r.blockReason&&live.blockReason==='outside_check_window'?r.blockReason:live.blockReason]||why[live.blockReason]||'—';
   y3Set('vault-rescue',kv('Status','',now)+kv('Next check',w&&w.open?'open now':'',rtWin(w)+(w&&dis[w.key]?'<br><button class="btn xs ghost" onclick="rtUndismiss(\''+w.key+'\')">Undo dismiss</button>':''))
     +kv('Shield under '+C.triggerMonths+' months',usd2(d.balance)+' vs '+usd2(m.triggerUsd),pf(c.cond1_shieldLow))
@@ -2286,7 +2310,7 @@ function levelOpen(L){ const n=new Date(); return n.getMonth()>=10&&l1Live()&&!l
 // Rule B compares with the level held BEFORE this year's snapshot, so confirming a drop first can never unlock a harvest
 function harvestPrevLevel(L,active){ const n=new Date(),y=n.getFullYear(); return n.getMonth()===10&&levelDone(L,y)&&!harvestLogged(y)?Math.max(active,L.last.prevA):active; }
 function levelPlan(){ const d=wdCompute(); if(!d||d.Pnow===null||!levelOpen(d.lv)) return null; const n=new Date(),y=n.getFullYear();
-  const hv=coreSells().find(x=>!x.reversed&&x.type==='harvest'&&x.pAfter>0&&String(x.date).slice(0,4)===String(y)),P=hv?hv.pAfter+hv.btcUsd+hv.bnbUsd:d.Pnow;      // a harvest logged first must not lower its own snapshot
+  const hv=coreSells().find(x=>!x.reversed&&x.type==='harvest'&&x.pAfter>0&&String(x.date).slice(0,4)===String(y)),rs=coreSells().filter(x=>!x.reversed&&x.type==='rescue_topup'&&String(x.date)>=y+'-11-01').reduce((s,x)=>s+x.btcUsd+x.bnbUsd,0),P=hv?hv.pAfter+hv.btcUsd+hv.bnbUsd:d.Pnow+rs;      // a harvest, or a December rescue, logged first must not lower the snapshot
   const live=MASTER_TIERS[getTierInfo(P).level-1],act=MASTER_TIERS[d.level-1],pay=payoutDecision(live,act,d.balance,d.p2p); return {d,y,P,afterHarvest:!!hv,live,act,pay,to:pay.tier}; }
 function renderLevel(d){ const L=d&&d.lv,n=new Date(),y=n.getFullYear(); let h='';
   if(d&&d.Pnow!==null&&levelOpen(L)) h='<button class="btn primary" id="lv-btn" onclick="lvOpen()">Confirm 1 Nov level</button>';
@@ -2379,25 +2403,28 @@ let W6={};
 function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:inAmt(LASTD.activeSwp),rate:N(LASTD.p2p).toFixed(2),rows:null,keyAmt:null,order:null}; w6Render(); $('w6-modal').classList.add('on'); }
 function w6Close(){ CS=null; LVP=null; $('w6-modal').classList.remove('on'); }
 function w6Vals(){ const a=Number(($('w6-amt')||{}).value),r=Number(($('w6-rate')||{}).value); if(!(r>0)||!(a>0)) return {usd:0,inr:0,rate:r>0?r:0}; return W6.unit==='INR'?{usd:a/r,inr:a,rate:r}:{usd:a,inr:a*r,rate:r}; }
-// USDT pays first. While USDT > 0, only assets in profit may be sold (Never Sell in Loss).
-// At $0 USDT: profit first (TQQQon first, then highest % gain) → Gold → least-down 1× ETFs (SOXXon, AIQon) → remaining AI. The order is editable.
-function w6Plan(usdt,needUsd,vals,order){ const u=Math.max(usdt,0),sf=Math.max(0,needUsd-u); if(sf<=0.005) return {usdtPart:needUsd,sf:0,rows:[],uncovered:0,list:[]};
-  let list=y3Order(vals).filter(v=>v.priced&&!(PX.held&&PX.held[v.id])&&(u>0.005?v.pnl>0:true));
+// USDT pays first. If this withdrawal empties it, Year-3 pays the rest in the same step; outside cash only covers what is left when both are at $0.
+// Order: profit first (TQQQon first, then highest % gain) → Gold → SOXXon / AIQon → NVDAon / ANTon (least down first) → TQQQon. The order is editable.
+const w6Short=(usdt,needUsd)=>{ const s=needUsd-Math.max(usdt,0); return s<0.005?0:s; };                                                    // under half a cent is rounding, not a shortfall
+function w6Plan(usdt,needUsd,vals,order,held){ const u=Math.max(usdt,0),sf=w6Short(u,needUsd),H=held||PX.held||{}; if(!sf) return {usdtPart:Math.min(u,needUsd),sf:0,rows:[],uncovered:0,list:[]};
+  let list=y3Order(vals).filter(v=>v.priced&&!H[v.id]);
   if(order){ const pos=id=>{ const i=order.indexOf(id); return i<0?999:i; }; list=list.slice().sort((a,b)=>pos(a.id)-pos(b.id)); }
   const rows=[]; let left=sf; list.forEach(v=>{ const t=Math.max(0,Math.min(left,v.val)); rows.push({id:v.id,sell:q2(t),px:v.px,pnl:v.pnl,pct:v.pct}); left-=t; });
   return {usdtPart:u,sf,rows,uncovered:Math.max(0,left),list:list.map(v=>v.id)}; }
-function w6FromHTML(pl){ const rows=(W6.rows||[]);
+function w6FromHTML(pl){ const rows=(W6.rows||[]),paying=rows.filter(r=>N(r.sell)>0).length;      // assets that pay nothing stay folded so the sheet is short; open the fold to reorder or edit
   return '<div class="sh-h">Paid from</div><div class="kvt"><span>USDT shield</span><span>'+usd2(pl.usdtPart)+'</span></div>'
-   +rows.map((r,i)=>'<div class="sell-row" style="padding-top:12px"><div class="row" style="align-items:center"><span style="font-weight:600">'+(i+1)+'. '+r.id+' <span class="pl '+plCls(r.pnl)+'" style="height:24px;font-size:12px;margin-left:4px">'+pct1(r.pct)+'</span></span>'+(i>0?'<button class="btn xs ghost" onclick="w6Up(\''+r.id+'\')">Move up</button>':'')+'</div><div class="field" style="margin-top:8px"><input class="in" type="number" step="any" inputmode="decimal" value="'+inUsd(r.sell)+'" placeholder="0.00" oninput="w6Row(\''+r.id+'\',this.value)" aria-label="Sell '+r.id+' (USD)"/><div class="helper" id="w6u-'+r.id+'"></div></div></div>').join('')
-   +(rows.length?'':'<div class="sub" style="margin-top:8px">'+(pl.usdtPart>0.005?'No Year-3 asset is in profit, so nothing is sold while USDT remains.':'No priced Year-3 asset is available.')+'</div>')
+   +rows.map((r,i)=>(i===paying?'<details class="dr"><summary>Other Year-3 assets</summary>':'')+'<div class="sell-row" style="padding-top:12px"><div class="row" style="align-items:center"><span style="font-weight:600">'+(i+1)+'. '+r.id+' <span class="pl '+plCls(r.pnl)+'" style="height:24px;font-size:12px;margin-left:4px">'+pct1(r.pct)+'</span></span>'+(i>0?'<button class="btn xs ghost" onclick="w6Up(\''+r.id+'\')">Move up</button>':'')+'</div><div class="field" style="margin-top:8px"><input class="in" type="number" step="any" inputmode="decimal" value="'+inUsd(r.sell)+'" placeholder="0.00" oninput="w6Row(\''+r.id+'\',this.value)" aria-label="Sell '+r.id+' (USD)"/><div class="helper" id="w6u-'+r.id+'"></div></div></div>').join('')+(paying<rows.length?'</details>':'')
+   +(rows.length?'':'<div class="sub" style="margin-top:8px">'+'No priced Year-3 asset is available.'+'</div>')
    +'<div class="sub" id="w6-fs" style="margin-top:10px"></div><button class="btn sm ghost" onclick="w6Outside()">Use outside cash instead</button>'; }
-function w6FromSum(){ const k=w6Vals(),c=LASTD; if(!c) return; const usdt=Math.max(c.balance,0),sf=Math.max(0,k.usd-usdt);
+function w6FromSum(){ const k=w6Vals(),c=LASTD; if(!c) return; const usdt=Math.max(c.balance,0),sf=w6Short(usdt,k.usd);
   let got=0; (W6.rows||[]).forEach(r=>{ const s=N(r.sell); got+=s; setTxt('w6u-'+r.id,s>0&&r.px>0?'Units to sell: '+fmtUnits(Math.min(s/r.px,(c.gs&&c.gs.A[r.id]?c.gs.A[r.id].units:0)),6)+' '+r.id:''); });
-  const out=Math.max(0,sf-got); setHTML('w6-fs',got>sf+0.01?'<span class="c-r">That is more than the salary needs.</span>':(out>0.005?'Outside cash covers <b>'+usd2(out)+'</b>':'Fully covered')); }
+  const out=Math.max(0,sf-got); setHTML('w6-fs',got>sf+0.01?'<span class="c-r">That is more than the salary needs.</span>':(out>0.005?'Outside cash covers <b>'+usd2(out)+'</b>':'Fully covered'));
+  const sp=[]; if(sf>0&&usdt>0.005) sp.push('USDT:&nbsp;'+usd2(usdt)); if(sf>0) (W6.rows||[]).forEach(r=>{ if(N(r.sell)>0.005) sp.push(r.id+':&nbsp;'+usd2(N(r.sell))); }); if(sf>0&&out>0.005) sp.push('Outside:&nbsp;'+usd2(out));
+  if(sf>0&&!bufferEmpty(c)) setHTML('w6-split',sp.join(' + ')||'—'); }
 function w6Calc(){ const k=w6Vals(); W6.amt=($('w6-amt')||{}).value; W6.rate=($('w6-rate')||{}).value;
-  setHTML('w6-sum',k.usd>0?'<div class="row"><span class="sl">You receive</span><span class="sv xl">'+inr2(k.inr)+'</span></div><div class="row"><span class="sl">'+(bufferEmpty(LASTD)?'From outside cash':'USDT used')+'</span><span class="sv">'+usd2(k.usd)+'</span></div>':'<div class="sl">Enter an amount and a rate</div>');
+  setHTML('w6-sum',k.usd>0?'<div class="row"><span class="sl">You receive</span><span class="sv xl">'+inr2(k.inr)+'</span></div><div class="row"><span class="sl">'+(bufferEmpty(LASTD)?'From outside cash':LASTD&&w6Short(LASTD.balance,k.usd)>0?'Split':'USDT used')+'</span><span class="sv" id="w6-split" style="text-align:right">'+usd2(k.usd)+'</span></div>':'<div class="sl">Enter an amount and a rate</div>');
   let from=''; if(k.usd>0&&LASTD){ const usdt=Math.max(LASTD.balance,0);
-    if(k.usd<=usdt+1e-9) from='<div class="sub" style="margin-top:12px">Paid from your USDT shield · '+usd2(usdt-k.usd)+' left after</div>';
+    if(!w6Short(usdt,k.usd)) from='<div class="sub" style="margin-top:12px">Paid from your USDT shield · '+usd2(Math.max(0,usdt-k.usd))+' left after</div>';
     else if(bufferEmpty(LASTD)){ W6.rows=[]; from='<div class="sub" style="margin-top:12px"><b class="c-a">Buffer empty · use outside cash</b><br>Core is at or below '+usd2(l1Rules().floorUsd)+', so nothing is sold. This only logs the salary you paid yourself.</div>'; }
     else { const pl=w6Plan(usdt,k.usd,LASTD.gs?y3Vals(LASTD.gs):{},W6.order); if(!W6.rows||W6.keyAmt!==k.usd){ W6.rows=pl.rows.map(r=>Object.assign({},r)); W6.keyAmt=k.usd; W6.order=pl.list; } from=w6FromHTML(pl); } }
   setHTML('w6-from',from); w6FromSum(); }
@@ -2405,15 +2432,15 @@ function w6Row(id,v){ const r=(W6.rows||[]).find(x=>x.id===id); if(r) r.sell=Mat
 function w6Up(id){ const o=(W6.order||[]).slice(),i=o.indexOf(id); if(i>0){ o.splice(i,1); o.splice(i-1,0,id); W6.order=o; W6.rows=null; W6.keyAmt=null; w6Calc(); } }
 function w6Outside(){ if(!LASTD) return; (W6.rows||[]).forEach(r=>r.sell=0); setHTML('w6-from',w6FromHTML({usdtPart:Math.max(LASTD.balance,0)})); w6FromSum(); }
 function w6Unit(u){ const k=w6Vals(); if(u===W6.unit) return; W6.unit=u; W6.amt=k.usd>0?(u==='INR'?inAmt(k.inr):inUsd(k.usd)):W6.amt; W6.keyAmt=null; w6Render(); }
-function w6Render(){ $('w6-sheet').innerHTML='<div class="sh-t">Withdraw salary</div><div class="sh-s">USDT shield pays first. If it runs short, Year-3 profit pays next; the salary never pauses.</div>'
+function w6Render(){ $('w6-sheet').innerHTML='<div class="sh-t">Withdraw salary</div><div class="sh-s">USDT shield pays first. If it runs short, Year-3 pays the rest in the same step. The salary never pauses.</div>'
   +'<div class="seg" style="margin-top:16px"><button class="'+(W6.unit==='INR'?'on':'')+'" onclick="w6Unit(\'INR\')">₹ INR</button><button class="'+(W6.unit==='USDT'?'on':'')+'" onclick="w6Unit(\'USDT\')">$ USDT</button></div>'
   +'<div class="grid2"><div class="field"><label class="label" for="w6-amt">Amount ('+(W6.unit==='INR'?'₹':'$')+')</label><input class="in" id="w6-amt" type="number" step="any" inputmode="decimal" value="'+wdEsc(W6.amt)+'" oninput="w6Calc()"/></div>'
   +'<div class="field"><label class="label" for="w6-rate">P2P rate (₹ / USDT)</label><input class="in" id="w6-rate" type="number" step="any" inputmode="decimal" value="'+wdEsc(W6.rate)+'" oninput="w6Calc()"/></div></div>'
   +'<div class="sum" id="w6-sum"></div><div id="w6-from"></div>'
   +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="w6Confirm()">Confirm withdrawal</button></div><button class="btn ghost" onclick="w6Close()">Cancel</button>'; w6Calc(); }
 function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return toast('Enter an amount and a rate'); if(!LASTD) return;
-  const d=LASTD,st=d.gs,vals=st?y3Vals(st):{},usdt=Math.max(d.balance,0),date=isoToday(),sf=Math.max(0,k.usd-usdt),ev0={date,type:'withdraw',usdt:q8(k.usd),inr:q2(k.inr),rate:q4(k.rate),note:'Salary'},sells=[];
-  if(sf>0.005){ let got=0;
+  const d=LASTD,st=d.gs,vals=st?y3Vals(st):{},usdt=Math.max(d.balance,0),date=isoToday(),sf=w6Short(usdt,k.usd),ev0={date,type:'withdraw',usdt:q8(sf>0?k.usd:Math.min(k.usd,usdt)),inr:q2(k.inr),rate:q4(k.rate),note:'Salary'},sells=[];
+  if(sf>0){ let got=0;
     for(const r of (W6.rows||[]).filter(r=>N(r.sell)>0)){ const a=st&&st.A[r.id],px=r.px||(vals[r.id]&&vals[r.id].px); if(!a||!(px>0)||!(a.units>0)) continue;
       const ps=applyPartialSell(a.units,a.cost,N(r.sell),px); if(!ps.ok) continue; got+=ps.proceedsUsd;
       sells.push({date,type:'y3_sell',asset:r.id,usd:q8(ps.proceedsUsd),units:q8(ps.unitsSold),price_usd:q8(px),fee_usd:0,cost_basis_sold_usd:q8(ps.costBasisSold),realized_usd:q8(ps.realizedProfitUsd),dest:'salary'}); }
@@ -2594,7 +2621,7 @@ function renderVault(){ if(!$('vault-math')) return; const d=(WD&&CFG)?wdCompute
       +(g.mode==='full'?'\nSMA'+g.smaN+' '+fmtPx(g.sma)+' · premium '+pct2(g.pct)+' ≤ +'+gc.maxSma200PremiumPct+'% → '+(g.ns?'<span class="ok">pass</span>':'<span class="bad">fail</span>')+'\nRSI14 (Wilder) '+(g.rsi===null?'—':g.rsi.toFixed(2))+' &lt; '+gc.maxRsi14+' → '+(g.nob?'<span class="ok">pass</span>':'<span class="bad">fail</span>')+'\nCandles: '+(PX.gateSrc||'—')+' · '+(PX.closes?PX.closes.length:0)+' daily closes':'\nSMA / RSI: waiting for 200 daily candles (price cap only)')
       +'\nInvestable: <b>'+(g.investable?'<span class="ok">yes</span>':'<span class="bad">no</span>')+'</b>\n\n<b>Profit routing</b>\nliquidUsdt &lt; shieldTarget → Liquid USDT Shield\nelse gate passes → Gold (XAUT), manual override to USDT allowed\nelse (gate fails / overheated) → Liquid USDT Shield\nManual gold sale → Liquid USDT Shield only\nNow: '+usd2(Math.max(d.balance,0))+' vs '+usd2(gsUTarget(d.snapLevel,fx)||0)+' → <b>'+(rt.def==='gold'?'Gold':'USDT')+'</b></div>';
     h+='<div class="vx"><b>Profit-booking triggers</b>\nSingle asset (that token only):\n  ≥ +100% → sell max(0, originalCashIn − cashBack), capped at live value (supersedes +75%)\n    originalCashIn = fills + top-ups (a top-up with Reset restarts it at the open cost)\n    cashBack = net proceeds of this asset’s +75% / 2x / manual sales (basket and salary sales not counted)\n    cost basis falls pro rata, avgBuy unchanged; nothing left to recover → marks House Money, sells $0\n    executed → House Money: no single trigger on that asset ever again\n  ≥ +75% and &lt; +100% → sell 0.40 × (liveValue − costBasis)\n    once per asset: executed → +75% stays off, only 2x can fire\nBasket (5 AI assets, XAUT excluded) — the only waterfall:\n  basket % = openValue ÷ openCost − 1 (profit already booked is not counted)\n  ≥ +50% → skim 0.50 × basket profit · once, then waits for basket 2x\n  ≥ +100% → take the open basket cost back · once, final forever\n  order: TQQQon gains first, then green assets by % desc\n  each asset capped at its own gain → red assets never sold\nPriority: single 2x → basket 2x → basket +50% → single +75%\nDismiss until +10% (not executed): re-alerts 10 points higher, or at the next level\nNew top-up on a House Money / +75%-done asset asks "Reset triggers for this asset?" (default No)\nAn executed trigger can be reversed only here in the Vault (Re-arm / Reverse): it writes y3_trigger_reversed; the sale stays in the ledger\nGold (XAUT): never auto-booked · manual sale from its card → USDT shield\nSpike guard blocks a trigger while its price is on hold.\n\n<b>Partial sell · canonical cost basis</b>\nunitsSold = min(units, sellUsd ÷ execPrice)\nfractionSold = unitsSold ÷ units\ncostBasisSold = costBasis × fractionSold\nrealized = proceeds − fees − costBasisSold\nnew units / costBasis = old − sold (≥ 0) · avgBuy = costBasis ÷ units (unchanged ±1e-8)</div>';
-    h+='<div class="vx"><b>Salary waterfall when USDT runs short</b>\nWhile liquidUsdt &gt; 0: Never Sell in Loss (profitable assets only, rest from outside cash)\nAt $0: profitable TQQQon → other gains by % desc → Gold → least-down 1× ETFs (SOXXon, AIQon) → remaining AI\nCurrent order: '+y3Order(y3Vals(st)).map(v=>v.id).join(' → ')+'\nThe salary is never auto-paused; the order is editable in the Withdraw sheet.</div>'; }
+    h+='<div class="vx"><b>Salary waterfall when USDT runs short</b>\nusdtUsed = min(liquidUsdt, salaryUsd) · shortfall = salaryUsd − usdtUsed (under $0.005 counts as 0)\nThe shortfall is paid from Year-3 in the same withdrawal:\n  A · profit first: TQQQon → other gains by % desc\n  B · then, because USDT is at $0: Gold → SOXXon / AIQon → NVDAon / ANTon (least down first) → TQQQon last\nOutside cash only when USDT and Year-3 are both used up. An asset whose price is on hold is skipped.\nWhile USDT covers the full salary, nothing in Year-3 is sold.\nCurrent order: '+y3Order(y3Vals(st)).map(v=>v.id).join(' → ')+'\nThe salary is never auto-paused; the order is editable in the Withdraw sheet.</div>'; }
   h+='<div class="vx"><b>Tier ladder · entry withdrawal rate</b>'+MASTER_TIERS.map(t=>'\nL'+t.level+' '+t.name+': from '+fmtK(t.minUsd||L1_DEFAULT.principalUsd)+' · '+inr2(t.payMax)+'/mo · '+entryRate(t).toFixed(2)+'%').join('')+'\nWithdrawals start '+wdDate(d.startIso)+' · P2P '+fx.toFixed(2)+'</div>';
   y3Set('vault-math',h); renderLevelVault(d); renderRescueVault(d);
   if(!st){ y3Set('vault-trig','<div class="sub">Year-3 is off.</div>'); y3Set('vault-real',''); y3Set('vault-pos',''); return; }
