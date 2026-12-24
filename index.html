@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
-<meta name="build" content="202612232319"/>
+<meta name="build" content="202612241728"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#000000"/>
 <script>
@@ -690,14 +690,15 @@ input[type=range].slider:focus-visible{outline:2px solid var(--blue);outline-off
     </div>
     <div class="vx" style="margin-bottom:6px"><b>Withdrawals &amp; harvests NEVER stop.</b> Tier upgrades and harvests begin at <b>Level 2 (₹1.35Cr / $135K)</b>. Only <b>Spot BTC selling is paused</b> from Level 3 (₹2.50Cr — the post-₹2.5 Crore flip): 100% of each harvest comes from BNB until the portfolio naturally flips from 40% BTC / 60% BNB to 70% BTC / 30% BNB — without ever swapping BNB for BTC. Every tier starts at a 4.36–4.80% annual withdrawal rate.</div>
     <div class="law"><div class="law-n">L1</div><div class="law-t"><b>Base Floor · ₹64.35L – ₹1.34Cr.</b> SWP ₹25,000 ($250/mo = 4.66% of base) · USDT shield $6,650 (26.6 months of salary). 0% sold — live off the initial buffer, protected by the runway rules below. Target 40/60.</div></div>
-    <div class="law"><div class="law-n">L2</div><div class="law-t"><b>Comfort · ₹1.35Cr – ₹2.49Cr.</b> SWP ₹50,000 (4.44% at entry) · USDT target ₹15.0L ($15,000 = 30 months). Harvest the Delta and maintain the 40/60 growth ratio.</div></div>
+    <div class="law"><div class="law-n">L2</div><div class="law-t"><b>Comfort · ₹1.35Cr – ₹2.49Cr.</b> SWP ₹50,000 (4.44% at entry) · USDT target ₹15.0L ($15,000 = 30 months). Harvest the Delta: every sale is 40% BTC, 60% BNB.</div></div>
     <div class="law"><div class="law-n">L3</div><div class="law-t"><b>Post-₹2.5Cr Flip Trigger · ₹2.50Cr – ₹5.49Cr.</b> SWP ₹1,00,000 (4.80% at entry) · USDT target ₹30.0L ($30,000 = 30 months). Target 70/30: BNB is drained first, so <b>zero BTC is sold</b> until 70/30 is reached.</div></div>
     <div class="law"><div class="law-n">L4</div><div class="law-t"><b>Executive · ₹5.50Cr – ₹13.49Cr.</b> SWP ₹2,00,000 (4.36% at entry) · USDT target ₹60.0L ($60,000 = 30 months). Maintain the 70/30 fortress.</div></div>
     <div class="law"><div class="law-n">L5</div><div class="law-t"><b>God Mode · ₹13.50Cr+.</b> SWP ₹5,00,000 (4.44% at entry) · USDT target ₹1.50Cr ($150,000 = 30 months). Maintain 70/30.</div></div>
     <div class="tiny" style="margin-top:4px">USDT target (V_target = U_target): Level 1 is the fixed $6,650 shield (26.6 months); Levels 2–5 hold 30 months × the tier's full untrimmed salary ÷ P2P. Tier thresholds stay in USD at ₹100; the live P2P rate only converts salary.</div>
     <div class="vx"><b>Every 1 Nov</b> (B = BTC, N = BNB, P = B + N, U = USDT buffer left)
 Δ = max(0, V_target − U)  ·  <b>H = min(Δ, 15% × P)</b>  ·  P_after = P − H
-Sell_BNB = min(H, max(0, N − <b>0.60</b>·P_after)) at Level 2  |  <b>0.30</b> at Levels 3–5
+Levels 1–2: Sell_BNB = <b>0.60</b>·H
+Levels 3–5: Sell_BNB = min(H, max(0, N − <b>0.30</b>·P_after))
 Sell_BTC = H − Sell_BNB
 If the cap triggers: harvest only 15% of P and carry the rest to next year's review.
 V_target / U_target always use the FULL untrimmed tier salary.</div>
@@ -2094,7 +2095,8 @@ function rtOpen(){ const d=wdCompute(),r=d?rtEval(d,false):null; if(!r||!r.eligi
 const coreSig=()=>coreSells().filter(x=>!x.reversed).map(x=>x.id+'|'+(x.raw.tx||'')).join();
 function csBase(){ CS.b=bP; CS.x=nP; CS.sig=coreSig(); CS.pxok=false; }                                                             // the prices and the sales this sheet was built on
 function csRender(){ if(!CS) return; const row=(k,usd,px,u)=>usd>0.005?'<div class="sell-row"><div class="row" style="align-items:center"><span style="font-size:16px;font-weight:600">Sell '+u+'</span><span class="mid">'+usd2(usd)+'</span></div>'
-    +'<div class="field"><label class="label" for="cs-p-'+k+'">Actual fill price ($)</label><input class="in" id="cs-p-'+k+'" type="number" step="any" inputmode="decimal" value="'+inPx(px)+'" oninput="csSum()"/></div><div class="helper" id="cs-u-'+k+'"></div></div>':'';
+    +'<div class="field"><label class="label" for="cs-p-'+k+'">Actual fill price ($)</label><input class="in" id="cs-p-'+k+'" type="number" step="any" inputmode="decimal" value="'+inPx(px)+'" oninput="csSum()"/></div><div class="helper" id="cs-u-'+k+'"></div></div>'
+    :'<div class="sell-row"><div class="row"><span class="sl">Sell '+u+'</span><span class="sv">$0.00 · none</span></div></div>';
   $('w6-sheet').innerHTML='<div class="sh-t">'+wdEsc(CS.title)+'</div><div class="sh-s">'+wdEsc(CS.sub)+'</div><div id="px-chk" class="tiny" style="margin-top:10px"></div>'+row('btc',CS.btc,bP,'BTC')+row('bnb',CS.bnb,nP,'BNB')
     +'<div class="field"><label class="label" for="cs-fee">Fees ($)</label><input class="in" id="cs-fee" type="number" step="any" inputmode="decimal" value="0.00" oninput="csSum()"/></div><div class="sum" id="cs-sum"></div>'
     +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="cfGo(this,\'cs\')">'+wdEsc(CS.cta)+'</button></div>'
@@ -2284,8 +2286,8 @@ function renderSyncVault(){ if(!$('vault-sync')) return; if(!SYTEST) SYTEST=runS
 /* ═══ LAW #6 · 1 NOV DELTA HARVEST · math carried over unchanged (all USD; harvests are 1:1 spot → USDT, gross = net) ═══
    Rule A  V_target always = vault target of the CURRENT snapshot tier (never a higher, older tier)
    Δ = max(0, V_target − U)     H = min(Δ, 15% × P)     P_after = P − H
-   Sell_BNB = min(H, max(0, N − bnbShare × P_after))     Sell_BTC = H − Sell_BNB
-   bnbShare = 0.60 at Levels 1–2 (40/60), 0.30 at Levels 3–5 (70/30) → Level-3 asymmetric flip: 100% from BNB until 70/30
+   Split = computeCoreAssetSplit(H, tier, B, N): the SAME function the Rescue Top-Up uses.
+   Levels 1–2: 40% of H from BTC, 60% from BNB.   Levels 3–5: Sell_BNB = min(H, max(0, N − 0.30 × P_after)), the rest from BTC → 100% from BNB until 70/30
    H = 0 when: P is below Level 2 (except Case 1A) · Rule B: snapshot tier LOWER than the previously active tier · P < high watermark
    Case 1A (Level 1 Maintenance Harvest):  H = min(6,650 − U, P − 64,350, 10%·P)
    High watermark = max(prior_cycle_high_usd, P_after of every logged harvest) */
@@ -2320,7 +2322,7 @@ function harvestPlan(T,liveLevel,activeLevel,vTarget,B,N,U,cycleHigh){
   const capHit=(caseKey===null) && !blocked && delta>capAmt+1e-9;
   const carry=capHit ? delta-capAmt : 0;
   const Pa=P-H;
-  const sellBnb=Math.min(H,Math.max(0,N-T.bnbShare*Pa));
+  const sellBnb=Math.min(H,computeCoreAssetSplit(H,T.level,B,N).bnbSellUsd);
   const sellBtc=H-sellBnb;
   return {P,B,N,U,vTarget,delta,capAmt,capPct,H,capHit,carry,blocked,blockedKey,caseKey,binding,l1state,Pa,bnbShare:T.bnbShare,sellBnb,sellBtc,
     hPct:P>0?H/P*100:0,
@@ -2424,7 +2426,7 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
     `Snapshot tier: Level ${T.level} · V_target uses the full untrimmed salary ${T.pay}/mo\n`+
     `P = B + N = ${usd2(plan.B)} + ${usd2(plan.N)} = ${usd2(plan.P)}\n`+head+`\n`+
     `P_after = P − H = ${usd2(plan.Pa)}\n`+
-    `Sell_BNB = min(H, max(0, N − 0.${sh}·P_after)) = ${usd2(plan.sellBnb)}\n`+
+    (T.level>=3?`Sell_BNB = min(H, max(0, N − 0.${sh}·P_after))`:`Sell_BNB = 0.${sh}·H`)+` = ${usd2(plan.sellBnb)}\n`+
     `Sell_BTC = H − Sell_BNB = ${usd2(plan.sellBtc)}`+
     (wm>0?`\nHigh watermark = ${usd2(wm)} · P ${plan.P>=wm?'≥':'<'} watermark`:''));
 
@@ -2545,7 +2547,7 @@ function bufferEmpty(d){ if(!d||d.Pnow===null||!l1Live()||d.balance>0.005||d.Pno
 const TDKEY='rwa_todo'; let TDK=null,TDSIG='',TDB=false,TDT=0; const TDSEEN={};
 const tdRow=(c,l,v,s)=>'<div class="td-r"><span class="fig-l"><i style="background:var(--'+c+')"></i><b>'+l+'</b></span><span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</span></div>',tdKv=(l,v)=>'<div class="row"><span class="sl">'+l+'</span><span class="sv">'+v+'</span></div>';
 function todoList(){ const d=(WD&&CFG)?wdCompute():null; if(!d||d.Pnow===null) return []; const n=new Date(),y=n.getFullYear(),mk=isoToday().slice(0,7),L=[],R=l1Rules(),core=usd2(d.Pnow),floor=usd2(R.floorUsd);
-  const day=(yy,m,dd)=>dd+' '+RT_M[m]+' '+yy,sells=(b,x)=>(b>0.005?tdRow('btc','Sell BTC',usd2(b),fmtUnits(b/bP,8)+' BTC'):'')+(x>0.005?tdRow('bnb','Sell BNB',usd2(x),fmtUnits(x/nP,8)+' BNB'):'');
+  const day=(yy,m,dd)=>dd+' '+RT_M[m]+' '+yy,sells=(b,x)=>(b>0.005?tdRow('btc','Sell BTC',usd2(b),fmtUnits(b/bP,8)+' BTC'):tdRow('btc','Sell BTC','$0.00','none'))+(x>0.005?tdRow('bnb','Sell BNB',usd2(x),fmtUnits(x/nP,8)+' BNB'):tdRow('bnb','Sell BNB','$0.00','none'));
   // 1 · the November refill, until it is logged
   const lvl=levelOpen(d.lv),sell=n.getMonth()===10&&!harvestLogged(y)&&!!LASTH&&LASTH.btc+LASTH.bnb>0.005;
   if(sell){ const H=LASTH.btc+LASTH.bnb; L.push({key:'nov_'+y,t:'November refill: sell now',s:'Sell this on your exchange for USDT. It refills your salary shield, once a year.',
