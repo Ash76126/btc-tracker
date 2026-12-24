@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
+<meta name="build" content="202612232319"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#000000"/>
 <script>
@@ -95,10 +96,16 @@ b,strong{font-weight:600}
 .tab:hover{color:var(--text)}
 .tab.active{color:var(--text);font-weight:600}
 .tab.active svg{stroke-width:2.25}
-body:has(#rt-w .rt-pill) .tab[data-tab="withdrawals"]::after,body:has(#rt-r .rt-pill) .tab[data-tab="refill"]::after,body:has(#lv-btn) .tab[data-tab="refill"]::after,body:has(#y3h .alert) .tab[data-tab="year3"]::after{content:'';position:absolute;top:9px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--amber-f);box-shadow:0 0 0 2px var(--bg-2)}   /* something to do on that tab */
+body:has(#rt-w .rt-pill) .tab[data-tab="withdrawals"]::after,body:has(#td-w .rt-pill) .tab[data-tab="withdrawals"]::after,body:has(#rt-r .rt-pill) .tab[data-tab="refill"]::after,body:has(#lv-btn) .tab[data-tab="refill"]::after,body:has(#ex-log-btn.due) .tab[data-tab="refill"]::after,body:has(#y3h .alert) .tab[data-tab="year3"]::after{content:'';position:absolute;top:9px;left:calc(50% + 10px);width:9px;height:9px;border-radius:50%;background:var(--amber-f);box-shadow:0 0 0 2px var(--bg-2)}   /* something to do on that tab */
 .tabs-more{display:none;position:absolute;right:12px;bottom:calc(100% + 10px);width:212px;padding:6px;border-radius:16px;background:var(--menu);border:1px solid var(--line-2);box-shadow:0 18px 44px rgba(var(--shade),.55)}
 .tabs-more .tab{flex-direction:row;justify-content:flex-start;gap:12px;width:100%;height:48px;padding:0 12px;border-radius:11px;font-size:16px;font-stretch:95%;color:var(--text-2)}
 .tabs-more .tab.active{background:rgba(var(--ink),.1);color:var(--text)}
+.tabs-more .act{border-top:1px solid var(--line-2);border-radius:0 0 11px 11px;margin-top:6px;height:54px;padding-top:5px}
+.act b{margin-left:auto;color:var(--text);font-stretch:90%}
+.fx{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px}
+.fx .btn{margin:0;padding:0;font-size:24px}
+.fx .in{text-align:center;font-size:24px;font-weight:600;-moz-appearance:textfield;appearance:textfield}
+.fx .in::-webkit-inner-spin-button,.fx .in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .tabs-shade{display:none;position:fixed;inset:0;z-index:55;background:rgba(var(--shade),.6)}
 .nav-open .tabs-more,.nav-open .tabs-shade{display:block}
 .nav-open .tabs-more{animation:menu .16s ease-out}
@@ -250,6 +257,12 @@ body:has(#rt-w .rt-pill) .tab[data-tab="withdrawals"]::after,body:has(#rt-r .rt-
 .alert .at{flex:1;min-width:0;font-size:15.5px;font-weight:600;line-height:1.3}
 .alert .at span{display:block;font-size:14px;font-weight:400;color:var(--amber-x);margin-top:2px}
 .rt-pill{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:2px 16px 0;margin:0 0 12px;border-radius:14px;border:0;background:var(--amber-f);color:var(--on-amber);font:600 16.5px/1.25 var(--font);cursor:pointer}
+.nv{display:none;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:14px 0 0;padding:2px 8px 0 16px;border:0;border-radius:14px;background:var(--blue-t);color:var(--text);font:600 15.5px/1.3 var(--font);text-align:left;cursor:pointer}
+.nv b{display:inline-flex;align-items:center;height:34px;padding:1px 14px 0;border-radius:10px;background:var(--btn);color:var(--on-btn);flex-shrink:0}
+.td-r{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:17px}
+.td-r>span:last-child{text-align:right}
+.td-r small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+#td-b{margin-top:8px}
 .rt-pill i{width:9px;height:9px;border-radius:50%;background:var(--on-amber);flex-shrink:0;animation:pulse 1.8s ease-in-out infinite}
 .alert .ac{height:36px;padding:1px 14px 0;border-radius:10px;background:var(--amber-f);color:var(--on-amber);font-size:15px;font-weight:600;display:inline-flex;align-items:center;flex-shrink:0}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -419,6 +432,7 @@ input[type=range].slider:focus-visible{outline:2px solid var(--blue);outline-off
   .tabs{flex-direction:column;height:auto;padding:0;gap:2px;background:transparent}
   .tabs-more{display:contents}
   .tab,.tabs-more .tab{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:11px;font-size:16px;font-stretch:95%;color:var(--muted)}
+  .tabs-more .act{border-radius:11px;margin-top:10px;height:44px;padding-top:0;border-top:0}
   .tab.active,.tabs-more .tab.active{background:var(--card);color:var(--text)}
   #tab-more,.nav-open .tabs-shade{display:none}
   .tab[data-tab]::after{top:18px!important;left:auto!important;right:12px;box-shadow:none!important}
@@ -453,10 +467,11 @@ input[type=range].slider:focus-visible{outline:2px solid var(--blue);outline-off
     <button class="tab" data-tab="simulator" onclick="showTab('simulator',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Simulator</span></button>
     <button class="tab" data-tab="strategy" onclick="showTab('strategy',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM9 10h6M9 14h6"/></svg><span>Strategy</span></button>
     <button class="tab" data-tab="vault" onclick="showTab('vault',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/></svg><span>Vault</span></button>
+    <button class="tab act" id="mn-rate" onclick="fxOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10M7 8.5h10M7 4h3a4.5 4.5 0 0 1 0 9H7l7 7"/></svg><span>USDT rate</span><b id="mn-p2p"></b></button>
   </div>
 </nav></div>
 
-<div class="wrap"><div id="l1-alert" class="l1-alert"><span class="dot"></span><span id="l1-alert-t"></span></div></div>
+<div class="wrap"><button class="nv" id="nv" onclick="nvReload(this)"><span id="nv-t">New version ready</span><b>Reload</b></button><div id="l1-alert" class="l1-alert"><span class="dot"></span><span id="l1-alert-t"></span></div></div>
 
 <div id="loading" class="loading"><div class="spin"></div><div>Loading portfolio…</div></div>
 <main id="app" class="wrap" style="display:none">
@@ -570,7 +585,7 @@ input[type=range].slider:focus-visible{outline:2px solid var(--blue);outline-off
 
 <!-- ═══ WITHDRAWALS · exactly 6 blocks ═══ -->
 <section class="panel" id="panel-withdrawals">
-  <div id="rt-w"></div>
+  <div id="rt-w"></div><div id="td-w"></div>
   <div id="w6-top"></div>
   <div class="card" id="w6-usdt"></div>
   <div class="card" id="w6-run"></div>
@@ -936,7 +951,7 @@ function updateUI(){
     setTxt('open-pnl-inr',sgn(life*P2P,fI)+(sold>0.005?', includes '+usd2(sold)+' sold':''));
 
     setTxt('btc-ph',usd2(bP)); setClass('btc-ph','tk-p'+dB);
-    setTxt('btc-ph-sub',fI(bP*usdInr)); setTxt('hd-p2p','1 USDT = ₹'+trimZ(P2P.toFixed(2)));
+    setTxt('btc-ph-sub',fI(bP*usdInr)); setTxt('hd-p2p','1 USDT = ₹'+trimZ(P2P.toFixed(2))); setTxt('mn-p2p','₹'+trimZ(P2P.toFixed(2)));
     setTxt('bnb-ph',usd2(nP)); setClass('bnb-ph','tk-p'+dN);
     setTxt('bnb-ph-sub',fI(nP*usdInr));
     setTxt('fl-total',fI(totalI));
@@ -989,7 +1004,7 @@ async function fetchPrices(){
     if(await corePxHeld(bp,np)){ setTxt('lt','Checking price'); return; }                                              // a sudden jump waits for a second source
     const first=!bP; pB=bP; pN=nP; bP=bp; nP=np;
     showApp(); setLive(true); updateUI(); resetCd();
-    if(first){ renderWithdrawals(); corePxFirst(); }
+    if(first){ renderWithdrawals(); corePxFirst(); } else popAuto();
   }catch(e){ setLive(false); }
   finally{ PFETCH=false; }
 }
@@ -1040,7 +1055,7 @@ function showTab(name,btn){
 
 // the five less-used tabs live behind "More" on a phone; a wide screen lists all nine
 function navMore(on){ const w=$('tabs-wrap'),m=$('tab-more'); if(!w||!m) return; const o=on===undefined?!w.classList.contains('nav-open'):!!on;
-  w.classList.toggle('nav-open',o); m.setAttribute('aria-expanded',o?'true':'false'); const a=document.querySelector('#tabs-more .tab.active'); m.classList.toggle('active',o||!!a);
+  w.classList.toggle('nav-open',o); if(o) setTxt('mn-p2p','₹'+trimZ(p2pRate().toFixed(2))); m.setAttribute('aria-expanded',o?'true':'false'); const a=document.querySelector('#tabs-more .tab.active'); m.classList.toggle('active',o||!!a);
   const t=m.querySelector('span'); if(t) t.textContent=a&&!o?a.textContent.trim():'More'; }
 // the bulb: on = light, off = black. Kept on this phone only, never synced
 function themeFlip(){ const r=document.documentElement,t=r.getAttribute('data-theme')==='light'?'black':'light'; r.setAttribute('data-theme',t);
@@ -1586,6 +1601,7 @@ const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(e
 function ghMerge(doc,local,ov){ const out=JSON.parse(JSON.stringify(doc)); out.events=Array.isArray(out.events)?out.events:[]; const L=(local||[]).filter(Boolean),have=new Set(out.events.map(e=>e&&e.id).filter(Boolean)),rep=new Set(evDedup(out.events.concat(L)).dup),n0=out.events.length;
   L.forEach(e=>{ if(rep.has(e)||(e.id&&have.has(e.id))) return; const o=Object.assign({},e); delete o.grp; out.events.push(o); });   // remote events are kept; a local one is added only if neither its id nor its action (act) is there yet
   levelWrite(out);
+  const pa=rateOk(ov&&ov.p2p),pb=rateOk(out.p2p_setting); if(pa&&(!pb||pa.at>pb.at)) out.p2p_setting=pa;                              // newest USDT rate wins
   const y=out.year3Buffer=out.year3Buffer||{};
   if(ov&&Object.keys(ov).length){
     if(ov.crisisTrimActive!==undefined) y.crisisTrimActive=ov.crisisTrimActive;
@@ -1649,10 +1665,17 @@ function y3SetGate(k,v){ ovSet(o=>{ o.goldGateConfig=o.goldGateConfig||{}; o.gol
 function y3SetPx(id,v){ ovSet(o=>{ o.px=o.px||{}; o.px[id]=Math.max(0,num(v,0)); }); refreshAll(); }
 function y3SetContract(id,v){ ovSet(o=>{ o.contract=o.contract||{}; o.contract[id]=String(v).trim(); }); fetchY3(true); }
 function y3SetTrim(b){ if(!ovSet(o=>{ o.crisisTrimActive=!!b; })) return; try{ $('y3-drbody').innerHTML=''; }catch(e){} refreshAll(); try{ y3BuildDrawer(); }catch(e){} y3SchedulePush(); toast(b?'Crisis trim on · salary −20%':'Full salary restored'); }
-function p2pRate(){ let o=0; try{ o=Number(localStorage.getItem('rwa_p2p')); }catch(e){} return o>0?o:(Number(CFG&&CFG.p2p_rate)||100); }
+let P2PTRY=0;   // a rate being previewed in the USDT rate sheet; 0 = none
+// {rate, at} · rate 0 = the plan rate. The newest choice wins, whichever phone made it: this phone keeps its own in rwa_y3_ov, the synced one is p2p_setting in withdrawals.json
+const rateOk=r=>r&&typeof r==='object'&&num(r.at,0)>0&&num(r.rate,-1)>=0&&num(r.rate,-1)<1e6?{rate:Number(r.rate),at:Number(r.at)}:null;
+const rateMine=()=>rateOk(lsGet(Y3KEY,{}).p2p),rateSynced=()=>rateOk(WD&&WD.p2p_setting);
+function rateSet(){ const a=rateMine(),b=rateSynced(); return a&&(!b||a.at>=b.at)?a:b; }
+const rateDirty=()=>{ const a=rateMine(),b=rateSynced(); return !!a&&(!b||a.at>b.at)&&Math.abs(Date.now()-a.at)>8000; };
+function p2pRate(){ if(P2PTRY>0) return P2PTRY; const s=rateSet(); let o=s?s.rate:0; if(!s) try{ o=Number(localStorage.getItem('rwa_p2p')); }catch(e){} return o>0?o:(Number(CFG&&CFG.p2p_rate)||100); }
 let P2PACK=0;
 function y3SetP2P(v,el){ v=Number(v); if(v>0&&rateOdd(v,rateRefs(true))&&P2PACK!==v){ P2PACK=v; if(el) el.value=N(p2pRate()).toFixed(2); return toast(rateMsg(v,rateRefs(true))+' Not saved. Type it again only if it is right.',null,6500); } P2PACK=0;
-  try{ if(v>0) localStorage.setItem('rwa_p2p',String(v)); else localStorage.removeItem('rwa_p2p'); }catch(e){ return toast(NOSAVE,null,6500); } refreshAll(); }
+  const s=rateSet(),at=Math.max(Date.now(),(s?s.at:0)+1); if(!ovSet(o=>{ o.p2p={rate:v>0?v:0,at}; })) return; try{ localStorage.removeItem('rwa_p2p'); }catch(e){} refreshAll(); y3SchedulePush();
+  const f=document.querySelector('#y3-drbody input[onchange^="y3SetP2P"]'); if(f) f.value=N(p2pRate()).toFixed(2); return true; }
 function y3BuildDrawer(){ const box=$('y3-drbody'); if(!box||box.children.length) return; const st=y3State(); if(!st) return; const c=st.cfg,gh=lsGet('rwa_gh',{});
   const inp=(l,v,f)=>'<div class="field"><label class="label">'+l+'</label><input class="in" type="number" step="any" inputmode="decimal" value="'+v+'" onchange="'+f+'"/></div>';
   const gi=(k,l,t)=>'<div class="field"><label class="label">'+l+'</label><input class="in" id="y3g-'+k+'" type="'+(t||'text')+'" autocomplete="off" value="'+wdEsc(String(gh[k]||(k==='branch'?'main':k==='path'?'withdrawals.json':'')))+'" onchange="y3GhSave()"/></div>';
@@ -2171,9 +2194,9 @@ async function ledgerRead(){ const g=ghCfg();
 const evTx=e=>e.tx||e.id;
 // synced from this phone earlier, but no longer in the repo file: someone removed it by hand, so it is never sent again
 function ledgerGone(doc){ const P=new Set(lsGet(PUSHED,[])),has=new Set((doc&&doc.events||[]).filter(Boolean).map(evTx)); return new Set(localEv().filter(e=>P.has(evTx(e))&&!has.has(evTx(e))).map(e=>e.id)); }
-function ledgerAdopt(doc,src){ const ch=JSON.stringify(doc)!==JSON.stringify(WD); WD=doc; WD_STATE='ok'; WDSRC=src; WDAT=Date.now(); if(src==='file') WDLIVE=doc; else WDAPIAT=WDAT;
+function ledgerAdopt(doc,src){ const ch=JSON.stringify(doc)!==JSON.stringify(WD),r0=WD?p2pRate():0; WD=doc; WD_STATE='ok'; WDSRC=src; WDAT=Date.now(); if(src==='file') WDLIVE=doc; else WDAPIAT=WDAT;
   if(src==='api'){ const G=ledgerGone(doc),L=localEv(),K=L.filter(e=>!(G.has(e.id)&&Date.now()-num(e.at,0)>600000)); if(K.length!==L.length) lsSet(LEV,K); }
-  dupNotice(); if(ch){ refreshAll(); if($('panel-vault')&&$('panel-vault').classList.contains('active')) renderVault(); } return ch; }
+  dupNotice(); if(r0&&p2pRate()!==r0) toast('USDT rate is now ₹'+trimZ(p2pRate().toFixed(2))+', set on your other phone.',null,5000); if(ch){ refreshAll(); if($('panel-vault')&&$('panel-vault').classList.contains('active')) renderVault(); } return ch; }
 function ledgerRefresh(force){ if(LREF) return LREF; if(!force&&Math.abs(Date.now()-LTRY)<5000) return Promise.resolve(false); LTRY=Date.now();
   LREF=(async()=>{ let tm=null; try{ const r=await Promise.race([ledgerRead(),new Promise(z=>{ tm=setTimeout(()=>z(null),5000); })]); if(!r) return false; const ch=ledgerAdopt(r.doc,r.src); ledgerFlush(); return ch; }
     catch(e){ return false; } finally{ clearTimeout(tm); LREF=null; } })(); return LREF; }
@@ -2182,7 +2205,7 @@ function ledgerLost(J){ const L=localEv(),D=new Set(evDedup(J.concat(L)).dup),in
 function ledgerPending(){ const J=(WD&&Array.isArray(WD.events))?WD.events:[],L=localEv(),K=new Set(evDedup(J.concat(L)).out); return L.filter(e=>K.has(e)); }
 function dupNotice(){ const J=(WD&&Array.isArray(WD.events))?WD.events:[],n=new Set(); ledgerLost(J).forEach(e=>{ const t=evTx(e); if(!DUPSEEN.has(t)){ DUPSEEN.add(t); n.add(t); } });
   if(n.size) toast((n.size===1?'1 entry was':n.size+' entries were')+' already logged from another phone. Counted once.',null,6500); }
-function ledgerFlush(){ if(!ghCfg()||PUSHT||Math.abs(Date.now()-PUSHBAD)<1800000) return; const G=ledgerGone(WD),p=ledgerPending().filter(e=>!G.has(e.id)); if(p.length&&p.every(e=>Math.abs(Date.now()-num(e.at,0))>8000)) y3SchedulePush(); }        // an entry logged offline is sent as soon as the phone is back
+function ledgerFlush(){ if(!ghCfg()||PUSHT||Math.abs(Date.now()-PUSHBAD)<1800000) return; const G=ledgerGone(WD),p=ledgerPending().filter(e=>!G.has(e.id)); if((p.length||rateDirty())&&p.every(e=>Math.abs(Date.now()-num(e.at,0))>8000)) y3SchedulePush(); }        // an entry logged offline is sent as soon as the phone is back
 function ledgerWatch(){ const go=()=>{ if(document.visibilityState!=='hidden') ledgerRefresh(false); };
   document.addEventListener('visibilitychange',go); window.addEventListener('focus',go); window.addEventListener('pageshow',go); window.addEventListener('online',go); setInterval(go,120000);
   window.addEventListener('storage',e=>{ if(!e.key||e.key===LEV) refreshAll(); }); }
@@ -2327,15 +2350,16 @@ function updateL1Alert(P){
     : '<b>Level 1 runway warning.</b> Your USDT shield is running low. Salary is trimmed to '+fmtR(R.throttled)+'/mo and no crypto is sold.');
 }
 
-let LASTH=null;
+let LASTH=null,LASTPL=null;
 function exChip(cls,txt){ const e=$('ex-mode'); if(e) e.className='chip'+(cls?' '+cls:''); setTxt('ex-mode',txt); }
 function exLocked(){
   exChip('','Locked');
   ['ex-tier','ex-h','ex-bnb','ex-btc'].forEach(id=>setTxt(id,'—'));
   ['ex-swp','ex-hpct','ex-bnb-s','ex-btc-s','ex-ratio-t','ex-cap-r'].forEach(id=>setTxt(id,''));
   setTxt('ex-flag','Unlocks once the BTC + BNB core engine is fully deployed.'); setTxt('vx-trail','Locked until the core engine is complete.');
-  setW('ex-cap-fill',0); const w=$('ex-log-wrap'); if(w) w.style.display='none'; const v=$('vx-log-wrap'); if(v) v.style.display='none'; LASTH=null;
+  setW('ex-cap-fill',0); const w=$('ex-log-wrap'); if(w) w.style.display='none'; const v=$('vx-log-wrap'); if(v) v.style.display='none'; LASTH=null; LASTPL=null; novDue(false);
 }
+const novDue=on=>{ const b=$('ex-log-btn'); if(b) b.classList.toggle('due',!!on); };      // the dot on the Refill tab stays until the November sale is logged
 function exRender(T,pay,plan,P2P,wm,actT,ry){
   const inr=usd=>fI(usd*P2P), R=l1Rules();
   const rw=pay.runway!==null?rwFmt(pay.runway):'—';
@@ -2352,13 +2376,14 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
     setTxt('ex-flag','Waiting for withdrawals.json to read your USDT shield.'); setTxt('vx-trail','Waiting for withdrawals.json.'); setW('ex-cap-fill',0);
     if(logWrap) logWrap.style.display='none'; if(vWrap) vWrap.style.display='none'; return;
   }
-  let cls='ok',txt;
+  LASTPL=plan; let cls='ok',txt;
   if(plan.caseKey==='1A'){ cls='info'; txt='L1 maintenance harvest'; }
   else if(plan.blockedKey==='1B'){ cls='bad'; txt= plan.l1state==='EMERGENCY' ? 'External top-up required' : 'Level 1 runway warning'; }
   else if(plan.blocked){ cls='warn'; txt='No sale · '+({L2:'below Level 2',FUND:'funding phase',DOWN:'tier downgrade',WM:'below high watermark'}[plan.blockedKey]); }
   else if(plan.capHit){ cls='warn'; txt='15% cap hit'; }
   else if(plan.H>0){ cls='ok'; txt='Harvest day'; }
   else txt='Shield full · no sale';
+  if(plan.H>0.005&&(new Date().getMonth()!==10||harvestLogged(new Date().getFullYear()))){ cls=''; txt='Preview for next 1 Nov'; }                 // a figure to look at, not to sell
   exChip(cls,txt);
 
   const capLbl=Math.round(plan.capPct*100);
@@ -2406,11 +2431,11 @@ function exRender(T,pay,plan,P2P,wm,actT,ry){
   // pre-filled ledger line (gross = net: the USDT added equals H). Logging it raises the high watermark to P_after.
   if(plan.H>0.005){
     const canLog=new Date().getMonth()===10&&!harvestLogged(new Date().getFullYear());                                   // a harvest belongs to November; other days are a preview
-    if(logWrap) logWrap.style.display='block'; if(vWrap) vWrap.style.display='block'; const lb=$('ex-log-btn'),ln=$('ex-log-note'); if(lb) lb.style.display=canLog?'':'none'; if(ln) ln.textContent=canLog?'':'Preview at today’s prices. Logging opens on 1 Nov.';
+    if(logWrap) logWrap.style.display='block'; if(vWrap) vWrap.style.display='block'; const lb=$('ex-log-btn'),ln=$('ex-log-note'); if(lb) lb.style.display=canLog?'':'none'; novDue(canLog); if(ln) ln.textContent=canLog?'':'Preview at today’s prices. Logging opens on 1 Nov.';
     LASTH={btc:plan.sellBtc,bnb:plan.sellBnb,pAfter:plan.Pa};
     setTxt('vx-log',wdEsc(`{ "date": "${canLog?isoToday():ry+'-11-01'}", "type": "harvest", "usdt": ${plan.H.toFixed(2)}, "sell_btc_usd": ${plan.sellBtc.toFixed(2)}, "sell_bnb_usd": ${plan.sellBnb.toFixed(2)}, "p_after_usd": ${plan.Pa.toFixed(2)}, "btcSoldUnits": ${fmtUnits(btcQty,8)}, "bnbSoldUnits": ${fmtUnits(bnbQty,8)}, "btcPrice": ${bP}, "bnbPrice": ${nP}${plan.caseKey==='1A'?', "note": "Level 1 maintenance harvest"':''} }`));
     setTxt('vx-log-note',`High watermark becomes max(${usd2(wm||0)}, ${usd2(plan.Pa)}) = ${usd2(Math.max(wm||0,plan.Pa))}`);
-  } else { if(logWrap) logWrap.style.display='none'; if(vWrap) vWrap.style.display='none'; LASTH=null; }
+  } else { if(logWrap) logWrap.style.display='none'; if(vWrap) vWrap.style.display='none'; LASTH=null; novDue(false); }
 }
 function updateRefill(totalI,btcV,bnbV,P2P,coreFunded){
   const now=new Date(); let ry=now.getFullYear(); if(now.getMonth()===11||(now.getMonth()===10&&(now.getDate()>14||harvestLogged(ry)))) ry++;   // 1–14 Nov is still THIS year's harvest until it is logged
@@ -2514,6 +2539,65 @@ function renderLevelVault(d){ const L=d.lv,r=L.rows.slice().reverse(); y3Set('va
 /* ═══ BUFFER EMPTY · USDT and Year-3 both at $0 while Core ≤ $75,000 → outside cash only. No core sale is ever offered here. ═══ */
 function bufferEmpty(d){ if(!d||d.Pnow===null||!l1Live()||d.balance>0.005||d.Pnow>l1Rules().floorUsd) return false; const A=d.gs?d.gs.A:{}; return !Object.keys(A).some(id=>A[id].units>0); }   // units, not value: a missing price never counts as empty
 
+/* ═══ DO-IT-NOW POPUP · opens by itself when a rule asks for something. It only reads the rules' own results, it decides no amounts.
+   1 Nov refill · Rescue · buffer empty · salary needs Year-3 · 1 Nov level · bear-market warning. (Year-3 profit keeps its own popup, y3Auto.)
+   One at a time, only on live prices a second source agrees with. "Remind me tomorrow" is kept on this phone; closing hides it until tomorrow or the next reload. ═══ */
+const TDKEY='rwa_todo'; let TDK=null,TDSIG='',TDB=false,TDT=0; const TDSEEN={};
+const tdRow=(c,l,v,s)=>'<div class="td-r"><span class="fig-l"><i style="background:var(--'+c+')"></i><b>'+l+'</b></span><span><b>'+v+'</b>'+(s?'<small>'+s+'</small>':'')+'</span></div>',tdKv=(l,v)=>'<div class="row"><span class="sl">'+l+'</span><span class="sv">'+v+'</span></div>';
+function todoList(){ const d=(WD&&CFG)?wdCompute():null; if(!d||d.Pnow===null) return []; const n=new Date(),y=n.getFullYear(),mk=isoToday().slice(0,7),L=[],R=l1Rules(),core=usd2(d.Pnow),floor=usd2(R.floorUsd);
+  const day=(yy,m,dd)=>dd+' '+RT_M[m]+' '+yy,sells=(b,x)=>(b>0.005?tdRow('btc','Sell BTC',usd2(b),fmtUnits(b/bP,8)+' BTC'):'')+(x>0.005?tdRow('bnb','Sell BNB',usd2(x),fmtUnits(x/nP,8)+' BNB'):'');
+  // 1 · the November refill, until it is logged
+  const lvl=levelOpen(d.lv),sell=n.getMonth()===10&&!harvestLogged(y)&&!!LASTH&&LASTH.btc+LASTH.bnb>0.005;
+  if(sell){ const H=LASTH.btc+LASTH.bnb; L.push({key:'nov_'+y,t:'November refill: sell now',s:'Sell this on your exchange for USDT. It refills your salary shield, once a year.',
+    b:sells(LASTH.btc,LASTH.bnb)+'<div class="sum">'+tdKv('USDT to shield','+'+usd2(H))+tdKv('Shield after',usd2(d.balance+H))+tdKv('Log it by',day(y,10,30))+'</div>',go:'I have sold, enter prices',f:'exLogHarvest',g2:lvl?'Confirm 1 Nov level':'',f2:'lvOpen'}); }
+  // 2 · Rescue Top-Up
+  const r=rtEval(d,false),rs=!!(r&&r.eligible);
+  if(rs){ const w=rtNextCheck(),H=r.btcSellUsd+r.bnbSellUsd; L.push({key:'rescue_'+r.windowKey,t:'Rescue Top-Up: sell now',s:'Your shield is under '+RESCUE_CONFIG.triggerMonths+' months of salary and Core is above '+floor+'. Sell this on your exchange for USDT.',
+    b:sells(r.btcSellUsd,r.bnbSellUsd)+'<div class="sum">'+tdKv('USDT to shield','+'+usd2(H))+tdKv('Shield after',usd2(d.balance+H))+(w&&w.open?tdKv('Open until',day(w.to.getFullYear(),w.to.getMonth(),w.to.getDate())):'')+'</div>',go:'I have sold, enter prices',f:'rtOpen'}); }
+  // 3 · the shield cannot pay this month's salary (a refill that is due comes first)
+  const need=safeDiv(d.activeSwp,d.p2p),A=d.gs?d.gs.A:{},has=Object.keys(A).some(id=>A[id].units>0),low=d.Pnow<=R.floorUsd,nx=rtNextCheck(),why=low?'BTC and BNB are not sold while Core is at or below '+floor+'.':nx?'Next Rescue check: '+rtWin(nx)+'.':'';
+  if(l1Live()&&!sell&&!rs){
+    if(d.balance<=0.005&&!has) L.push({key:'empty_'+mk,pill:'Buffer empty · Tap',t:'Buffer empty: use outside cash',s:'USDT and Year-3 are both at $0. '+why,b:'<div class="sum">'+tdKv('Core now',core)+tdKv('Salary this month',inr2(d.activeSwp))+tdKv('BTC and BNB to sell','$0.00')+'</div>',go:'+ Add USDT',f:'w6AddOpen'});
+    else if(has&&d.thisMonthInr<0.5&&w6Short(d.balance,need)>0&&PX.ts&&d.gs){ const p=w6Plan(d.balance,need,y3Vals(d.gs),null),rows=p.rows.filter(x=>x.sell>0.005);
+      if(rows.length) L.push({key:'short_'+mk,pill:'Salary needs Year-3 · Tap',t:'This month’s salary needs Year-3',s:'The shield has '+usd2(Math.max(d.balance,0))+' and the salary is '+usd2(need)+'. Year-3 pays the rest. '+why,
+        b:(p.usdtPart>0.005?tdRow('usdt','USDT shield',usd2(p.usdtPart)):'')+rows.map(x=>tdRow('y3','Sell '+x.id,usd2(x.sell),fmtUnits(x.sell/x.px,6)+' '+x.id)).join('')+(p.uncovered>0.005?tdRow('dim','Outside cash',usd2(p.uncovered)):'')+'<div class="sum">'+tdKv('You receive',inr2(d.activeSwp))+'</div>',go:'Withdraw salary',f:'w6Open'}); } }
+  // 4 · the yearly level tap
+  if(lvl&&!sell) L.push({key:'level_'+y,t:'Confirm your 1 Nov level',s:n.getMonth()!==10?'Your level for the next year is not confirmed yet.':harvestLogged(y)?'Your refill is logged. One tap is left.':'Nothing to sell this November. '+(LASTPL&&LASTPL.blocked?LASTPL.blocked+'.':'Your shield is at its target.'),
+    b:'<div class="sum">'+tdKv('Core now',core)+tdKv('Level now','L'+d.level+' · '+d.tier.pay+' a month')+tdKv('Confirm by',day(y,11,31))+'</div>',go:'Confirm 1 Nov level',f:'lvOpen'});
+  // 5 · bear market with a low shield: nothing to sell, once a month
+  const bs=d.l1&&(d.l1.state==='BEAR'||d.l1.state==='EMERGENCY')?d.l1.state:null;
+  if(bs&&!L.length){ const em=bs==='EMERGENCY'; L.push({key:'bear_'+bs+'_'+mk,t:em?'Shield almost empty: add outside cash':'Bear market: sell nothing',s:'Core is at or below '+floor+', so BTC and BNB are not sold. The salary keeps paying at −20%.',
+    b:'<div class="sum">'+tdKv('Core now',core)+tdKv('BTC and BNB to sell','$0.00')+tdKv('Shield',usd2(d.balance)+' · '+rwFmt(safeDiv(d.balance,need))+' months')+tdKv('Salary now',inr2(d.activeSwp)+' a month')+'</div>',go:em?'+ Add USDT':'OK',f:em?'w6AddOpen':'',month:!em}); }
+  return L; }
+const todoMem=()=>{ const t=lsGet(TDKEY,{}); return t&&typeof t==='object'&&!Array.isArray(t)?t:{}; },todoHidden=k=>TDSEEN[k]===isoToday()||num(todoMem()[k],0)>Date.now();
+// never over an open sheet, the menu, an Undo button, or while someone is typing
+function popBusy(){ const t=$('toast'),a=document.activeElement; return document.hidden||CFBUSY||!!MD||!!document.querySelector('.sheet-bg.on,.nav-open')||!!(t&&t.classList.contains('on')&&!t.classList.contains('noact'))||!!(a&&a.tagName==='INPUT'&&a.type!=='range')||!!(a&&a.tagName==='SELECT'); }
+async function popAuto(){ if(TDK) return todoDraw(); if(TDB||popBusy()||Math.abs(Date.now()-WDAT)>240000) return;
+  const t=todoList().find(x=>!todoHidden(x.key)); if(!t) return y3Auto(); if(Math.abs(Date.now()-TDT)<20000) return;
+  TDB=true; TDT=Date.now(); try{ const px=await corePxRead(),j=corePxJudge(px,bP,nP); if(!px.length||j.s==='split') return;                       // no second look at the price → no popup yet
+    if(j.s==='fix') corePxSet(j.b,j.x); if(!popBusy()&&todoList().some(x=>x.key===t.key)) todoOpen(t.key,j.s==='one'); }catch(e){ console.error(e); } finally{ TDB=false; } }
+function todoOpen(k,one){ const t=todoList().find(x=>x.key===k); if(!t) return toast('Nothing is due right now'); TDK=k; TDSEEN[k]=isoToday(); TDT=0; TDSIG='';
+  $('w6-sheet').innerHTML='<div class="sh-t" id="td-t"></div><div class="sh-s" id="td-s"></div>'+(one?'<div class="tiny c-a" style="margin-top:10px">'+PXTXT.one+'</div>':'')+'<div id="td-b"></div><div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="todoGo(\''+t.f+'\')">'+t.go+'</button></div>'
+    +(t.g2?'<button class="btn ghost" onclick="todoGo(\''+t.f2+'\')">'+t.g2+'</button>':'')+(t.month?'':'<div class="grid2"><button class="btn ghost" style="font-size:15px;padding:0 8px" onclick="todoLater()">Remind me tomorrow</button><button class="btn ghost" style="font-size:15px;padding:0 8px" onclick="w6Close()">Close</button></div>');
+  $('w6-modal').classList.add('on'); todoDraw(); }
+// the figures follow the live price; the buttons are never rebuilt under a finger
+function todoDraw(){ const t=todoList().find(x=>x.key===TDK); if(!t){ w6Close(); return toast('Done, or no longer due.'); } const s=t.t+t.s+t.b; if(s===TDSIG) return; TDSIG=s; setTxt('td-t',t.t); setTxt('td-s',wdEsc(t.s)); setHTML('td-b',t.b); }
+function todoGo(f){ const k=TDK; if(!f){ const n=new Date(); todoHide(k,new Date(n.getFullYear(),n.getMonth()+1,1)); return w6Close(); } w6Close(); ({exLogHarvest,rtOpen,lvOpen,w6Open,w6AddOpen})[f](); }
+function todoHide(k,until){ if(!k) return; const m=todoMem(),o={},now=Date.now(); Object.keys(m).forEach(x=>{ if(num(m[x],0)>now) o[x]=m[x]; }); o[k]=until.getTime(); lsSet(TDKEY,o); }
+function todoLater(){ const n=new Date(); todoHide(TDK,new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)); w6Close(); toast('Hidden until tomorrow'); }
+function todoPill(){ const t=todoList().find(x=>x.pill); return t?'<button class="rt-pill" onclick="todoOpen(\''+t.key+'\')"><i></i>'+t.pill+'</button>':''; }
+
+/* ═══ NEW VERSION · compares the build number of the page on the server with this one. It never reloads by itself ═══ */
+const BUILD=Number((document.querySelector('meta[name="build"]')||{}).content)||0; let NVB=0,NVT=0;
+async function nvCheck(gap){ if(document.hidden||!BUILD||NVB||Math.abs(Date.now()-NVT)<gap) return; NVT=Date.now();
+  try{ const r=await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; let s=''; const rd=r.body&&r.body.getReader?r.body.getReader():null;
+    if(rd){ const dec=new TextDecoder(); while(s.length<3000){ const c=await rd.read(); if(c.done) break; s+=dec.decode(c.value,{stream:true}); } rd.cancel().catch(()=>{}); } else s=await r.text();          // only the first lines are needed
+    const b=Number((/<meta name="build" content="(\d+)"/.exec(s)||[])[1])||0; if(b>BUILD){ NVB=b; const e=$('nv'); if(e) e.style.display='flex'; } }catch(e){} }
+async function nvReload(btn){ btn.disabled=true; setTxt('nv-t','Loading the new version…'); let again=false; try{ again=sessionStorage.getItem('rwa_nv')===String(NVB); sessionStorage.setItem('rwa_nv',String(NVB)); }catch(e){}
+  if(again) return location.replace(location.pathname+'?v='+NVB+location.hash);                                                                    // a stale copy came back once: ask for a fresh address
+  try{ await fetch(location.pathname+location.search,{cache:'reload'}); }catch(e){} location.reload(); }
+function nvWatch(){ setTimeout(()=>nvCheck(0),6000); setInterval(()=>nvCheck(600000),60000); const go=()=>nvCheck(60000); document.addEventListener('visibilitychange',go); window.addEventListener('pageshow',go); window.addEventListener('focus',go); }
+
 /* ═══ RENDER HELPERS ═══ */
 let LASTD=null,LASTREM=null; const LASTSIG={};
 function y3Set(id,h){ if(LASTSIG[id]!==h){ LASTSIG[id]=h; setHTML(id,h); animBars($(id)); } }
@@ -2551,7 +2635,7 @@ function renderRunway(d){
 function renderWithdrawals(){
   if(!$('w6-top')) return;
   const d=(WD&&CFG)?wdCompute():null;
-  if(!d){ y3Set('w6-top',''); renderRunway(null); y3Set('w6-usdt','<span class="eyebrow">USDT Shield</span><div class="sub" style="margin-top:10px">'+(WD_STATE==='err'?'Could not load withdrawals.json.':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder','rt-w','rt-r'].forEach(i=>y3Set(i,'')); return; }
+  if(!d){ y3Set('w6-top',''); renderRunway(null); y3Set('w6-usdt','<span class="eyebrow">USDT Shield</span><div class="sub" style="margin-top:10px">'+(WD_STATE==='err'?'Could not load withdrawals.json.':'Loading…')+'</div>'); ['w6-run','w6-pace','w6-months','w6-ladder','rt-w','rt-r','td-w'].forEach(i=>y3Set(i,'')); return; }
   LASTD=d; const fx=d.p2p; renderRunway(d);
   // 1 · start date
   const started=d.daysToStart!==null&&d.daysToStart<=0;
@@ -2588,13 +2672,13 @@ function renderWithdrawals(){
     :'<div class="sub">No salary withdrawn yet. Months appear here from '+(d.startIso?wdDate(d.startIso):'the start date')+'.</div>');
   // 6 · tier ladder
   y3Set('w6-ladder',MASTER_TIERS.map(t=>'<div class="tier'+(t.level===d.level?' on':'')+'"><div class="tier-b">L'+t.level+'</div><div class="tier-m"><div class="tier-n">'+t.name+(t.level===d.level?'<span class="chip ok">Active</span>':'')+'</div><div class="tier-r">'+t.range+'</div></div><div class="tier-p">'+inr2(t.payMax)+'<small>per month</small></div></div>').join(''));
-  renderRescue(d); renderY3(d);
+  renderRescue(d); y3Set('td-w',todoPill()); renderY3(d);
 }
 
 /* ═══ WITHDRAW SALARY · amount + P2P rate · live preview · editable waterfall ═══ */
 let W6={};
 function w6Open(){ if(!LASTD) return; W6={unit:'INR',amt:inAmt(LASTD.activeSwp),rate:N(LASTD.p2p).toFixed(2),rows:null,keyAmt:null,order:null}; w6Render(); $('w6-modal').classList.add('on'); }
-function w6Close(){ SHN++; CS=null; LVP=null; $('w6-modal').classList.remove('on'); }
+function w6Close(){ SHN++; CS=null; LVP=null; TDK=null; $('w6-modal').classList.remove('on'); }
 function w6Vals(){ const a=Number(($('w6-amt')||{}).value),r=Number(($('w6-rate')||{}).value); if(!(r>0)||!(a>0)) return {usd:0,inr:0,rate:r>0?r:0}; return W6.unit==='INR'?{usd:a/r,inr:a,rate:r}:{usd:a,inr:a*r,rate:r}; }
 // USDT pays first. If this withdrawal empties it, Year-3 pays the rest in the same step; outside cash only covers what is left when both are at $0.
 // Order: profit first (TQQQon first, then highest % gain) → Gold → SOXXon / AIQon → NVDAon / ANTon (least down first) → TQQQon. The order is editable.
@@ -2645,6 +2729,25 @@ function w6Confirm(){ const k=w6Vals(); if(!(k.usd>0)) return toast('Enter an am
     if(got>sf+0.01) return toast('That is more than the salary needs.');
     const out=sf-got,exact=got>0.005&&Math.abs(out)<=0.01; if(got>0.005) ev0.from_y3_usd=q8(exact?sf:got); if(!exact&&out>0.005) ev0.from_outside_usd=q8(out); }      // whatever Year-3 does not pay comes from outside cash
   RATEACK=null; const g=pushLocal([ev0].concat(sells),act); if(!g) return; w6Close(); toast('Withdrawal saved · '+inr2(k.inr),g); y3SchedulePush(); }
+
+/* ═══ USDT RATE · same setting as Vault → Settings, one tap from More. Synced: the newest choice wins on both phones ═══ */
+function fxTry(r){ P2PTRY=r; try{ const d=wdCompute(); return d?{swp:d.activeSwp,usd:safeDiv(d.activeSwp,d.p2p),mo:realRunway(d).total}:null; } finally{ P2PTRY=0; } }
+function fxOpen(){ navMore(false); const cur=N(p2pRate()),plan=Number(CFG&&CFG.p2p_rate)||100,own=Math.abs(cur-plan)>1e-9; P2PACK=0;
+  $('w6-sheet').innerHTML='<div class="sh-t">USDT rate</div><div class="sh-s">How many rupees you get for 1 USDT.</div>'
+  +'<div class="field"><label class="label" for="fx-in">1 USDT in ₹</label><div class="fx"><button class="btn ghost" aria-label="Lower by 0.50" onclick="fxStep(-0.5)">−</button><input class="in" id="fx-in" type="number" step="any" min="0" inputmode="decimal" value="'+cur.toFixed(2)+'" oninput="fxPrev()"/><button class="btn ghost" aria-label="Raise by 0.50" onclick="fxStep(0.5)">+</button></div><div class="helper" id="fx-hint"></div></div>'
+  +'<div class="sum" id="fx-sum"></div><div class="tiny" style="margin-top:12px">Your salary in rupees stays the same. Past withdrawals keep the rate you logged. '+(ghCfg()?'Your other phone gets this rate too, through GitHub sync.':'GitHub sync is not set up on this phone, so the rate stays here only. You can set it up in Vault.')+'</div>'
+  +'<div class="sh-foot"><button class="btn primary" style="margin-top:0" onclick="fxSave()">Save rate</button></div>'+(own?'<button class="btn ghost" onclick="fxReset()">Go back to ₹'+trimZ(plan.toFixed(2))+' (plan rate)</button>':'')+'<button class="btn ghost" onclick="w6Close()">Cancel</button>';
+  $('w6-modal').classList.add('on'); fxPrev(); }
+function fxVal(){ const v=Number(($('fx-in')||{}).value); return v>0&&isFinite(v)?Math.round(v*1e4)/1e4:0; }
+function fxStep(x){ const v=Math.max(0.5,(fxVal()||N(p2pRate()))+x); $('fx-in').value=v.toFixed(2); fxPrev(); }
+function fxPrev(){ const v=fxVal(),cur=N(p2pRate()),odd=v>0&&rateOdd(v,rateRefs(true)),h=$('fx-hint'); if(!h) return;
+  h.className='helper'+(odd?' warn':''); h.textContent=odd?rateMsg(v,rateRefs(true)):INROK?'Dollar market rate now: ₹'+N(usdInr).toFixed(2):'';
+  const a=fxTry(cur),b=v>0?fxTry(v):null,same=!b||Math.abs(v-cur)<1e-9,row=(l,x,y)=>'<div class="row"><span class="sl">'+l+'</span><span class="sv">'+(same||x===y?x:x+' → '+y)+'</span></div>';
+  setHTML('fx-sum',a?row('Salary',inr2(a.swp),inr2((b||a).swp))+row('Salary in USDT',usd2(a.usd),usd2((b||a).usd))+row('Runway',rwFmt(a.mo)+' months',rwFmt((b||a).mo)+' months'):'<div class="sub">Loading your ledger…</div>'); }
+function fxSave(){ const v=fxVal(); if(!(v>0)) return toast('Enter a rate');
+  if(rateOdd(v,rateRefs(true))&&P2PACK!==v){ P2PACK=v; return toast(rateMsg(v,rateRefs(true))+' Tap Save again only if it is right.',null,6500); }
+  P2PACK=v; if(y3SetP2P(v)!==true) return; w6Close(); toast('Rate saved: 1 USDT = ₹'+trimZ(v.toFixed(2))); }
+function fxReset(){ if(y3SetP2P('')!==true) return; w6Close(); toast('Back to the plan rate: 1 USDT = ₹'+trimZ(N(p2pRate()).toFixed(2))); }
 
 /* ═══ + ADD USDT · outside contribution (raises the cap) vs internal transfer (does not) ═══ */
 let W6ADD={kind:'external'};
@@ -2801,7 +2904,7 @@ function y3Confirm(){ if(!MD) return; LASTD=wdCompute()||LASTD; if(!LASTD||!LAST
   const act=m.trig?'y3_'+m.trig.key+'_'+(trigEpoch(m.trig.key)+1):dupAsk('sell_'+m.asset+'_'+date,'A sale of '+m.asset+' is already logged for today.'); if(!act) return;
   const g=pushLocal(ev,act); if(!g) return; y3Close(); toast('Booked '+usd2(k.net)+' → '+(rt.dest==='gold'?'gold':'USDT shield')+(hmA?' · House Money locked · '+hmA:''),g); y3SchedulePush(); }
 function y3Auto(){ if(MD||!LASTD||!LASTD.gs||!PX.ts) return; if($('w6-modal')&&$('w6-modal').classList.contains('on')) return;
-  const c=y3Ctx(),cfg=c.st.cfg,T=y3Active(y3Triggers(c.vals,cfg),cfg).filter(t=>!isSnoozed(cfg,t.key)&&!SHOWN[t.key]); if(!T.length) return; SHOWN[T[0].key]=1; y3OpenModal('book',null,T[0]); }
+  const c=y3Ctx(),cfg=c.st.cfg,T=y3Active(y3Triggers(c.vals,cfg),cfg).filter(t=>!isSnoozed(cfg,t.key)&&SHOWN[t.key]!==isoToday()); if(!T.length) return; SHOWN[T[0].key]=isoToday(); y3OpenModal('book',null,T[0]); }
 
 /* ═══ VAULT · every formula, threshold and diagnostic lives here ═══ */
 function renderVault(){ if(!$('vault-math')) return; const d=(WD&&CFG)?wdCompute():null;
@@ -2857,7 +2960,7 @@ async function init(){
     fetchPrices();
     setInterval(fetchPrices,1000);
     setInterval(fetchINR,60000);
-    setInterval(()=>fetchY3(),300000); ledgerWatch();
+    setInterval(()=>fetchY3(),300000); ledgerWatch(); nvWatch();
     setTimeout(()=>{ if($('app')&&$('app').style.display==='none'){ showApp(); setLive(false); renderWithdrawals(); } },8000);   // show the ledger even if spot prices are down
   } catch(err){
     console.error('trades.json not loaded',err);
